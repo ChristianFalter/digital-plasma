@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital plasma</title>
+<meta name="claude:search" content="A configurator for an animated WebGL wave gradient with iridescent plasma rings, edge glow and particles. Pick a preset, tune colours and sliders on a live preview, then copy a dependency-free web component and embed snippet for a website. Similar to After Effects wave gradient plugins and mesh gradient generators.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0c10;--panel:#15151b;--line:#26262f;--ink:#f1f0f5;--mute:#9a98a8;--acc:#ffffff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+pre{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:20px 16px 8px 32px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+.logo{position:relative;display:inline-block;isolation:isolate}
+.logo digital-plasma{position:absolute;inset:0;width:auto;border-radius:0;box-shadow:none;z-index:0}
+.logo span{position:relative;display:block;background:var(--bg);color:#fff;mix-blend-mode:darken;padding-bottom:.06em}
+.top p{margin:0;color:var(--mute);font-size:15px;max-width:52ch}
+.app{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.stage{display:grid;gap:10px}
+.frame{display:grid;place-items:center;min-height:min(62vh,640px)}
+digital-plasma{width:100%;border-radius:32px;color:#fff;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+digital-plasma[data-shape=card]{max-width:380px;aspect-ratio:3/4}
+digital-plasma[data-shape=hero]{aspect-ratio:16/9;border-radius:18px}
+digital-plasma[data-shape=tall]{max-width:330px;aspect-ratio:9/16;border-radius:34px}
+.over{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}
+.over h2{font-size:clamp(30px,6vw,52px);font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.over p{margin:6px 0 0;opacity:.75;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* Tabs — iOS System 2.0 (Tab / Segmented, Tab / Default), Night: bar Grey/240, selected Grey/20, text Content/primary · on fill */
+.seg{--tb:#1e2328;--ts:#e6ebf0;--tt:#e6ebf0;--to:#000;display:flex;background:var(--tb);border-radius:999px;padding:4px;max-width:100%}
+.seg button{flex:1 1 0;white-space:nowrap;height:40px;border:0;border-radius:40px;padding:0 14px;background:transparent;color:var(--tt);font:600 14px/20px -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.003em;cursor:pointer;transition:background .2s,color .2s}
+.seg button:hover:not([aria-pressed=true]){background:rgba(255,255,255,.06)}
+.seg button[aria-pressed=true]{background:var(--ts);color:var(--to)}
+.seg.tabs{background:none;padding:0;gap:8px;flex-wrap:wrap}
+.seg.tabs button{flex:none;background:var(--tb)}
+.seg.tabs button[aria-pressed=true]{background:var(--ts)}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#0c0c10;font-weight:600}
+.btn:disabled{opacity:.6;cursor:default}
+.btn{transition:transform .2s ease}
+.btn:hover:not(:disabled),.btn:focus-visible{transform:scale(1.04)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.fps{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+</style>
+<header class="top">
+  <h1 class="logo"><digital-plasma id="lg" aria-hidden="true"></digital-plasma><span>Digital plasma</span></h1>
+  <p>A live WebGL shader: plasma waves, edge glow, particles and a mesh gradient. Tune it, then grab the code or download a video.</p>
+</header>
+
+<main class="app">
+<section class="stage" aria-label="Preview">
+  <div class="frame">
+    <digital-plasma id="ig" data-shape="card"></digital-plasma>
+  </div>
+</section>
+
+<style>
+.ctl{display:grid;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:32px;padding:32px}
+.card h3{margin:0 0 12px;font:600 13px/1.2 Inter,sans-serif;color:var(--mute)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.pr{border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;background:none;text-align:left}
+.pr i{display:block;height:46px}
+.pr span{display:block;padding:6px 8px;font-size:13px}
+.pr[aria-pressed=true]{border-color:var(--ink)}
+.cols{display:flex;flex-wrap:wrap;gap:10px}
+.cols label{display:grid;gap:4px;font-size:12px;color:var(--mute);text-align:center}
+.cols input{-webkit-appearance:none;appearance:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;padding:3px;cursor:pointer}
+.cols input::-webkit-color-swatch-wrapper{padding:0}
+.cols input::-webkit-color-swatch{border:0;border-radius:50%}
+.cols input::-moz-color-swatch{border:0;border-radius:50%}
+.sl{display:grid;gap:12px}
+.sl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.sl output{color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.sl input{grid-column:1/-1;width:100%;height:28px;margin:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;--p:50%}
+.sl input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p),#2a2a33 var(--p))}
+.sl input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p),#2a2a33 var(--p))}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .15s ease}
+.sl input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .15s ease}
+.sl input:hover::-webkit-slider-thumb,.sl input:focus-visible::-webkit-slider-thumb{transform:scale(1.4)}
+.sl input:hover::-moz-range-thumb,.sl input:focus-visible::-moz-range-thumb{transform:scale(1.4)}
+.sl input:active::-webkit-slider-thumb{transform:scale(1.6)}
+.sl input:active::-moz-range-thumb{transform:scale(1.6)}
+.sl input:focus-visible{outline:none}
+</style>
+<section class="ctl" aria-label="Settings">
+  <div class="card pcard"><div class="presets" id="presets"></div></div>
+  <div class="card"><div class="cols" id="cols"></div></div>
+  <div class="card"><div class="sl" id="sl"></div></div>
+</section>
+</main>
+
+<style>
+.exp{max-width:1240px;margin:0 auto;padding:8px 16px 48px;display:grid;gap:16px}
+.exp h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+.exp>p{margin:0;color:var(--mute);max-width:70ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.code{position:relative;background:#09090c;border:1px solid var(--line);border-radius:16px}
+.code pre{margin:0;padding:18px;max-height:380px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d8d6e3;white-space:pre}
+.code .btn{position:absolute;bottom:12px;right:12px}
+.code pre{padding-bottom:64px}
+.notes{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.notes div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:15px}
+.notes b{display:block;font-family:"Inter Tight",sans-serif;font-size:18px;margin-bottom:4px}
+.notes span{color:var(--mute)}
+</style>
+<style>
+.xh{max-width:1240px;margin:0 auto;padding:24px 16px 16px 32px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.xh h2{font-size:clamp(28px,5vw,40px);font-weight:800}
+.exp h2,.soc h2{font-size:clamp(20px,3vw,26px)}
+
+@media(max-width:899px){.exp h2,.soc h2{display:none}.exp[data-hide],.soc[data-hide]{display:none}}
+@media(min-width:900px){#xtabs{display:none}}
+</style>
+<div class="xh" id="exphead">
+  <h2>Export</h2>
+  <div class="seg tabs" id="xtabs" role="tablist" aria-label="Export">
+    <button data-v="export" role="tab" aria-pressed="false">Code</button>
+    <button data-v="social" role="tab" aria-pressed="true">Video</button>
+  </div>
+</div>
+<div class="xwrap">
+<section class="exp" id="export" data-hide>
+  <h2>Code</h2>
+  <p>One file <code>digital-plasma.js</code> (~9 KB, no dependencies) registers a web component. Works in any stack — plain HTML, React, Vue, Webflow/Tilda via custom code. Your current settings are already filled in as attributes.</p>
+  <div class="seg tabs" id="tabs" role="group" aria-label="Code format">
+    <button data-v="html" aria-pressed="true">HTML embed</button>
+    <button data-v="react">React</button>
+    <button data-v="lib">digital-plasma.js</button>
+    <button data-v="json">JSON config</button>
+  </div>
+  <div class="code"><button class="btn pri" id="copy"><span>Copy</span></button><pre id="out"></pre></div>
+</section>
+
+<style>
+.soc{max-width:1240px;margin:0 auto;padding:8px 16px 56px;display:grid;gap:16px}
+.soc h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+.soc>p{margin:0;color:var(--mute);max-width:70ch}
+.sgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.sgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.fmts{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+/* Cell — iOS System 2.0 (Style=Standalone, Night): Card style/background Filled, border 0.5, Radius/card 24, Inset 10/16, gap 10; Leading 40; Trailing Radio 24 */
+.fm{display:flex;gap:10px;align-items:center;min-height:64px;padding:10px 16px;background:#14191e;border:.5px solid #282d32;border-radius:24px;cursor:pointer;text-align:left;color:#e6ebf0;font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;transition:border-color .2s}
+.fm:hover{border-color:#3a4047}
+.fm .ld{flex:none;width:40px;height:40px;border-radius:50%;background:#1e2328;border:.5px solid rgba(255,255,255,.1);display:grid;place-items:center}
+.fm .ld i{display:block;border:1.5px solid #e6ebf0;border-radius:3px}
+.fm .tx{flex:1;min-width:0;display:grid}
+.fm .tx b{font-weight:400;font-size:16px;line-height:24px;color:#e6ebf0}
+.fm .tx small{font-size:14px;line-height:20px;color:#a0a5aa}
+.fm .rd{flex:none;width:24px;height:24px;margin:4px;border-radius:50%;border:1.5px solid #787d82;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.fm .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:#000;transform:scale(0);transition:transform .2s}
+.fm[aria-pressed=true] .rd{background:#e6ebf0;border-color:#e6ebf0}
+.fm[aria-pressed=true] .rd::after{transform:scale(1)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.prog{height:6px;border-radius:3px;background:#24242c;overflow:hidden}
+.prog[hidden]{display:none}
+.vbox{display:flex;flex-direction:column;gap:12px;padding-top:8px}
+.vbox h3{margin:16px 0 0;font:600 13px/1.2 Inter,sans-serif;color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 32px}
+.opts h3{margin:16px 0 12px}
+.vprev{position:relative;flex:1;min-height:260px;margin-top:20px;border-radius:24px;overflow:hidden;background:#000;isolation:isolate}
+.vprev digital-plasma{position:absolute;inset:0;width:auto;border-radius:0;box-shadow:none;z-index:0}
+.vprev video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#000}
+.vprev video[hidden]{display:none}
+.vov{position:absolute;left:16px;right:16px;bottom:16px;z-index:2;display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;pointer-events:none}
+.vov>*{pointer-events:auto}
+.vov .row{margin:0;flex:none;justify-content:flex-end}
+.vov #sStat{margin:0 auto 0 0;min-height:0;max-width:60%;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:13px;line-height:1.35}
+.vprev .prog{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0;background:rgba(255,255,255,.15);z-index:3}
+#sStat:empty{display:none}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+#sStat{margin:8px 0 0;color:var(--mute);font-size:14px;min-height:21px}
+.pv[hidden]{display:none!important}
+@media(max-width:899px){
+.pcard{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;margin:0;padding:12px 0;border:.5px solid rgba(255,255,255,.12);border-radius:28px;overflow:hidden;box-shadow:0 12px 40px -12px rgba(0,0,0,.6);background:rgba(12,12,16,.55);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
+.pcard .presets{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px;scroll-padding:0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pcard .presets::-webkit-scrollbar{display:none}
+.pcard .pr{flex:none;width:76px;scroll-snap-align:start;background:rgba(255,255,255,.04)}
+.pcard .pr i{height:40px}
+.pcard .pr span{font-size:12px;padding:5px 7px}
+body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+#ig.docked{position:fixed;top:calc(16px + env(safe-area-inset-top));left:16px;right:16px;width:auto;max-width:none;aspect-ratio:auto;z-index:40;box-shadow:none;will-change:clip-path,transform}
+}
+.exp,.soc{background:var(--panel);border:1px solid var(--line);border-radius:32px;padding:32px;margin:0 16px 24px}
+.pv{display:grid;place-items:center;background:#08080b;border:1px solid var(--line);border-radius:18px;min-height:260px;padding:14px;color:var(--mute);font-size:14px;text-align:center}
+.pv video{max-width:100%;max-height:520px;border-radius:12px;background:#000}
+</style>
+<section class="soc" id="social">
+  <h2>Video</h2>
+  <p>MP4 video (H.264, 30 fps) with the current preset and settings. Rendered frame by frame, so no dropped frames even on a phone. Loops seamlessly, ready for Reels and Stories.</p>
+  <div class="sgrid">
+    <div class="vbox">
+      <div class="fmts" id="fmts"></div>
+      <div class="opts">
+        <div><h3>Quality</h3>
+          <div class="seg tabs" id="qual" role="group" aria-label="Quality">
+            <button data-v="1" aria-pressed="true">Full HD</button><button data-v="2">4K</button>
+          </div></div>
+        <div><h3>Duration</h3>
+          <div class="seg tabs" id="durs" role="group" aria-label="Duration">
+            <button data-v="5">5 s</button><button data-v="10" aria-pressed="true">10 s</button><button data-v="15">15 s</button><button data-v="30">30 s</button>
+          </div></div>
+      </div>
+      <div class="vprev">
+        <digital-plasma id="vp" aria-hidden="true"></digital-plasma>
+        <video id="vres" hidden loop muted playsinline controls></video>
+        <div class="vov">
+          <p id="sStat" role="status"></p>
+          <div class="row">
+            <button class="btn" id="rCancel" hidden>Cancel</button>
+            <button class="btn" id="rSave" hidden>Save again</button>
+            <button class="btn pri" id="rVid"><span>Download video</span></button>
+          </div>
+        </div>
+        <div class="prog" id="sProg" hidden><i id="sBar"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<style>
+@media(min-width:900px){
+.top,.app,.xh,.xwrap{max-width:1118px;padding-inline:24px}
+.top{display:block;padding-top:72px;padding-bottom:40px;padding-left:56px}
+.top p{margin-top:24px}
+.app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding-bottom:0;margin-bottom:56px}
+.stage{position:sticky;top:16px}
+.frame{display:block;min-height:0}
+interference-gradient,digital-plasma{border-radius:32px}
+digital-plasma[data-shape=card]{max-width:none;aspect-ratio:3/4}
+.presets{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cols input{width:40px;height:40px}
+.xwrap{margin:0 auto 64px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.xwrap .exp,.xwrap .soc{padding:32px;max-width:none;margin:0;align-content:start}
+.xwrap .sgrid{grid-template-columns:minmax(0,1fr);flex:1;grid-template-rows:1fr}
+.xwrap .soc{display:flex;flex-direction:column}
+.xh{padding-top:8px;padding-bottom:24px;padding-left:56px}
+.xwrap .exp h2,.xwrap .soc h2{font-size:26px}
+}
+</style>
+<script type="text/plain" id="src">/*! digital-plasma.js — WebGL wave gradient web component. No dependencies. */
+(() => {
+  if (customElements.get('digital-plasma')) return;
+  const ATTR = ['colors','background','speed','rings','ring-width','iridescence','edge-glow','flow','particles','mesh','grain','scale','quality','seed'];
+  const DEF = {colors:'#3a1cff,#1e8bff,#ff3d7f,#ff8a2b,#ffd49a',background:'#111116',speed:1,rings:3,'ring-width':.16,iridescence:.7,'edge-glow':.6,flow:.5,particles:.5,mesh:0,grain:.05,scale:1,quality:1,seed:0};
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  const FS = `precision highp float;
+varying vec2 v;uniform vec2 R;uniform float T,RG,RW,IR,EG,FL,PT,MS,GR,SC,SD;uniform vec3 C[5];uniform vec3 BG;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+17.1;a*=.5;}return s;}
+vec3 pal(float t){t=fract(t)*5.;vec3 c=mix(C[0],C[1],clamp(t,0.,1.));c=mix(c,C[2],clamp(t-1.,0.,1.));c=mix(c,C[3],clamp(t-2.,0.,1.));c=mix(c,C[4],clamp(t-3.,0.,1.));return mix(c,C[0],clamp(t-4.,0.,1.));}
+void main(){
+ float a=R.x/R.y;vec2 p=v-.5;p.x*=a;float t=T+SD*37.;
+ vec2 w=vec2(fb(p*1.6+t*.05),fb(p*1.6-t*.04+7.3))-.5;
+ vec2 q=p*.85*SC+w*1.1;
+ float m=fb(q+vec2(t*.07,-t*.05))*1.2+fb(q*1.3+vec2(-t*.05,t*.06)+3.)*.7;
+ vec3 col=mix(BG,pal(m+t*.015),MS);
+ vec2 c=vec2(.22*sin(t*.17),-.72);
+ float d0=length((p-c)*vec2(1.,1.08))+w.x*.35*SC;
+ float rm=0.;
+ for(int i=0;i<5;i++){
+  float fi=float(i);if(fi>=RG)break;
+  float r=fract(t*.075+fi/RG)*2.;
+  float d=d0-r;float wd=RW*(.55+.5*r);
+  float fd=smoothstep(.1,.5,r)*(1.-smoothstep(1.3,2.,r));
+  float b=exp(-(d*d)/(wd*wd));
+  vec3 ir=.5+.5*cos(6.2831*(d/wd*.32+fi*.21+vec3(0.,.33,.67)));
+  vec3 cc=mix(pal(d/wd*.12+fi*.27+t*.02),ir*1.1,IR*.6);
+  float wake=smoothstep(0.,-.5,d)*smoothstep(-1.,-.25,d)*.14;
+  col+=cc*(b+wake*(1.-MS*.7))*fd*(1.-MS*.45);
+  col*=1.-smoothstep(-.02,-.7,d)*smoothstep(-1.6,-.6,d)*.25*fd*(1.-MS);
+  rm=max(rm,b*fd);
+ }
+ vec2 e=min(v,1.-v);e.x*=a;float ed=min(e.x,e.y);
+ float en=fb(v*vec2(3.,2.)+vec2(t*.12,-t*.08));
+ col+=pal(v.x*.45-v.y*.35+t*.04+en*.6)*exp(-ed/(.02+.06*en))*EG*.9;
+ float sc=max(.075+.045*sin(v.x*a*9.+t*1.1)+.03*sin(v.x*a*17.-t*1.7)+.05*en,.02);
+ col+=pal(v.x*.6+t*.05+.5)*smoothstep(sc,0.,v.y)*FL*.9;
+ vec2 g=v*vec2(a,1.)*55.;vec2 id=floor(g),f=fract(g)-.5;float k=h(id+SD);
+ vec2 o=vec2(h(id+1.7),h(id+5.3))-.5;float sd=length(f-o*.7);
+ float s=smoothstep(.13,0.,sd)*step(1.-.4*PT,k)*(.45+.55*sin(t*3.+k*60.));
+ col+=s*(.12+1.6*rm)*mix(vec3(1.),pal(k),.55)*PT;
+ col+=(h(v*R+fract(T)*91.)-.5)*GR;
+ col=max(col,0.);vec3 hi=.72+.28*(1.-exp(-(col-.72)/.28));col=mix(col,hi,step(.72,col));
+ gl_FragColor=vec4(col,1.);
+}`;
+  const hex = s => { s=(s||'').trim().replace('#',''); if(s.length===3) s=s.replace(/./g,'$&$&'); const n=parseInt(s,16)||0; return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]; };
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  class IG extends HTMLElement {
+    static get observedAttributes(){ return ATTR; }
+    constructor(){ super(); const r=this.attachShadow({mode:'open'});
+      r.innerHTML='<style>:host{display:block;position:relative;overflow:hidden;isolation:isolate}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1;border-radius:inherit}</style><canvas part="canvas"></canvas><slot></slot>';
+      this.cv=r.querySelector('canvas'); this.t=0; this.run=false; this.vis=true; this.user=true; }
+    get(k){ const a=this.getAttribute(k); return a==null?DEF[k]:(k==='colors'||k==='background'?a:parseFloat(a)); }
+    connectedCallback(){ if(!this.gl) this.init(); this.ro=new ResizeObserver(()=>this.size()); this.ro.observe(this);
+      this.io=new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;this.sync();}); this.io.observe(this); this.size(); this.sync(); }
+    disconnectedCallback(){ this.ro&&this.ro.disconnect(); this.io&&this.io.disconnect(); this.stop(); }
+    attributeChangedCallback(){ if(this.gl){ this.uni(); if(!this.run) this.draw(); } }
+    pause(){ this.user=false; this.sync(); } play(){ this.user=true; this.sync(); }
+    init(){ const gl=this.cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});
+      if(!gl){ const c=this.get('colors').split(','); this.style.background='linear-gradient(135deg,'+c.join(',')+')'; return; }
+      this.gl=gl; const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;};
+      const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      const l=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+      this.u={}; ['R','T','RG','RW','IR','EG','FL','PT','MS','GR','SC','SD','C','BG'].forEach(k=>this.u[k]=gl.getUniformLocation(pr,k));
+      this.cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.stop();this.gl=null;});
+      this.cv.addEventListener('webglcontextrestored',()=>{this.init();this.size();this.sync();});
+      this.uni(); }
+    uni(){ const gl=this.gl,u=this.u; if(!gl) return; const c=this.get('colors').split(',').map(hex); while(c.length<5) c.push(c[c.length-1]||[1,1,1]);
+      gl.uniform3fv(u.C,new Float32Array(c.slice(0,5).flat())); gl.uniform3fv(u.BG,hex(this.get('background')));
+      [['RG','rings'],['RW','ring-width'],['IR','iridescence'],['EG','edge-glow'],['FL','flow'],['PT','particles'],['MS','mesh'],['GR','grain'],['SC','scale'],['SD','seed']].forEach(([a,b])=>gl.uniform1f(u[a],this.get(b)));
+      this.sp=this.get('speed'); }
+    size(){ if(!this.gl) return; const q=Math.min(Math.max(this.get('quality'),.25),1), d=Math.min(devicePixelRatio||1,1.5)*q;
+      const w=Math.max(1,Math.round(this.clientWidth*d)), h=Math.max(1,Math.round(this.clientHeight*d));
+      if(this.cv.width!==w||this.cv.height!==h){ this.cv.width=w; this.cv.height=h; this.gl.viewport(0,0,w,h); } this.draw(); }
+    capture(w,h,t){ if(!this.gl) return null; const gl=this.gl; this.cv.width=w; this.cv.height=h; gl.viewport(0,0,w,h); const o=this.t; this.t=t; this.draw(); this.t=o; return this.cv; }
+    draw(){ const gl=this.gl; if(!gl) return; gl.uniform2f(this.u.R,this.cv.width,this.cv.height); gl.uniform1f(this.u.T,this.t); gl.drawArrays(gl.TRIANGLES,0,3); }
+    sync(){ (this.user&&this.vis&&!RM.matches)?this.start():this.stop(); }
+    start(){ if(this.run||!this.gl) return; this.run=true; let last=performance.now();
+      const f=now=>{ if(!this.run) return; this.t+=Math.min(now-last,50)/1000*this.sp; last=now; this.draw(); if(this.onframe) this.onframe(now); this.raf=requestAnimationFrame(f); };
+      this.raf=requestAnimationFrame(f); }
+    stop(){ this.run=false; cancelAnimationFrame(this.raf); }
+  }
+  customElements.define('digital-plasma', IG);
+})();
+</script>
+
+<script>
+{
+const src = document.getElementById('src').textContent;
+const s = document.createElement('script'); s.textContent = src; document.head.appendChild(s);
+
+const ig = document.getElementById('ig');
+const PRE = [
+  {n:'Prism', colors:['#3a1cff','#1e8bff','#ff3d7f','#ff8a2b','#ffd49a'], bg:'#111116', v:{rings:3,'ring-width':.16,iridescence:.7,'edge-glow':.6,flow:.5,particles:.5,mesh:0,speed:1}},
+  {n:'Mesh', colors:['#4b1fd6','#1f6dff','#ff4f6d','#ff9a3c','#ffc98a'], bg:'#111116', v:{rings:2,'ring-width':.2,iridescence:.3,'edge-glow':.35,flow:.3,particles:.15,mesh:1,speed:.8}},
+  {n:'Aurora', colors:['#0a2fff','#22c3ff','#9df5ff','#6b5bff','#1fd1a0'], bg:'#070b16', v:{rings:2,'ring-width':.24,iridescence:.5,'edge-glow':.45,flow:.4,particles:.8,mesh:.15,speed:.7}},
+  {n:'Lime', colors:['#2fbf2a','#a6ef3b','#ffe8a3','#7ad957','#f6d48b'], bg:'#0e120c', v:{rings:3,'ring-width':.2,iridescence:.35,'edge-glow':.5,flow:.5,particles:.3,mesh:.75,speed:.9}},
+  {n:'Ember', colors:['#ff2d55','#ff6a00','#ffb36b','#a51dff','#ff3d7f'], bg:'#120a0c', v:{rings:4,'ring-width':.12,iridescence:.6,'edge-glow':.75,flow:.7,particles:.6,mesh:0,speed:1.2}},
+  {n:'Mono', colors:['#ffffff','#bfc6d6','#7d8597','#e6e9f0','#a0a8b8'], bg:'#0d0d10', v:{rings:3,'ring-width':.14,iridescence:.9,'edge-glow':.4,flow:.3,particles:.5,mesh:0,speed:.8}},
+  {n:'Ocean', colors:['#002b5c','#0077b6','#00b4d8','#90e0ef','#48cae4'], bg:'#03101c', v:{rings:4,'ring-width':.18,iridescence:.35,'edge-glow':.5,flow:.8,particles:.35,mesh:.35,speed:.6,scale:.8}},
+  {n:'Sunset', colors:['#ff5e62','#ff9966','#ffcc70','#c850c0','#4158d0'], bg:'#150b14', v:{rings:2,'ring-width':.22,iridescence:.3,'edge-glow':.55,flow:.6,particles:.2,mesh:.85,speed:.7,scale:.9}},
+  {n:'Nebula', colors:['#7b2ff7','#f107a3','#2b0b66','#00d2ff','#ff6ec7'], bg:'#07040f', v:{rings:3,'ring-width':.2,iridescence:.55,'edge-glow':.45,flow:.35,particles:1,mesh:.2,speed:.6,scale:1.3}},
+  {n:'Holo', colors:['#ff9ad5','#a0e7ff','#c9ffbf','#fff3a6','#cbb4ff'], bg:'#121218', v:{rings:4,'ring-width':.13,iridescence:1,'edge-glow':.6,flow:.4,particles:.4,mesh:.1,speed:1,scale:1}},
+  {n:'Forest', colors:['#0b3d2e','#1f7a4d','#7cc47f','#d8e8a8','#2e8b6a'], bg:'#07110c', v:{rings:2,'ring-width':.2,iridescence:.2,'edge-glow':.4,flow:.5,particles:.55,mesh:.5,speed:.5,scale:1.1}},
+  {n:'Candy', colors:['#ff6fb5','#ffb3d9','#8fd3ff','#b388ff','#ffe066'], bg:'#16101a', v:{rings:3,'ring-width':.2,iridescence:.45,'edge-glow':.5,flow:.5,particles:.3,mesh:.95,speed:.9,scale:.8}},
+  {n:'Fintech', colors:['#3d5afe','#00e5ff','#1de9b6','#536dfe','#82b1ff'], bg:'#0a0d1a', v:{rings:3,'ring-width':.14,iridescence:.4,'edge-glow':.55,flow:.45,particles:.3,mesh:0,speed:.8,scale:1}},
+  {n:'Gold', colors:['#7a4e00','#d4a017','#ffe29a','#b8860b','#fff4d1'], bg:'#100c06', v:{rings:3,'ring-width':.12,iridescence:.5,'edge-glow':.5,flow:.4,particles:.7,mesh:0,speed:.7,scale:1}},
+  {n:'Acid', colors:['#d4ff00','#00ff94','#00c2ff','#ff00e5','#fffb00'], bg:'#0a0a0a', v:{rings:5,'ring-width':.1,iridescence:.8,'edge-glow':.8,flow:.9,particles:.6,mesh:0,speed:1.6,scale:1.4}}
+];
+const SL = [
+  ['speed','Speed',0,3,.05],['rings','Wave count',1,5,1],['ring-width','Wave width',.04,.4,.01],
+  ['iridescence','Iridescence',0,1,.01],['edge-glow','Inner glow',0,1.5,.01],['flow','Outer flow',0,1.5,.01],
+  ['particles','Particles',0,1,.01],['mesh','Mesh gradient',0,1,.01],['scale','Noise scale',.4,2.5,.01],
+  ['grain','Grain',0,.15,.005],['seed','Seed',0,50,1],['quality','Render quality',.25,1,.05]
+];
+const st = {colors:[...PRE[0].colors], bg:PRE[0].bg, v:{speed:1,rings:3,'ring-width':.16,iridescence:.7,'edge-glow':.6,flow:.5,particles:.5,mesh:0,scale:1,grain:.05,seed:0,quality:1}};
+try{ const sv=JSON.parse(localStorage.getItem('ig-state')); if(sv&&sv.colors) Object.assign(st,sv); }catch(e){}
+let cur=0, tab='html';
+
+const $ = i => document.getElementById(i);
+$('presets').innerHTML = PRE.map((p,i)=>`<button class="pr" data-i="${i}" aria-pressed="false"><i style="background:linear-gradient(120deg,${p.bg} 0 18%,${p.colors.join(',')})"></i><span>${p.n}</span></button>`).join('');
+$('sl').innerHTML = SL.map(([k,l,a,b,s])=>`<label>${l}<output id="o-${k}"></output><input type="range" id="s-${k}" data-k="${k}" min="${a}" max="${b}" step="${s}"></label>`).join('');
+
+function renderCols(){
+  $('cols').innerHTML = st.colors.map((c,i)=>`<label>${i+1}<input type="color" id="c-${i}" data-i="${i}" value="${c}"></label>`).join('') + `<label>6<input type="color" id="c-bg" aria-label="Background" value="${st.bg}"></label>`;
+}
+function fmt(v){ return (+v).toFixed(v%1?2:0).replace(/\.?0+$/,'')||'0'; }
+function apply(){
+  ig.setAttribute('colors', st.colors.join(',')); ig.setAttribute('background', st.bg);
+  ig.style.background = st.bg;
+  for(const [k] of SL){ ig.setAttribute(k, st.v[k]); const el=$('s-'+k); el.value=st.v[k]; el.style.setProperty('--p',((st.v[k]-el.min)/(el.max-el.min)*100)+'%'); $('o-'+k).textContent=fmt(st.v[k]); }
+  document.querySelectorAll('.pr').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.i===cur));
+  const sel=document.querySelector('.pr[aria-pressed=true]'); if(sel&&innerWidth<900){ const sc=$('presets'); sc.scrollTo({left:Math.max(0,sel.offsetLeft-sc.clientWidth/2+sel.offsetWidth/2),behavior:'smooth'}); }
+  ig.size && ig.size();
+  const vp=$('vp'); if(vp){ for(const a of ig.getAttributeNames()) if(!/^(id|style|data-|class|aria)/.test(a)) vp.setAttribute(a,ig.getAttribute(a)); const vr=$('vres'); if(vr&&!vr.hidden&&!busy){ vr.hidden=true; vr.pause(); } }
+  for(const lg of [$('lg'),...document.querySelectorAll('digital-plasma.mini')]){ if(!lg) continue;
+    lg.setAttribute('colors',st.colors.join(',')); lg.setAttribute('background',st.bg);
+    for(const k of ['speed','seed','rings','ring-width','iridescence']) lg.setAttribute(k,st.v[k]);
+    lg.setAttribute('scale',st.v.scale*.6);
+    for(const [k,v] of [['mesh',1],['edge-glow',0],['flow',0],['particles',0],['grain',0]]) lg.setAttribute(k,v); }
+  out();
+  try{ localStorage.setItem('ig-state', JSON.stringify(st)); }catch(e){}
+}
+function attrs(ind){
+  const a = [`colors="${st.colors.join(',')}"`,`background="${st.bg}"`].concat(SL.filter(([k])=>k!=='seed'||st.v.seed).map(([k])=>`${k}="${fmt(st.v[k])}"`));
+  return a.join('\n'+ind);
+}
+function out(){
+  let t='';
+  if(tab==='html') t = `<!-- 1. Include once (the file from the digital-plasma.js tab) -->
+<script src="/js/digital-plasma.js" defer><\/script>
+
+<!-- 2. Place anywhere; size it with CSS -->
+<digital-plasma
+  ${attrs('  ')}
+  style="display:block; aspect-ratio:3/4; border-radius:28px; background:${st.bg}">
+  <!-- any content on top of the effect -->
+  <h2>Digital plasma</h2>
+</digital-plasma>`;
+  else if(tab==='react') t = `// import once (e.g. in main.tsx), the file from the digital-plasma.js tab
+import './digital-plasma.js';
+
+export function Hero() {
+  return (
+    <digital-plasma
+      ${attrs('      ')}
+      style={{ display: 'block', aspectRatio: '16/9', background: '${st.bg}' }}
+    >
+      <h1>Digital plasma</h1>
+    </digital-plasma>
+  );
+}
+
+// TypeScript: global.d.ts
+// declare namespace JSX { interface IntrinsicElements { 'digital-plasma': any } }
+// Next.js: import it in a 'use client' component — it only runs in the browser.`;
+  else if(tab==='lib') t = src;
+  else t = JSON.stringify({colors:st.colors, background:st.bg, ...Object.fromEntries(SL.map(([k])=>[k,+st.v[k]]))}, null, 2);
+  $('out').textContent = t;
+}
+
+document.addEventListener('click', e=>{
+  const p=e.target.closest('.pr');
+  if(p){ cur=+p.dataset.i; const P=PRE[cur]; st.colors=[...P.colors]; st.bg=P.bg; Object.assign(st.v,{scale:1},P.v); renderCols(); apply(); return; }
+  const sh=e.target.closest('#shape button');
+  if(sh){ ig.dataset.shape=sh.dataset.v; document.querySelectorAll('#shape button').forEach(b=>b.setAttribute('aria-pressed',b===sh)); return; }
+  const tb=e.target.closest('#tabs button');
+  if(tb){ tab=tb.dataset.v; document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b===tb)); out(); }
+});
+$('sl').addEventListener('input', e=>{ const k=e.target.dataset.k; if(!k) return; st.v[k]=+e.target.value; cur=-1; apply(); });
+$('cols').addEventListener('input', e=>{ const t=e.target; if(t.id==='c-bg') st.bg=t.value; else st.colors[+t.dataset.i]=t.value; cur=-1; apply(); });
+$('copy').addEventListener('click', async e=>{ const b=e.currentTarget.querySelector('span'); try{ await navigator.clipboard.writeText($('out').textContent); b.textContent='Copied'; }catch(err){ const r=document.createRange(); r.selectNodeContents($('out')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent='Selected — press Ctrl+C'; } setTimeout(()=>b.textContent='Copy',1600); });
+
+
+renderCols(); apply();
+
+/* dock preview on mobile scroll: shrinks continuously from full card to 16:9 */
+{ const frame=document.querySelector('.frame'), head=document.getElementById('exphead'), mq=matchMedia('(max-width:899px)'); let tk=false, Hf=0;
+  const undock=()=>{ if(!ig.classList.contains('docked')) return; ig.classList.remove('docked'); Object.assign(ig.style,{height:'',clipPath:'',transform:''}); frame.style.height=''; };
+  const check=()=>{ tk=false;
+    if(!mq.matches||ig.classList.contains('full')){ undock(); return; }
+    const ft=frame.getBoundingClientRect().top, top=16;
+    if(ft>=top){ undock(); return; }
+    if(!ig.classList.contains('docked')){ Hf=frame.offsetHeight; frame.style.height=Hf+'px'; ig.style.height=Hf+'px'; ig.classList.add('docked'); }
+    const Hc=Math.round(ig.offsetWidth*9/16), vis=Math.max(Hc,Hf-(top-ft));
+    ig.style.clipPath=`inset(0 0 ${Hf-vis}px 0 round 32px)`;
+    const shift=Math.min(0,head.getBoundingClientRect().top-16-(top+vis));
+    ig.style.transform=shift?`translateY(${shift}px)`:''; };
+  addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(check); } },{passive:true});
+  addEventListener('resize',()=>{ undock(); check(); }); mq.addEventListener?.('change',()=>{ undock(); check(); }); }
+
+
+$('xtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#xtabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  for(const id of ['export','social']) $(id).toggleAttribute('data-hide',id!==b.dataset.v);});
+
+/* ---------- social export ---------- */
+const FMT=[['Vertical','9:16 · 1080×1920',1080,1920],['Horizontal','16:9 · 1920×1080',1920,1080]];
+let fi=0, dur=10, busy=false, cancel=false, last=null, dl=null;
+let q=1;
+const dims=()=>[FMT[fi][2]*q,FMT[fi][3]*q];
+function renderFmts(){$('fmts').innerHTML=FMT.map((f,i)=>{const k=20/Math.max(f[2],f[3]);return `<button class="fm" data-i="${i}" aria-pressed="${i===fi}"><span class="ld"><i style="width:${Math.round(f[2]*k)}px;height:${Math.round(f[3]*k)}px"></i></span><span class="tx"><b>${f[0]}</b><small>${f[1].split('·')[0]}· ${f[2]*q}×${f[3]*q}</small></span><span class="rd"></span></button>`}).join('');}
+renderFmts();
+$('qual').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;q=+b.dataset.v;document.querySelectorAll('#qual button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderFmts();});
+$('fmts').addEventListener('click',e=>{const b=e.target.closest('.fm');if(!b||busy)return;fi=+b.dataset.i;document.querySelectorAll('.fm').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+$('durs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;dur=+b.dataset.v;document.querySelectorAll('#durs button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+(async()=>{try{dl=await window.claude?.use?.('downloads');}catch(e){}})();
+
+const stat=t=>$('sStat').textContent=t, prog=p=>$('sBar').style.width=Math.round(p*100)+'%';
+const tick=()=>new Promise(r=>setTimeout(r,0));
+function exporter(){const e=document.createElement('digital-plasma');e.style.cssText='position:fixed;left:-10000px;top:0;width:8px;height:8px';for(const a of ig.getAttributeNames())if(!/^(id|style|data-)/.test(a))e.setAttribute(a,ig.getAttribute(a));document.body.appendChild(e);e.pause();return e;}
+function fname(ext){const [W,H]=dims();const p=cur>=0?PRE[cur].n.toLowerCase():'custom';return `digital-plasma-${p}-${W}x${H}${ext==='png'?'':'-'+dur+'s'}.${ext}`;}
+let muxP=null;
+function loadMux(){return muxP||(muxP=new Promise((ok,no)=>{if(window.Mp4Muxer)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js';s.onload=ok;s.onerror=()=>{muxP=null;no(new Error('mux'))};document.head.appendChild(s);}));}
+
+async function encWC(c2,w,h,N,fps,render){
+  await loadMux();
+  let cfg=null;
+  const big=w*h>2.5e6;for(const codec of big?['avc1.640034','avc1.640033','avc1.4d0034']:['avc1.640033','avc1.4d0033','avc1.42e033','avc1.42e028']){const k={codec,width:w,height:h,bitrate:big?45e6:16e6,framerate:fps};try{if((await VideoEncoder.isConfigSupported(k)).supported){cfg=k;break;}}catch(e){}}
+  if(!cfg) throw new Error('codec');
+  const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:w,height:h},fastStart:'in-memory'});
+  let err=null;const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});
+  enc.configure(cfg);
+  for(let i=0;i<N;i++){
+    if(err) throw err; if(cancel) throw 'cancel';
+    render(i);
+    const vf=new VideoFrame(c2,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+    enc.encode(vf,{keyFrame:i%(fps*2)===0}); vf.close();
+    while(enc.encodeQueueSize>4) await new Promise(r=>setTimeout(r,4));
+    if(i%2===0){prog(i/N);stat(`Rendering: frame ${i+1} of ${N}`);await tick();}
+  }
+  await enc.flush(); if(err) throw err; mux.finalize();
+  return {blob:new Blob([mux.target.buffer],{type:'video/mp4'}),ext:'mp4'};
+}
+async function encMR(c2,w,h,N,fps,render){
+  const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+  if(!type) throw new Error('rec');
+  const ms=c2.captureStream(fps),parts=[];const rec=new MediaRecorder(ms,{mimeType:type,videoBitsPerSecond:16e6});
+  rec.ondataavailable=e=>e.data.size&&parts.push(e.data);const done=new Promise(r=>rec.onstop=r);
+  render(0);rec.start();const t0=performance.now();
+  for(let i=0;i<N;i++){if(cancel){rec.stop();throw 'cancel';}render(i);prog(i/N);stat(`Recording in real time: ${Math.round(i/fps)} / ${dur} s`);const w8=t0+(i+1)*1000/fps-performance.now();await new Promise(r=>setTimeout(r,Math.max(0,w8)));}
+  rec.stop();await done;return {blob:new Blob(parts,{type}),ext:type.includes('mp4')?'mp4':'webm'};
+}
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function shareable(file){ if(window.claude||!iOS||!navigator.canShare) return null; try{ const f=new File([file.blob],file.name,{type:file.blob.type||'video/mp4'}); return navigator.canShare({files:[f]})?f:null; }catch(e){ return null; } }
+async function save(file,fromClick){
+  const sf=shareable(file);
+  if(sf){
+    try{ await navigator.share({files:[sf]}); stat('Done. The video is in Photos if you chose “Save Video”.'); $('rSave').textContent='Save to Photos again'; }
+    catch(e){ if(e&&e.name==='AbortError'){ stat('Cancelled. You can save again.'); }
+      else { $('rSave').textContent='Save to Photos'; $('rSave').classList.add('pri'); $('rSave').hidden=false; stat('Video ready. Tap “Save to Photos”, then “Save Video”.'); } }
+    return;
+  }
+  if(!dl){ if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(file.blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();stat('Downloaded: '+file.name);return;}
+    stat('Saving isn’t available here. Open the video in the preview and save it from its menu (on a phone: long-press).');return;}
+  try{await dl.save({filename:file.name,data:file.blob});stat(iOS?'Done. To put the video in Photos, choose “Save Video” in the menu that opened.':'Saved: '+file.name);}
+  catch(e){stat(e&&e.code==='declined'?'Save cancelled. You can save again.':e&&e.code==='host_unavailable'?'This app can’t save files — open the page in a browser.':'Couldn’t save the file.');}
+}
+function showVid(blob){const v=$('vres');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(blob);v.hidden=false;v.play().catch(()=>{});}
+function lock(on){busy=on;$('rVid').disabled=on;$('rCancel').hidden=!on;$('sProg').hidden=!on;if(on)$('rSave').hidden=true;}
+
+$('rVid').addEventListener('click',async()=>{
+  if(busy) return; lock(true); cancel=false; prog(0); stat('Preparing…');
+  const [w,h]=dims(), fps=30, N=dur*fps, F=fps, loop=true, sp=st.v.speed, t0=ig.t;
+  const ex=exporter(); const c2=document.createElement('canvas');c2.width=w;c2.height=h;const cx=c2.getContext('2d');
+  const render=i=>{const T=t0+i/fps*sp;cx.globalAlpha=1;cx.drawImage(ex.capture(w,h,T),0,0);
+    if(loop){const k=i-(N-F);if(k>=0){cx.globalAlpha=(k+1)/F;cx.drawImage(ex.capture(w,h,T-dur*sp),0,0);}}};
+  try{
+    let r; if(window.VideoEncoder&&window.VideoFrame){try{r=await encWC(c2,w,h,N,fps,render);}catch(e){if(e==='cancel')throw e;console.warn(e);}}
+    if(!r){ if(q>1) throw new Error('4k'); r=await encMR(c2,w,h,N,fps,render); }
+    prog(1); last={blob:r.blob,name:fname(r.ext)}; showVid(r.blob);
+    stat(`Done: ${(r.blob.size/1048576).toFixed(1)} MB`); $('rSave').hidden=false; await save(last);
+  }catch(e){prog(0);stat(e==='cancel'?'Cancelled.':e&&e.message==='4k'?'This device can’t encode 4K. Try Full HD or Chrome on a computer.':'Couldn’t create the video in this browser. Try Chrome or Safari 17+.');console.error(e);}
+  finally{ex.remove();lock(false);if(last)$('rSave').hidden=false;}
+});
+$('rCancel').addEventListener('click',()=>cancel=true);
+$('rSave').addEventListener('click',()=>last&&save(last,true));
+}
+</script>
+</body>
+</html>

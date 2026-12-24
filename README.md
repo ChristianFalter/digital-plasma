@@ -6,7 +6,7 @@
 |---|---|---|
 | `/` | головна, поки заглушка | `index.html` |
 | `/design/` | Digital plasma | `design/index.html` (з лічильником візитів унизу файла) |
-| `/psychology/` | Еволюція психотерапії | `psychology/` (index.html, data.js, studies.js, thumb.png) |
+| `/psychology/` | Еволюція психотерапії | `psychology/` (index.html, data.js, studies.js, approaches.js, thumb.png) |
 | `/hroshi/` | перехід на hroshi.alcorithm.co | `hroshi/index.html` (сам Hroshi в репозиторії `hroshi`) |
 
 - Нова робота: нова папка з `index.html`, посилання всередині відносні.

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Еволюція психотерапії</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="Інтерактивна карта історії психотерапії: понад п’ятдесят людей і шкіл від Фройда до сьогодні, хто в кого вчився, що перейняв і з ким сперечався. Натискаєш людину, і відкривається її сторінка зі зв’язками. Друга вкладка порівнює дванадцять ідей у шести авторів. Темний теплий фон, матове скло, WebGL-стрічки, пошук. Лінія часу, генеалогія, mind map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0805;--ink:#e6ebf0;--mute:#a0a5aa;--gold:#e8a91e;
+--glass:rgba(255,255,255,.045);--lit:rgba(255,255,255,.13);--edge:inset 0 0 0 .5px rgba(255,255,255,.12);
+--base:#f0dcc4;--lvl:#6fe0c0;--pri:#ffab3d;--sec:#8db2ff;--type:#ff8f9c;
+/* вид зв'язку на сторінці людини */
+--from:#a985ff;--to:#a8e05f;--war:#ff6250;--par:#5fdcf2}
+/* матове скло: те саме, що в адмінці Вогника */
+#seg,.ex,.ico,#q,#res,#peek,.sheet,.chips button,.next button{background:var(--glass);box-shadow:var(--edge);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(80% 360px at 50% 0,#3a2312,rgba(14,8,5,0) 70%),var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#scroll{position:relative;overflow-y:auto;overflow-x:hidden;height:100%;-webkit-overflow-scrolling:touch}
+#head{padding:20px 16px 4px;max-width:1000px;margin:auto}
+h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+#head p{margin:10px 0 0;color:#c3c5c8;max-width:62ch}
+#head .ex{color:var(--ink);border-radius:24px;padding:14px 18px}
+#head .ex b,.sheet .ex b{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+#seg{display:flex;border-radius:999px;padding:4px;margin-top:16px;max-width:380px}
+#seg button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;font-size:15px;font-weight:600;color:var(--mute)}
+#seg button[aria-pressed=true]{background:#cdd2d7;color:#000}
+#map{position:relative;max-width:1000px;margin:12px auto 0}
+#gl,#sv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.n{position:absolute;left:0;top:0;border:0;background:var(--glass);box-shadow:var(--edge),inset 0 1px 0 rgba(255,255,255,.07);border-radius:18px;padding:10px 11px;text-align:left;display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.25;font-weight:500;transition:opacity .3s,background .2s;will-change:transform}
+.n span{flex:1;hyphens:manual}
+.n i{font-style:normal;font-weight:400;font-size:13px;color:var(--mute);flex:none}
+.n.cur{background:var(--lit);font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.n.off{opacity:.22}
+.n.sel{background:var(--lit);box-shadow:inset 0 0 0 1px rgba(232,169,30,.75)}
+.n:not(.cur):active{background:var(--lit)}
+.lab{position:absolute;left:0;top:0;font-size:13px;color:var(--mute);line-height:20px;pointer-events:none}
+#foot{max-width:1000px;margin:auto;padding:24px 16px 120px;color:var(--mute);font-size:14px}
+#foot p{margin:0 0 10px;max-width:68ch}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:28px 12px calc(16px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}
+#bar>*{pointer-events:auto}
+#peek{flex:1 0 100%;border:0;border-radius:24px;background:rgba(74,48,28,.5);padding:14px 18px;text-align:left;font-size:15px;font-weight:600;line-height:1.3}
+#peek small{display:block;font-size:14px;font-weight:400;color:#c3c5c8}
+.ico{width:48px;height:48px;border-radius:50%;border:0;display:grid;place-items:center;flex:none}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bar .ico,#q{background:rgba(120,86,58,.28)}
+#field{position:relative;flex:1}
+#q{width:100%;height:48px;border:0;border-radius:999px;padding:0 18px 0 46px;font-size:16px;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:#c3c5c8}
+#field svg{position:absolute;z-index:1;left:14px;top:13px;width:22px;height:22px;fill:none;stroke:#e6ebf0;stroke-width:2;stroke-linecap:round;pointer-events:none}
+#res{position:absolute;left:0;right:0;bottom:56px;background:rgba(48,30,17,.72);border-radius:24px;padding:6px;max-height:46vh;overflow:auto}
+#res button{display:block;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:18px;font-size:15px;line-height:1.3}
+#res button:hover,#res button:focus-visible{background:var(--lit)}
+#res small{display:block;color:var(--mute);font-size:13px}
+#res p{margin:10px 12px;color:var(--mute)}
+#shade{position:fixed;inset:0;z-index:5;background:rgba(14,8,5,.35);border:0;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(52,33,19,.62);-webkit-backdrop-filter:blur(36px) saturate(1.3);backdrop-filter:blur(36px) saturate(1.3);border-radius:24px 24px 0 0;padding:12px 20px calc(28px + env(safe-area-inset-bottom));max-height:76vh;overflow:auto;transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s}
+.open .sheet{transform:none;visibility:visible}.open #shade{opacity:1;pointer-events:auto}
+.sheet .top{display:flex;align-items:start;gap:12px}
+.sheet .top div{flex:1;padding-top:8px}
+.sheet small{color:var(--mute);font-size:14px;line-height:1.3;display:block}
+.sheet h2{font-size:22px;line-height:1.2;margin:4px 0 0;font-weight:600;letter-spacing:-.01em}
+.sheet p{margin:14px 0 0}
+.sheet .ico{width:44px;height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips button{border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:15px}
+.chips .m{box-shadow:inset 0 0 0 1px rgba(232,169,30,.7)}
+.next{display:flex;gap:8px;margin-top:20px}
+.next button{flex:1;border:0;min-height:48px;border-radius:999px;background:var(--lit);font-weight:600;font-size:15px}
+.row{display:block;width:100%;border:0;background:none;text-align:left;padding:14px 0;border-bottom:.5px solid rgba(255,255,255,.12);font-weight:600}.row small{font-weight:400;margin-top:4px}
+.row:hover small{color:var(--ink)}
+.note{color:var(--mute);font-size:14px}
+.st{margin:14px 0 0;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:var(--edge)}
+.st summary{list-style:none;cursor:pointer;min-height:48px;padding:12px 18px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px}
+.st summary::-webkit-details-marker{display:none}
+.st summary svg:last-child{margin-left:auto;transition:transform .2s}.st[open] summary svg:last-child{transform:rotate(180deg)}
+.st svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st div{padding:12px 18px 14px;border-top:.5px solid rgba(255,255,255,.12);font-size:15px;line-height:1.45}
+.st a{color:#ffcf6b;font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
+.st em{font-style:normal;display:block;color:var(--mute);font-size:14px;margin:2px 0 6px}
+.st b{font-weight:600}
+.sheet .ex{border-radius:20px;padding:14px 18px}
+.fil{display:flex;gap:8px;overflow-x:auto;margin:4px -16px -6px;padding:8px 16px;scrollbar-width:none}.fil::-webkit-scrollbar{display:none}
+.fil button::after{content:'';position:absolute;inset:-8px -4px}.fil button{position:relative;flex:none;height:28px;padding:0 12px;border:0;border-radius:999px;font-size:13px;line-height:28px;background:var(--glass);box-shadow:var(--edge)}.fil button[aria-pressed=true]{background:var(--lit);box-shadow:inset 0 0 0 1px rgba(232,169,30,.75);font-weight:600}
+.n.p{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background:rgba(30,20,12,.66);padding:8px 10px;font-size:14px;line-height:1.2;border-left:0}
+.n.p span{flex:none;width:100%}.n.p i{font-size:12px;line-height:1.2}.n.p .d{position:absolute;right:8px;bottom:8px;width:13px;height:13px}
+.n.p.big{font-size:18px;font-weight:600;padding:14px 16px;border-radius:22px}.n.p.big i{font-size:14px}.n.p.big .d{right:14px;bottom:14px;width:16px;height:16px}
+.n.p::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--c)}
+.kh{display:flex;align-items:center;gap:7px;color:var(--k);font-weight:600}.kh::before{content:'';flex:none;width:14px;border-top:3px solid var(--k);border-radius:2px}.kh.war::before{border-top-style:dashed;border-radius:0;width:15px}
+.lab.kh{white-space:nowrap}@media(max-width:380px){.lab.kh{font-size:12px;gap:5px}}#more .kh,.sheet .kh{font-size:15px}
+.row em.k{color:var(--k)}.row em.q{color:var(--mute)}
+.n.p.cur::before{display:none}
+.n.p.sel{background:rgba(90,62,34,.86)}
+.lab.era{white-space:normal;line-height:1.35;background:rgba(16,9,5,.84);border-radius:16px;padding:8px 12px;margin-left:-2px;box-shadow:var(--edge)}.lab.era b{display:block;font-size:17px;font-weight:600;color:var(--ink)}
+.lnk{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:16px;border-radius:999px;background:var(--lit);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
+.row em{font-style:normal;color:#ffcf6b}
+#map{overflow:hidden;overflow:clip;overflow-clip-margin:6px}
+#more{max-width:1000px;margin:auto;padding:12px 16px 130px}#more .note{margin:24px 0 0}#more small{display:block;color:var(--mute);font-size:14px;line-height:1.4}#head .yr{color:var(--mute);margin-top:6px}#head .lnk{max-width:380px}
+.n.p.cur{background:rgba(90,62,34,.86)}.n.p.cur span{font-size:17px}
+@media(min-width:900px){#more{display:none}.sheet>.note:first-child{margin-top:0}}
+.src{margin-top:16px;color:var(--mute);font-size:14px}.src summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;list-style:none}.src summary::-webkit-details-marker{display:none}.src ul{margin:4px 0 0;padding-left:18px}.src li{margin:4px 0}
+.row b{font-weight:600}.row .w2::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:8px;background:var(--gold)}
+#head .st,#head .src{max-width:62ch}
+.n .d{width:15px;height:15px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+@media(min-width:900px){
+body{grid-template-columns:minmax(0,1fr) 380px}
+#head{padding:32px 32px 8px}h1{font-size:40px}
+#map{margin-top:20px}
+#foot{padding-inline:32px}
+#bar{right:380px;padding-inline:32px}#field{max-width:360px}
+#shade,#peek{display:none}
+.sheet{position:static;transform:none;visibility:visible;border-radius:0;max-height:none;height:100%;padding:24px 28px;background:rgba(255,255,255,.035);box-shadow:none;border-left:.5px solid rgba(255,255,255,.12)}
+.sheet .ico{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="scroll">
+  <header id="head"></header>
+  <div id="map"><canvas id="gl" aria-hidden="true"></canvas><svg id="sv" aria-hidden="true"></svg></div>
+  <section id="more" hidden></section>
+  <footer id="foot">
+    <p>Карта зібрана з п’яти окремих карт і «Карти психодіагностики». Джерела кожного зв’язку названо в описі людини. Там, де джерело одне або історики сперечаються, це сказано в тексті зв’язку.</p>
+    <p>Це вибір, а не повна історія. Тут немає, наприклад, сімейної терапії та екзистенційного аналізу Франкла. Розташування показує порядок впливів, а не точну дату.</p>
+    <p>На спільній карті колір показує школу. На сторінці людини колір показує вид зв’язку: фіолетовий це від кого вона перейняла, зелений кому передала, червоний пунктир розриви й суперечки, блакитний схожі ідеї без доведеного впливу.</p>
+    <p>Навчальна карта історії ідей. Вплив не означає, що одна школа краща за іншу.</p>
+    <p>Значок аркуша позначає картки з посиланнями на рецензовані дослідження. Висновки переказано здебільшого за анотаціями статей.</p>
+  </footer>
+</main>
+<aside class="sheet" id="sheet" aria-live="polite"></aside>
+<button id="shade" aria-label="Закрити опис" tabindex="-1"></button>
+<nav id="bar">
+  <button id="peek" hidden></button>
+  <button class="ico" id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="ico" id="home" aria-label="На початок" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <div id="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Знайти поняття" aria-label="Знайти поняття" autocomplete="off"><div id="res" hidden></div></div>
+</nav>
+<script src="data.js"></script>
+<script src="studies.js"></script>
+<script>
+{
+const PO = {}; { let k = 0; for (const e in ROWS) ROWS[e].forEach(r => { k++; r.forEach(x => { if (x) PO[Array.isArray(x) ? x[0] : x] = k; }); }); }
+const ORDER = id => PO[id];
+const $ = i => document.getElementById(i), css = getComputedStyle(document.documentElement);
+const HEX = {}; ['base','lvl','pri','sec','type'].forEach(g => HEX[g] = css.getPropertyValue('--' + g).trim());
+const RGB = {}; for (const g in HEX) RGB[g] = [1, 3, 5].map(i => parseInt(HEX[g].slice(i, i + 2), 16) / 255);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wide = matchMedia('(min-width:900px)');
+const short = id => N[id].s || N[id].t;
+const PAIR = {}; RELS.forEach(r => { const k = ORDER(r.from) < ORDER(r.to) ? [r.from, r.to] : [r.to, r.from], o = PAIR[k.join()] = PAIR[k.join()] || { a: k[0], b: k[1], l: [] }; o.l.push(r); });
+const KIND = { heir: k => k === 'спадок' || k === 'навчання' || k === 'співпраця', war: k => k === 'розрив' || k === 'суперечка', par: k => k === 'паралель' };
+const KH = [['from', 'Від кого'], ['to', 'Кому'], ['war', 'Розриви й суперечки'], ['par', 'Схожі ідеї']];
+/* вид зв'язку r, якщо дивитися зі сторінки людини id */
+const kindOf = (r, id) => KIND.war(r.kind) ? 2 : KIND.par(r.kind) ? 3 : r.to === id ? 0 : 1;
+const KRGB = KH.map(([k]) => { const h = css.getPropertyValue('--' + k).trim(); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); });
+let fil = '';
+const isP = id => !!PO[id];
+const GO = {}, BACK = {}; LINKS.forEach(l => { (GO[l[0]] = GO[l[0]] || []).push(l); (BACK[l[1]] = BACK[l[1]] || []).push(l); });
+const UP = {}; for (const id in N) (N[id].kids || []).forEach(k => UP[k] = id);
+const isDef = id => !N[id].kids && !!GO[id];
+const branch = id => !!N[id].kids || isDef(id) || isP(id);
+const size = id => N[id].kids ? N[id].kids.length : 1;
+
+/* ===== дослідження ===== */
+const DOC = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>';
+const VER = { 'за': 'Підтримує', 'проти': 'Суперечить', 'змішано': 'Неоднозначно' };
+const studies = (id, open) => { const l = STUDIES[id]; if (!l) return '';
+  return `<details class="st"${open ? ' open' : ''}><summary><svg viewBox="0 0 24 24">${DOC}</svg>Дослідження: ${l.length}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>${l.map(s => `<div><a href="${s.u}" target="_blank" rel="noopener">${s.a}</a><em>${s.j}</em>${s.v ? `<b>${VER[s.v]}.</b> ` : ''}${s.f}</div>`).join('')}</details>`; };
+
+/* ===== що показувати: стовпці карток і стрічки між ними ===== */
+let view = { k: 'root' }, hist = [], sel = null, hot = null;
+function model(v) {
+  if (v.k === 'cross') {
+    const col = g => g.flatMap(x => [{ lab: x.lab }, ...x.ids]);
+    return { L: col(META.crossL), R: col(META.crossR), links: LINKS, split: .5, u: 7 };
+  }
+  if (v.k === 'root') return { L: N.root.kids, R: N.root.kids.flatMap(p => N[p].kids),
+    links: N.root.kids.flatMap(p => N[p].kids.map(c => [p, c, 1 + Math.min(size(c), 15) / 5])), split: .36, u: 9, tall: 1 };
+  const id = v.k;
+  if (isP(id)) { const g = [[], [], [], []], links = [], sub = {}, tone = {};
+    Object.values(PAIR).filter(p => p.a === id || p.b === id).forEach(p => { const o = p.a === id ? p.b : p.a, h = p.l.filter(r => KIND.heir(r.kind)), w = p.l.some(r => KIND.war(r.kind)); g[h.length ? (h[0].to === id ? 0 : 1) : w ? 2 : 3].push(o); const ks = [...new Set(p.l.map(r => kindOf(r, id)))].sort(); tone[o] = ks; ks.forEach(x => links.push([id, o, ks.length > 1 ? .8 : 1, x === 2, x])); sub[o] = [...new Set([...h, ...p.l].map(r => r.kind))].join(', '); });
+    g.forEach(l => l.sort((a, b) => PO[a] - PO[b]));
+    return { L: [id], R: g.flatMap((l, i) => l.length ? [{ lab: KH[i][1], kh: KH[i][0] }, ...l] : []), links, split: .4, u: 10, cur: id, sub, tone }; }
+  if (isDef(id)) { const l = GO[id]; return { L: [id], R: l.map(x => x[1]), links: l, split: .42, u: 14, cur: id }; }
+  return { L: [id], R: N[id].kids, links: N[id].kids.map(c => [id, c, 1 + Math.min(size(c), 10) / 5]), split: .38, u: 12, cur: id };
+}
+
+/* ===== картки ===== */
+const MAIN = META.maps, map = $('map'), cards = {}; let rib = [], labs = [], H = 0, W = 0;
+function card(id) {
+  if (cards[id]) return cards[id];
+  const b = document.createElement('button'); b.className = 'n'; b.innerHTML = '<span></span>' + (STUDIES[id] ? `<svg class="d" viewBox="0 0 24 24" aria-label="Є дослідження">${DOC}</svg>` : '') + '<i></i>'; b.dataset.id = id;
+  b.onclick = () => tap(id); map.append(b);
+  return cards[id] = { el: b, x: 0, y: 0, a: 0, live: 0, neu: 1 };
+}
+function layoutT(first) {
+  W = map.clientWidth; const big = wide.matches, pad = big ? 32 : 12, gx = big ? 28 : 8, cw = (W - 2 * pad - 2 * gx) / 3, rg = big ? 46 : 36, U = big ? 7 : 5;
+  for (const id in cards) cards[id].want = 0; labs.forEach(l => l.remove()); labs = [];
+  let y = 8; const pos = {}, ord = [];
+  for (const e in ROWS) {
+    const d = document.createElement('div'); d.className = 'lab era'; d.innerHTML = `<b>${N[e].t}</b>${N[e].p[0]}`; d.style.maxWidth = Math.min(W - 2 * pad, 620) + 'px'; d.style.transform = `translate(${pad + 2}px,${y}px)`; map.append(d); labs.push(d); ord.push(d); y += d.offsetHeight + 14;
+    for (const r of ROWS[e]) {
+      const cs = []; let h = 52;
+      r.forEach((it, i) => { if (!it) return; const [id, st, sp] = Array.isArray(it) ? it : [it, i, 1], c = card(id), el = c.el, w = cw * sp + gx * (sp - 1); c.want = 1;
+        el.className = 'n p' + (sp > 1 ? ' big' : ''); el.style.setProperty('--c', HEX[N[id].g]); el.firstChild.textContent = short(id); el.lastChild.hidden = false; el.lastChild.textContent = N[id].y; el.style.width = w + 'px'; el.style.height = 'auto'; el.style.fontSize = '';
+        const f0 = parseFloat(getComputedStyle(el).fontSize); for (let f = f0; f > 11.5 && el.firstChild.scrollWidth > el.firstChild.clientWidth; f -= .5) el.style.fontSize = f - .5 + 'px';
+        h = Math.max(h, el.offsetHeight); cs.push([id, c, pad + st * (cw + gx), w]); });
+      cs.forEach(([id, c, x, w]) => { c.el.style.height = h + 'px'; c.w = w; c.h = h; pos[id] = { x, y, w, h }; c.tx = x; c.ty = y; if (c.neu || !c.live || first || calm) { c.x = x; c.y = first || calm ? y : y + 24; c.neu = 0; c.live = 1; } ord.push(c.el); });
+      y += h + rg;
+    }
+    y += 4;
+  }
+  H = y; map.style.height = H + 'px';
+  const ls = Object.values(PAIR).map(p => ({ k: 'T' + p.a + '>' + p.b, a: p.a, b: p.b, l: p.l, w: MAIN[p.a] && MAIN[p.b] ? 1.7 : 1, war: p.l.every(r => KIND.war(r.kind) || KIND.par(r.kind)) && p.l.some(r => KIND.war(r.kind)), par: p.l.every(r => KIND.par(r.kind)) }));
+  const mx = id => pos[id].x + pos[id].w / 2, side = (key, oth, set) => { const g = {}; ls.forEach(l => (g[l[key]] = g[l[key]] || []).push(l)); for (const id in g) { const s = g[id].sort((p, q) => mx(p[oth]) - mx(q[oth])), sum = s.reduce((t, l) => t + l.w * U + 2, 0), P = pos[id], sc = Math.min(1, (P.w - 24) / sum); let x = P.x + (P.w - sum * sc) / 2; s.forEach(l => { l[set] = x + l.w * U * sc / 2; l.sc = Math.min(l.sc || 1, sc); x += (l.w * U + 2) * sc; }); } };
+  side('a', 'b', 'x1'); side('b', 'a', 'x2');
+  rib = ls.map((l, i) => { const T = [l.x1, pos[l.a].y + pos[l.a].h, l.x2, pos[l.b].y, l.w * U * .92 * Math.max(.6, l.sc), 1]; return { ...l, T, S: [...T.slice(0, 5), 0], C: [], ca: RGB[N[l.a].g], cb: RGB[N[l.b].g], ph: i * 1.7 % 6.28 + (l.war ? 100 : 0), main: l.w > 1 }; });
+  t0 = performance.now(); if (calm || first) t0 -= 2000;
+  for (const id in cards) { const c = cards[id]; if (!c.want) { c.el.style.opacity = 0; c.el.style.pointerEvents = 'none'; c.el.tabIndex = -1; c.live = 0; } else { c.el.style.opacity = ''; c.el.style.pointerEvents = ''; c.el.tabIndex = 0; } }
+  ord.forEach(e => map.append(e)); sizeGL(); mark(); paintSVG(); kick();
+}
+function layout(first) {
+  if (view.k === 'root') return layoutT(first);
+  const m = model(view); W = map.clientWidth;
+  const pad = wide.matches ? 32 : 12, gap = Math.max(56, Math.min(W * (view.k === 'cross' ? .14 : .17), 220)), inner = W - pad * 2 - gap;
+  const wl = Math.max(m.cur ? 134 : 116, Math.round(inner * m.split)), wr = inner - wl;
+  const xs = [pad, pad + wl + gap], ws = [wl, wr];
+  for (const id in cards) cards[id].want = 0;
+  labs.forEach(l => l.remove()); labs = [];
+  const sum = {}; m.links.forEach(([a, b, w]) => { sum[a + '<'] = (sum[a + '<'] || 0) + w; sum[b + '>'] = (sum[b + '>'] || 0) + w; });
+  const cols = [m.L, m.R].map((col, ci) => {
+    let y = 0; const out = [];
+    col.forEach(id => {
+      if (id.lab) { y += y ? 18 : 0; const d = document.createElement('div'); d.className = 'lab' + (id.kh ? ' kh ' + id.kh : ''); if (id.kh) d.style.setProperty('--k', `var(--${id.kh})`); d.textContent = id.lab; map.append(d); labs.push(d); out.push({ d, y }); y += 26; return; }
+      const c = card(id), n = N[id], e = c.el; c.want = 1;
+      e.firstChild.textContent = short(id); e.lastChild.hidden = !(view.k === 'root' && n.n); e.lastChild.textContent = view.k === 'root' && n.n ? n.n : '';
+      { const d = e.querySelector('.d'); if (d) d.style.display = view.k === 'cross' || view.k === 'root' ? 'none' : ''; } e.style.removeProperty('--c'); e.className = 'n' + (m.cur === id ? ' cur' : ''); if (m.sub) { e.classList.add('p'); const ks = m.tone[id]; if (ks) e.style.setProperty('--c', `linear-gradient(${ks.map((x, i) => `var(--${KH[x][0]}) ${i / ks.length * 100}% ${(i + 1) / ks.length * 100}%`).join(',')})`); e.lastChild.hidden = false; e.lastChild.textContent = m.sub[id] || n.y; }
+      e.style.width = ws[ci] + 'px'; e.style.height = 'auto'; e.style.fontSize = '';
+      for (let f = 15; f > 12.5 && e.firstChild.scrollWidth > e.firstChild.clientWidth; f -= .5) e.style.fontSize = f - .5 + 'px';
+      const need = (sum[id + (ci ? '>' : '<')] || 0) * m.u + 12;
+      const h = Math.max(48, e.offsetHeight, need); e.style.height = h + 'px'; c.w = ws[ci]; c.h = h;
+      out.push({ id, c, y, h }); y += h + (m.tall && !ci ? 24 : 8);
+    });
+    return { out, h: y };
+  });
+  H = Math.max(cols[0].h, cols[1].h, 120) + 16;
+  const pos = {};
+  cols.forEach((col, ci) => {
+    let off = view.k === 'cross' ? 0 : Math.max(0, (H - 16 - col.h) / 2);
+    if (m.cur && !ci) off = Math.min(off, Math.max(0, innerHeight * .24 - col.h / 2));
+    col.out.forEach(o => {
+      let y = o.y + off;
+      if (view.k === 'root' && !ci) { const ks = cols[1].out.filter(r => UP[r.id] === o.id); y = (ks[0].y + ks[ks.length - 1].y + ks[ks.length - 1].h) / 2 - o.h / 2; }
+      if (o.d) { o.d.style.transform = `translate(${xs[ci] + 2}px,${y}px)`; return; }
+      pos[o.id + (ci ? '>' : '<')] = { x: xs[ci], y, w: ws[ci], h: o.h };
+      const c = o.c; c.tx = xs[ci]; c.ty = y;
+      if (c.neu || !c.live) { const s = pos[(view.from || '') + '<'] || { y }; c.x = c.tx + (ci ? 40 : -24); c.y = c.neu || !c.live ? (s.y + c.ty) / 2 : c.ty; c.neu = 0; c.live = 1; }
+      if (first || calm) { c.x = c.tx; c.y = c.ty; }
+    });
+  });
+  map.style.height = H + 'px';
+  /* порти: стрічки сідають на край картки одна під одною */
+  const old = {}; rib.forEach(r => old[r.k] = r);
+  const at = {}; const port = (id, s, w) => { const p = pos[id + s], t = sum[id + s] * m.u, k = id + s; if (at[k] == null) at[k] = p.y + (p.h - t) / 2; const y = at[k] + w * m.u / 2; at[k] += w * m.u; return y; };
+  const mid = (id, s) => pos[id + s].y + pos[id + s].h / 2;
+  const ls = m.links.map(([a, b, w, x, kd]) => ({ k: a + '>' + b + (kd == null ? '' : kd), a, b, w, war: x === true, kd }));
+  [...ls].sort((p, q) => mid(p.b, '>') - mid(q.b, '>')).forEach(l => l.y1 = port(l.a, '<', l.w));
+  [...ls].sort((p, q) => mid(p.a, '<') - mid(q.a, '<')).forEach(l => l.y2 = port(l.b, '>', l.w));
+  const neu = ls.map((l, i) => { const o = old[l.k], T = [xs[0] + wl, l.y1, xs[1], l.y2, l.w * m.u * .92, 1];
+    return { ...l, T, S: o ? o.C.slice() : [T[0], T[1], T[0] + (first ? T[2] - T[0] : 20), first ? T[3] : T[1], first ? T[4] : T[4] * .4, 0], C: [], ca: l.kd == null ? RGB[N[l.a].g] : KRGB[l.kd], cb: l.kd == null ? RGB[N[l.b].g] : KRGB[l.kd], ph: i * 1.7 % 6.28 + (l.war ? 100 : 0) }; });
+  rib = neu; t0 = performance.now(); if (calm || first) t0 -= 2000;
+  for (const id in cards) { const c = cards[id]; if (!c.want) { c.el.style.opacity = 0; c.el.style.pointerEvents = 'none'; c.el.tabIndex = -1; c.live = 0; } else { c.el.style.opacity = ''; c.el.style.pointerEvents = ''; c.el.tabIndex = 0; } }
+  /* порядок для клавіатури й читача з екрана */
+  cols.forEach(c => c.out.forEach(o => { if (o.c) map.append(o.c.el); }));
+  sizeGL(); mark(); paintSVG(); kick();
+}
+function mark() {
+  if (view.k === 'root') { const act = hot || sel, on = new Set([act]);
+    rib.forEach(r => { const ok = !fil || r.l.some(x => KIND[fil](x.kind)), mine = r.a === act || r.b === act; if (ok && (mine || (!act && fil))) { on.add(r.a); on.add(r.b); } r.on = !ok ? 0 : act ? (mine ? 1 : .05) : fil ? .8 : r.main ? .95 : r.par ? .2 : .34; });
+    for (const id in cards) if (cards[id].want) { cards[id].el.classList.toggle('off', !!((act || fil) && !on.has(id))); cards[id].el.classList.toggle('sel', id === sel); }
+    return; }
+  const act = hot || sel, on = new Set();
+  if (act) rib.forEach(r => { if (r.a === act || r.b === act) { on.add(r.a); on.add(r.b); } });
+  const dim = act && on.size && (view.k === 'cross' || sel);
+  rib.forEach(r => r.on = !dim || r.a === act || r.b === act ? 1 : .16);
+  for (const id in cards) if (cards[id].want) { cards[id].el.classList.toggle('off', !!(dim && view.k === 'cross' && !on.has(id))); cards[id].el.classList.toggle('sel', id === sel); }
+}
+
+/* ===== WebGL2: стрічка як екземпляр, крива рахується на відеокарті ===== */
+const cv = $('gl'); let gl = null, G = {}, dpr = 1;
+const SEG = 48, F = 14;
+function initGL() {
+  gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) return;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
+in vec2 q;in vec4 e;in vec2 wa;in vec3 ca;in vec3 cb;in vec2 z;uniform vec3 vp;uniform float T;uniform float V;out vec2 uv;out vec3 A;out vec3 B;out vec3 P;flat out float LEN;
+void main(){float t=q.x,u=1.-t;float m=mix(e.x,e.z,.5);
+float my=mix(e.y,e.w,.5);vec2 a=e.xy,b=V>.5?vec2(e.x,my):vec2(m,e.y),c=V>.5?vec2(e.z,my):vec2(m,e.w),d=e.zw;
+vec2 o=u*u*u*a+3.*u*u*t*b+3.*u*t*t*c+t*t*t*d;
+vec2 g=3.*u*u*(b-a)+6.*u*t*(c-b)+3.*t*t*(d-c);g=normalize(g+vec2(1e-4,0.));
+float env=sin(3.14159*t);float st=smoothstep(.8,5.,(V>.5?abs(e.z-e.x)/max(e.w-e.y,1.):abs(e.w-e.y)/max(e.z-e.x,1.)));
+float w=wa.x*.5*(1.-mix(.3,.72,st)*pow(env,.6))+5.;
+float wob=env*sin(T*.5+z.x+t*2.)*2.5;o+=V>.5?vec2(wob,0.):vec2(0.,wob);LEN=length(d-a);
+o+=vec2(-g.y,g.x)*q.y*w;
+uv=vec2(t,q.y*w/(w-5.));A=ca;B=cb;P=vec3(wa.y*z.y,z.x,wa.x);
+gl_Position=vec4(o.x/vp.x*2.-1.,1.-(o.y-vp.z)/vp.y*2.,0.,1.);}`));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;in vec2 uv;in vec3 A;in vec3 B;in vec3 P;flat in float LEN;uniform float T;out vec4 o;
+void main(){float t=uv.x,v=uv.y;vec3 c=mix(A,B,smoothstep(.1,.9,t));
+float body=1.-smoothstep(.82,1.12,abs(v));
+float halo=exp(-3.*max(abs(v)-.8,0.)*4.)*.10;
+float f=0.;
+int NL=P.x>.5?5:2;for(int i=0;i<NL;i++){float k=float(i);float y=sin(P.y*1.3+k*2.4)*.8+.22*sin(t*(5.+k)+T*(.35+.09*k)+P.y+k);
+float l=exp(-pow((v-y)*P.z*.5/1.15,2.));float run=.35+.65*pow(.5+.5*sin(t*9.-T*(1.1+.25*k)+k*2.+P.y),3.);f+=l*run;}
+float silk=.5+.5*sin(v*3.+t*4.-T*.4+P.y);
+float al=(body*(.17+.13*silk)+halo+f*body*.55)*P.x;
+vec3 col=mix(c,vec3(1.),clamp(f*body*.35,0.,.6));
+if(P.y>50.)al*=smoothstep(.34,.42,abs(fract(uv.x*LEN/16.)-.5)+.12);al=clamp(al,0.,.95);o=vec4(col*al,al*.72);}`));
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p);
+  const va = gl.createVertexArray(); gl.bindVertexArray(va);
+  const st = new Float32Array((SEG + 1) * 4); for (let i = 0; i <= SEG; i++) st.set([i / SEG, -1, i / SEG, 1], i * 4);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, st, gl.STATIC_DRAW);
+  const at = (n, s, st, off, div) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, st * 4, off * 4); if (div) gl.vertexAttribDivisor(l, 1); };
+  at('q', 2, 2, 0);
+  G = { p, va, ib: gl.createBuffer(), vp: gl.getUniformLocation(p, 'vp'), T: gl.getUniformLocation(p, 'T'), V: gl.getUniformLocation(p, 'V') };
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.ib);
+  at('e', 4, F, 0, 1); at('wa', 2, F, 4, 1); at('ca', 3, F, 6, 1); at('cb', 3, F, 9, 1); at('z', 2, F, 12, 1);
+}
+/* світло стрічки, розсіяне всередині скляної картки (дешевше за backdrop-filter на кожній картці) */
+const FG = 13;
+function initGlow() {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
+in vec2 q;in vec4 r;in vec4 s;in vec3 c;in vec2 z;uniform vec3 vp;out vec2 p;out vec4 R;out vec4 S;out vec3 C;out vec2 Z;
+void main(){p=r.xy+q*r.zw;R=r;S=s;C=c;Z=z;gl_Position=vec4(p.x/vp.x*2.-1.,1.-(p.y-vp.z)/vp.y*2.,0.,1.);}`));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;in vec2 p;in vec4 R;in vec4 S;in vec3 C;in vec2 Z;uniform float T;uniform float V;out vec4 o;
+void main(){vec2 h=R.zw*.5,d=abs(p-R.xy-h)-h+18.;float clip=1.-smoothstep(-.7,.7,length(max(d,0.))+min(max(d.x,d.y),0.)-18.);
+float x=V>.5?(S.y>0.?p.y-R.y:R.y+R.w-p.y):(S.y>0.?p.x-R.x:R.x+R.z-p.x);float sp=S.z*.42+7.+x*.22;float y=((V>.5?p.x:p.y)-S.x)/sp;
+float a=exp(-y*y)*exp(-x/((V>.5?R.w:R.z)*.36))*(.40+.07*sin(T*1.3+Z.x))*clip*S.w;o=vec4(C*a,a*.6);}`));
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p);
+  const va = gl.createVertexArray(); gl.bindVertexArray(va);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  const at = (n, s, st, off, div) => { const l = gl.getAttribLocation(p, n); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, st * 4, off * 4); if (div) gl.vertexAttribDivisor(l, 1); };
+  at('q', 2, 2, 0); G.gb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, G.gb);
+  at('r', 4, FG, 0, 1); at('s', 4, FG, 4, 1); at('c', 3, FG, 8, 1); at('z', 2, FG, 11, 1);
+  G.gp = p; G.gva = va; G.gvp = gl.getUniformLocation(p, 'vp'); G.gT = gl.getUniformLocation(p, 'T'); G.gV = gl.getUniformLocation(p, 'V');
+}
+try { initGL(); if (gl) initGlow(); } catch (e) { gl = null; console.warn(e); }
+if (!gl) cv.hidden = true;
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; cv.hidden = true; paintSVG(); });
+let OY = 0, CH = 0;
+function sizeGL() { const tall = view.k === 'root'; CH = tall ? Math.min(H, innerHeight + 700) : H; if (!tall) { OY = 0; cv.style.transform = ''; } else OY = -1e6; cv.style.height = CH + 'px';  if (!gl) return; dpr = Math.min(devicePixelRatio || 1, tall ? 1.6 : 2, 4096 / Math.max(CH, W, 1)); cv.width = Math.round(W * dpr); cv.height = Math.round(CH * dpr); }
+function paintSVG() { /* запасний вигляд без WebGL */
+  const s = $('sv'); if (gl) { s.innerHTML = ''; return; }
+  s.innerHTML = rib.map(r => { const [a, b, c, d, w] = r.T, m = (a + c) / 2, q = (b + d) / 2; return `<path d="${view.k === 'root' ? `M${a} ${b}C${a} ${q} ${c} ${q} ${c} ${d}` : `M${a} ${b}C${m} ${b} ${m} ${d} ${c} ${d}`}" ${r.war ? 'stroke-dasharray="8 6"' : ''} fill="none" stroke="${r.kd == null ? HEX[N[r.b].g] : `var(--${KH[r.kd][0]})`}" stroke-width="${w}" opacity="${.32 * r.on}"/>`; }).join('');
+}
+let t0 = 0, raf = 0; const ease = x => 1 - Math.pow(1 - x, 4);
+let last = 0;
+function frame(now) {
+  if (view.k === 'root' && now - last < 30 && now - t0 > 1500) { raf = 0; return kick(); } last = now;
+  raf = 0; const k = ease(Math.min(1, Math.max(0, (now - t0) / 750)));
+  for (const id in cards) { const c = cards[id]; if (!c.live) continue; c.x += (c.tx - c.x) * (calm ? 1 : .17); c.y += (c.ty - c.y) * (calm ? 1 : .17); c.el.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`; }
+  if (view.k === 'root') { const w = Math.max(0, Math.min(H - CH, $('scroll').scrollTop - map.offsetTop - 350)); if (Math.abs(w - OY) > 200 || (w !== OY && (w === 0 || w === H - CH))) { OY = w; cv.style.transform = `translateY(${OY}px)`; } }
+  let nvis = 0; const D = new Float32Array(rib.length * F);
+  rib.forEach((r, i) => { for (let j = 0; j < 6; j++) r.C[j] = r.S[j] + (r.T[j] - r.S[j]) * k; r.o = r.o == null ? r.on : r.o + (r.on - r.o) * (calm ? 1 : .14); if (r.o < .02 && !r.on) return; D.set([...r.C, ...r.ca, ...r.cb, r.ph, r.o], nvis++ * F); });
+  if (gl) {
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.p); gl.bindVertexArray(G.va);
+    gl.uniform3f(G.vp, W, CH, OY); const VT = view.k === 'root'; gl.uniform1f(G.V, VT ? 1 : 0); gl.uniform1f(G.T, calm ? 2 : now / 1000);
+    const Q = new Float32Array(rib.length * 2 * FG), many = {}; rib.forEach(r => { many[r.a] = (many[r.a] || 0) + 1; many[r.b] = (many[r.b] || 0) + 1; }); /* багато стрічок не мають засвітити напис */
+    rib.forEach((r, i) => (VT ? [[r.a, r.ca, r.C[0], r.T[0], 0], [r.b, r.cb, r.C[2], r.T[2], 1]] : [[r.a, r.ca, r.C[1], r.T[1], 0], [r.b, r.cb, r.C[3], r.T[3], 1]]).forEach(([id, c, y, ty, s], j) => { const k = cards[id]; Q.set([k.x, k.y, k.w, k.h, VT ? k.x + ty - k.tx : k.y + ty - k.ty, s, r.C[4], r.C[5] * r.o * Math.pow(many[id], -.45), ...c, r.ph, 0], (i * 2 + j) * FG); }));
+    gl.useProgram(G.gp); gl.bindVertexArray(G.gva); gl.uniform3f(G.gvp, W, CH, OY); gl.uniform1f(G.gV, VT ? 1 : 0); gl.uniform1f(G.gT, calm ? 2 : now / 1000);
+    gl.bindBuffer(gl.ARRAY_BUFFER, G.gb); gl.bufferData(gl.ARRAY_BUFFER, Q, gl.DYNAMIC_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, rib.length * 2);
+    gl.useProgram(G.p); gl.bindVertexArray(G.va);
+    gl.bindBuffer(gl.ARRAY_BUFFER, G.ib); gl.bufferData(gl.ARRAY_BUFFER, D, gl.DYNAMIC_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2, nvis);
+  }
+  const moving = now - t0 < 1500;
+  if (!document.hidden && ((gl && !calm) || moving)) kick();
+}
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+document.addEventListener('visibilitychange', kick);
+
+
+/* ===== тексти ===== */
+const P = a => (a || []).map(x => `<p>${x}</p>`).join('');
+const extra = n => (n.ex ? `<p class="ex"><b>Приклад</b>${n.ex}</p>` : '') + (n.no ? `<p class="ex"><b>Не плутати</b>${n.no}</p>` : '') + (n.later ? `<p class="ex"><b>Що додали інші</b>${n.later}</p>` : '');
+const sources = n => `<details class="src"><summary>Джерела: ${n.src.length}</summary><ul>${n.src.map(k => `<li>${SRC[k] || k}</li>`).join('')}</ul></details>`;
+const warn = n => n.warn ? '<p class="note">Цей текст спирається на менше джерел, звірте його з підручником.</p>' : '';
+const sent = s => s.split(/(?<=[.?]) /)[0];
+function head() {
+  const h = $('head');
+  if (view.k === 'root' || view.k === 'cross') {
+    h.innerHTML = `<h1>${META.h1}</h1><p>${view.k === 'root' ? META.lead : META.crossLead}</p>
+    <div id="seg"><button data-v="root" aria-pressed="${view.k === 'root'}">${META.tabs[0]}</button><button data-v="cross" aria-pressed="${view.k === 'cross'}">${META.tabs[1]}</button></div>`;
+    if (view.k === 'root') { h.insertAdjacentHTML('beforeend', `<div class="fil" role="group" aria-label="Які зв’язки показати">${[['', 'Усі зв’язки'], ['heir', 'Навчання і спадок'], ['war', 'Розриви й суперечки'], ['par', 'Схожі ідеї']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${fil === k}">${t}</button>`).join('')}</div>${studies('root')}`); h.querySelectorAll('.fil button').forEach(b => b.onclick = () => { fil = b.dataset.f; h.querySelectorAll('.fil button').forEach(x => x.setAttribute('aria-pressed', x === b)); mark(); paintSVG(); kick(); }); }
+    h.querySelectorAll('#seg button').forEach(b => b.onclick = () => go({ k: b.dataset.v }, 1));
+    return;
+  }
+  const n = N[view.k];
+  h.innerHTML = `<h1>${n.t}</h1>${n.y ? `<p class="yr">${n.y}</p>` : ''}${P(n.p)}${extra(n)}${warn(n)}${lnk(view.k)}${studies(view.k)}${sources(n)}`;
+}
+const lnk = id => META.maps[id] ? `<a class="lnk" href="${META.maps[id][1]}" target="_blank" rel="noopener">Відкрити «${META.maps[id][0].replace('Карта', 'Карту')}»</a>` : '';
+const relRows = id => { const oth = r => r.from === id ? r.to : r.from, R0 = RELS.filter(r => r.from === id || r.to === id).sort((a, b) => PO[oth(a)] - PO[oth(b)]), rows = (x, l, t = KH[x][1]) => l.length ? `<p class="note kh ${KH[x][0]}" style="--k:var(--${KH[x][0]})">${t}</p>` + l.map(r => `<button class="row" data-go="${oth(r)}"><b>${N[oth(r)].t}</b><small><em class="k" style="--k:var(--${KH[x][0]})">${r.kind[0].toUpperCase() + r.kind.slice(1)}${r.year ? ', ' + r.year : ''}.</em> ${r.text}${r.sure ? '' : ' <em class="q">Спирається на одне джерело або спірне.</em>'}</small></button>`).join('') : '';
+  return [0, 1, 2, 3].map(x => rows(x, R0.filter(r => kindOf(r, id) === x), x === 3 ? 'Схожі ідеї, вплив не доведено' : undefined)).join(''); };
+const ideaRows = id => (BACK[id] || []).length ? `<p class="note">${META.sideR}</p>` + [...BACK[id]].sort((a, b) => b[2] - a[2]).map(l => `<button class="row" data-go="${l[0]}"><b class="w${l[2]}">${N[l[0]].t}</b><small>${l[3]}</small></button>`).join('') + `<p class="note">Крапка: ${META.w[1]}. Без крапки: ${META.w[0]}.</p>` : '';
+const SEQ = Object.keys(PO).sort((a, b) => PO[a] - PO[b]);
+const step = id => { const l = isP(id) ? SEQ : N[UP[id]].kids, i = l.indexOf(id), b = (k, t, n) => k ? `<button data-go="${k}" aria-label="${t}: ${short(k)}">${n ? short(k) + ' ›' : '‹ ' + short(k)}</button>` : ''; return `<div class="next">${b(l[i - 1], 'Попередня сторінка')}${b(l[i + 1], 'Наступна сторінка', 1)}</div>`; };
+function panel(id) {
+  const s = $('sheet'), n = N[id], up = UP[id], top = (a, b) => `<div class="top"><div><small>${a}</small><h2>${b}</h2></div><button class="ico" id="x" aria-label="Закрити"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  let h = top(up && up !== 'root' ? N[up].t : META.name, n.t + (n.y ? `</h2><small>${n.y}</small><h2 hidden>` : '')) + P(n.p) + (wide.matches || !branch(id) ? extra(n) : '');
+  h += warn(n) + studies(id, 1);
+  if (isP(id)) h += lnk(id) + relRows(id);
+  const rel = GO[id] && !n.kids ? GO[id].map(l => [l[1], l]) : (BACK[id] || []).map(l => [l[0], l]);
+  if (rel.length) h += `<p class="note">${GO[id] ? META.sideL : META.sideR}</p>` + rel.sort((a, b) => b[1][2] - a[1][2]).map(([k, l]) => `<button class="row" data-go="${k}"><b class="w${l[2]}">${N[k].t}</b><small>${l[3]}</small></button>`).join('') + `<p class="note">Крапка: ${META.w[1]}. Без крапки: ${META.w[0]}.</p>`;
+  h += sources(n);
+  if (view.k === 'cross' && branch(id)) h += `<div class="next"><span hidden></span><button data-go="${id}">Відкрити «${short(id)}»</button></div>`;
+  const sib = up ? N[up].kids : [], i = sib.indexOf(id);
+  if (!branch(id) && sib.length > 1) h += `<div class="next"><button data-see="${sib[(i + sib.length - 1) % sib.length]}">Попередній</button><button data-see="${sib[(i + 1) % sib.length]}">Наступний</button></div>`;
+  s.innerHTML = h; s.scrollTop = 0;
+  if ($('x')) $('x').onclick = close;
+  s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const id = b.dataset.go; close(); if (branch(id)) go({ k: id }); else { openNode(id); } });
+  s.querySelectorAll('[data-see]').forEach(b => b.onclick = () => see(b.dataset.see));
+}
+/* широкий екран: перелік того, що всередині */
+const wire = el => el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => openNode(b.dataset.go));
+const about = id => (isP(id) ? relRows(id) + ideaRows(id) : isDef(id) ? `<p class="note">${META.sideL}</p>` + GO[id].map(l => `<button class="row" data-go="${l[1]}"><b class="w${l[2]}">${N[l[1]].t}</b><small>${l[3]}</small></button>`).join('') : '') + step(id);
+function list(id) {
+  if (isP(id) || isDef(id)) { const s = $('sheet'); s.innerHTML = about(id); s.scrollTop = 0; wire(s); return; }
+  const rows = isDef(id) ? GO[id].map(l => [l[1], l[3]]) : N[id].kids.map(k => [k, sent(N[k].p[0])]);
+  $('sheet').innerHTML = `<div class="top"><div><small>${isDef(id) ? META.sideL : 'Що всередині'}</small></div></div>` + rows.map(([k, s]) => `<button class="row" data-go="${k}">${N[k].t}<small>${s}</small></button>`).join('');
+  $('sheet').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const k = b.dataset.go; if (branch(k)) go({ k }); else if (UP[k] === id) see(k); else openNode(k); });
+}
+const openNode = id => { if (branch(id)) go({ k: id }); };
+function see(id) { sel = id; panel(id); mark(); paintSVG(); kick(); document.body.classList.add('open'); }
+function close() { document.body.classList.remove('open'); if (view.k !== 'cross') sel = null; mark(); paintSVG(); kick(); }
+function peek() {
+  const p = $('peek'), on = view.k === 'cross' && sel; p.hidden = !on; if (!on) return;
+  const l = LINKS.filter(x => x[0] === sel || x[1] === sel);
+  p.innerHTML = `${N[sel].t}<small>${GO[sel] ? META.countL : META.countR} на карті: ${l.length}. Натисніть, щоб прочитати</small>`;
+}
+$('peek').onclick = () => document.body.classList.add('open');
+function tap(id) {
+  if (id === view.k) return;
+  if (view.k === 'cross') { if (sel === id) { document.body.classList.add('open'); return; } sel = id; panel(id); peek(); mark(); paintSVG(); kick(); return; }
+  if (branch(id)) go({ k: id }); else see(id);
+}
+function go(v, swap) {
+  if (!swap) hist.push({ ...view, top: $('scroll').scrollTop }); else hist = [];
+  show({ ...v, from: view.k });
+}
+function show(v) {
+  view = v; sel = null; document.body.classList.remove('open');
+  head(); layout(); peek(); $('scroll').scrollTop = v.top || 0;
+  const deep = v.k !== 'root' && v.k !== 'cross'; $('back').hidden = $('home').hidden = !deep;
+  $('foot').hidden = deep; $('more').hidden = !deep; $('more').innerHTML = deep ? about(v.k) : ''; wire($('more'));
+  if (!deep) intro(); else if (wide.matches) { const ks = N[v.k].kids; if (ks && !branch(ks[0])) { sel = ks[0]; panel(sel); mark(); } else list(v.k); }
+}
+function intro() { $('sheet').innerHTML = `<div class="top"><div><small>Як читати карту</small><h2>Хто на кого вплинув</h2></div></div>${P(META.intro.p)}<p>Значок аркуша на картці означає, що всередині є посилання на дослідження.</p>`; }
+$('back').onclick = () => show(hist.pop() || { k: 'root' });
+$('home').onclick = () => { hist = []; show({ k: 'root' }); };
+$('shade').onclick = close;
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('res').hidden) { $('res').hidden = true; $('q').blur(); } else if (document.body.classList.contains('open')) close(); else if (!$('back').hidden) $('back').click(); });
+if (matchMedia('(hover:hover)').matches) { map.addEventListener('pointerover', e => { const b = e.target.closest('.n'), id = b && (view.k === 'cross' || view.k === 'root') ? b.dataset.id : null; if (id !== hot) { hot = id; mark(); paintSVG(); kick(); } }); map.addEventListener('pointerleave', () => { hot = null; mark(); paintSVG(); kick(); }); }
+/* порожнє місце карти знімає виділення */
+map.addEventListener('click', e => { if (!e.target.closest('.n') && view.k === 'cross' && sel) { sel = null; intro(); peek(); mark(); paintSVG(); kick(); } });
+
+/* ===== пошук ===== */
+const flat = s => s.toLowerCase().replace(/\u00ad/g, '').replace(/[’'ʼ]/g, '').replace(/ґ/g, 'г').replace(/проекц/g, 'проєкц').replace(/проектив/g, 'проєктив');
+const IDX = Object.keys(N).filter(id => id !== 'root' && !N[id].kids).map(id => ({ id, t: flat(N[id].t + ' ' + (N[id].s || '')), b: flat((N[id].p || []).join(' ')) }));
+$('q').oninput = () => {
+  const q = flat($('q').value.trim()), r = $('res'); r.hidden = !q; if (!q) return;
+  const f = IDX.map(o => ({ id: o.id, s: o.t.startsWith(q) ? 3 : o.t.includes(q) ? 2 : o.b.includes(q) ? 1 : 0 })).filter(o => o.s).sort((a, b) => b.s - a.s || !!MAIN[b.id] - !!MAIN[a.id]).slice(0, 12);
+  r.innerHTML = f.length ? f.map(o => `<button data-id="${o.id}">${N[o.id].t}<small>${UP[o.id] ? N[UP[o.id]].t : ''}</small></button>`).join('') : '<p>Нічого не знайшлося. Спробуй коротше слово.</p>';
+  r.querySelectorAll('button').forEach(b => b.onclick = () => { const id = b.dataset.id; r.hidden = true; $('q').value = ''; $('q').blur(); if (branch(id)) go({ k: id }); else { openNode(id); } });
+};
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#field')) $('res').hidden = true; });
+
+head(); intro(); layout(1);
+document.fonts && document.fonts.ready.then(() => layout(1));
+let lw = innerWidth; const ro = new ResizeObserver(() => { if (map.clientWidth !== W) { layout(1); } }); ro.observe(map);
+window.__map = { go, show, tap, see, state: () => ({ view, sel, gl: !!gl, n: rib.length, H }) };
+}
+</script>
+</body>
+</html>

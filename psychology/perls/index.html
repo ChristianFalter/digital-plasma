@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico?v=3" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<title>Карта гештальт-терапії</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0805;--ink:#e6ebf0;--mute:#a0a5aa;--gold:#e8a91e;
+--glass:rgba(255,255,255,.045);--lit:rgba(255,255,255,.13);--edge:inset 0 0 0 .5px rgba(255,255,255,.12);
+--base:#f0dcc4;--lvl:#6fe0c0;--pri:#ffab3d;--sec:#8db2ff;--type:#ff8f9c;
+/* відступи, назви з дизайн-системи: Screen (край екрана), Body (між блоками), Card, Cell, group (між картками однієї групи) */
+--screen-inset-x:24px;--site-header-width:1000px;--title-inset-x:0px;--screen-inset-bottom:32px;--body-gap:12px;--body-inset-y:16px;--body-content-bottom:92px;--group-gap:8px;
+--card-inset-x:16px;--card-inset-y:16px;--card-list-gap:8px;--card-list-inset-y:4px;--cell-inset-x:16px;--cell-inset-y:10px;--cell-gap:10px;
+--node-inset-x:16px;--node-inset-r:16px}
+/* матове скло: те саме, що в адмінці Вогника */
+#seg,.ex,.ico,#q,#res,#peek,.sheet,.chips button,.next button{background:var(--glass);box-shadow:var(--edge);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(80% 360px at 50% 0,#3a2312,rgba(14,8,5,0) 70%),var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#scroll{position:relative;overflow-y:auto;overflow-x:hidden;height:100%;-webkit-overflow-scrolling:touch}
+#head{padding:var(--body-gap) var(--screen-inset-x) 0;max-width:1000px;margin:auto}
+h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+#head p{margin:10px 0 0;color:#c3c5c8;max-width:62ch}
+.sheet .ex+.ex,.sheet .ex+.st,#head .ex+.ex,#head .ex+.st{margin-top:var(--group-gap)}
+#head p.ex{margin-top:var(--body-gap)}
+#head .ex{color:var(--ink);border-radius:24px;padding:var(--card-inset-y) var(--card-inset-x)}
+#head .ex b,.sheet .ex b{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+#seg{display:flex;border-radius:999px;padding:4px;margin-top:var(--body-gap);max-width:380px}
+#seg button{flex:1 1 auto;padding:0 10px;border:0;background:none;border-radius:999px;min-height:40px;font-size:15px;font-weight:600;color:var(--mute)}
+#seg button[aria-pressed=true]{background:#cdd2d7;color:#000}
+#map{position:relative;max-width:1000px;margin:var(--body-gap) auto 0}
+#map{overflow:hidden;overflow:clip;overflow-clip-margin:6px}
+#gl,#sv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.n{position:absolute;left:0;top:0;border:0;background:rgba(26,20,16,.88);box-shadow:var(--edge),inset 0 1px 0 rgba(255,255,255,.07);border-radius:18px;padding:var(--cell-inset-y) var(--node-inset-r) var(--cell-inset-y) var(--node-inset-x);text-align:left;display:flex;align-items:center;gap:var(--cell-gap);font-size:15px;line-height:1.25;font-weight:500;transition:opacity .3s,background-color .2s;will-change:transform}
+.n span{flex:1;hyphens:manual}
+.n i{font-style:normal;font-weight:400;font-size:13px;color:var(--mute);flex:none}
+.n.cur{background-color:rgba(46,40,36,.9);font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.n.off{opacity:.22}
+.n.sel{background-color:rgba(46,40,36,.9);box-shadow:inset 0 0 0 1px rgba(232,169,30,.75)}
+.n:not(.cur):active{background-color:rgba(60,53,48,.92)}
+.lab.part{border:0;background:none;text-align:left;pointer-events:auto;padding:0;color:#c3c5c8;font-weight:500}.lab.part::after{content:'';position:absolute;inset:-12px 0}.lab.part i{font-style:normal}
+.lab{position:absolute;left:0;top:0;font-size:13px;color:var(--mute);line-height:20px;pointer-events:none}
+#foot{max-width:1000px;margin:auto;padding:var(--body-gap) var(--screen-inset-x) 0;color:var(--mute);font-size:14px}
+#lang{display:flex;flex-wrap:wrap;gap:var(--group-gap);max-width:1000px;margin:auto;padding:var(--body-gap) var(--screen-inset-x) calc(var(--body-content-bottom) + env(safe-area-inset-bottom))}
+#lang button{position:relative;height:28px;padding:0 12px;border:0;border-radius:999px;font-size:13px;line-height:28px;background:var(--glass);box-shadow:var(--edge)}#lang button::after{content:'';position:absolute;inset:-8px -4px}#lang button[aria-pressed=true]{background:var(--lit);box-shadow:inset 0 0 0 1px rgba(232,169,30,.75);font-weight:600}
+.pk #lang{padding-bottom:calc(var(--body-content-bottom) + 90px + env(safe-area-inset-bottom))}
+#foot p{margin:0 0 var(--body-gap);max-width:68ch}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:var(--body-gap) calc(var(--screen-inset-x) + var(--sb,0px)) max(var(--screen-inset-bottom),env(safe-area-inset-bottom)) var(--screen-inset-x);display:flex;flex-wrap:wrap;gap:var(--group-gap);background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}
+#bar>*{pointer-events:auto}
+#peek{flex:1 0 100%;border:0;border-radius:24px;background:rgba(74,48,28,.5);padding:var(--cell-inset-y) var(--cell-inset-x);text-align:left;font-size:15px;font-weight:600;line-height:1.3}
+#peek small{display:block;font-size:14px;font-weight:400;color:#c3c5c8}
+.ico{width:48px;height:48px;border-radius:50%;border:0;display:grid;place-items:center;flex:none}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bar .ico,#q{background:rgba(120,86,58,.28)}
+#field{position:relative;flex:1}
+#q{width:100%;height:48px;border:0;border-radius:999px;padding:0 10px 0 48px;text-overflow:ellipsis;font-size:16px;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:#c3c5c8}
+#field svg{position:absolute;z-index:1;left:16px;top:13px;width:22px;height:22px;fill:none;stroke:#e6ebf0;stroke-width:2;stroke-linecap:round;pointer-events:none}
+#res{position:absolute;left:0;right:0;bottom:56px;background:rgba(48,30,17,.72);border-radius:24px;padding:var(--card-list-inset-y);max-height:46vh;overflow:auto}
+#res button{display:block;width:100%;border:0;background:none;text-align:left;padding:var(--cell-inset-y) var(--cell-inset-x);border-radius:18px;font-size:15px;line-height:1.3}
+#res button:hover,#res button:focus-visible{background:var(--lit)}
+#res small{display:block;color:var(--mute);font-size:13px}
+#res p{margin:10px 12px;color:var(--mute)}
+#shade{position:fixed;inset:0;z-index:5;background:rgba(14,8,5,.35);border:0;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(52,33,19,.62);-webkit-backdrop-filter:blur(36px) saturate(1.3);backdrop-filter:blur(36px) saturate(1.3);border-radius:24px 24px 0 0;padding:var(--card-inset-y) var(--screen-inset-x) calc(var(--screen-inset-bottom) + env(safe-area-inset-bottom));max-height:76vh;overflow:auto;transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s}
+.open .sheet{transform:none;visibility:visible}.open #shade{opacity:1;pointer-events:auto}
+.sheet .top{display:flex;align-items:start;gap:12px}
+.sheet .top div{flex:1;padding-top:8px}
+.sheet small{color:var(--mute);font-size:14px;line-height:1.3;display:block}
+.sheet h2{font-size:22px;line-height:1.2;margin:4px 0 0;font-weight:600;letter-spacing:-.01em}
+.sheet p{margin:var(--body-gap) 0 0}
+.sheet .ico{width:44px;height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:var(--group-gap);margin-top:var(--body-gap)}
+.chips button{border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:15px}
+.chips .m{box-shadow:inset 0 0 0 1px rgba(232,169,30,.7)}
+.next{display:flex;gap:var(--group-gap);margin-top:var(--body-gap)}
+.next button{flex:1;border:0;min-height:48px;border-radius:999px;background:var(--lit);font-weight:600;font-size:15px}
+.row{display:block;width:100%;border:0;background:none;text-align:left;padding:var(--cell-inset-y) var(--cell-inset-x);border-bottom:.5px solid rgba(255,255,255,.12);font-weight:600}.row small{font-weight:400;margin-top:4px}
+.row:hover small{color:var(--ink)}
+.note{color:var(--mute);font-size:14px}
+.st{margin:var(--body-gap) 0 0;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:var(--edge)}
+.st summary{list-style:none;cursor:pointer;min-height:48px;padding:var(--cell-inset-y) var(--card-inset-x);font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px}
+.st summary::-webkit-details-marker{display:none}
+.st summary svg:last-child{margin-left:auto;transition:transform .2s}.st[open] summary svg:last-child{transform:rotate(180deg)}
+.st svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st div{padding:var(--card-inset-y) var(--card-inset-x);border-top:.5px solid rgba(255,255,255,.12);font-size:15px;line-height:1.45}
+.st a{color:#ffcf6b;font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
+.st em{font-style:normal;display:block;color:var(--mute);font-size:14px;margin:2px 0 6px}
+.st b{font-weight:600}
+.sheet .ex{border-radius:20px;padding:var(--card-inset-y) var(--card-inset-x)}
+.src{margin-top:var(--body-gap);color:var(--mute);font-size:14px}.src summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;list-style:none}.src summary::-webkit-details-marker{display:none}.src ul{margin:4px 0 0;padding-left:18px}.src li{margin:4px 0}
+.row b{font-weight:600}.row .w2::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:8px;background:var(--gold)}
+#head .st,#head .src{max-width:62ch}
+@media(max-width:899px){.n{gap:6px}.n .d{width:13px!important;height:13px!important}}
+.n .d{width:15px;height:15px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+#head .path,#head>p:not(.ex),#head .src,#foot p,.sheet>p:not(.ex),.sheet>.src{margin-inline:var(--title-inset-x)}
+#head h1,.sheet h2{margin-left:calc(var(--title-inset-x) + var(--first-letter,0em));margin-right:var(--title-inset-x)}
+#more>.note,.sheet>.note:has(+.row),.sheet>.row+.note{margin-inline:var(--cell-inset-x)}
+@media(min-width:900px){
+#bar{padding-inline:max(var(--screen-inset-x),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x))) max(calc(var(--screen-inset-x) + var(--sb,0px)),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x) + var(--sb,0px)))}
+body{grid-template-columns:minmax(0,1fr) 380px}
+h1{font-size:40px}
+#bar{right:380px}#field{max-width:360px}
+#shade,#peek{display:none}
+.sheet{position:static;transform:none;visibility:visible;border-radius:0;max-height:none;height:100%;padding:var(--screen-inset-x);background:rgba(255,255,255,.035);box-shadow:none;border-left:.5px solid rgba(255,255,255,.12)}
+.sheet .ico{display:none}
+}
+/* шлях під спільним хедером: кожен крок, крім останнього, веде на свій рівень */
+.path{margin-bottom:var(--body-gap);font-size:14px;line-height:24px;color:var(--mute)}
+.path>span{display:inline-block;max-width:100%}.path i{font-style:normal;margin:0 6px}
+.path a,.path button{position:relative;display:inline;border:0;padding:0;background:none;font:inherit;color:#c3c5c8;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
+.path a::after,.path button::after{content:'';position:absolute;inset:-6px -4px -14px}
+.path b{font-weight:600;color:var(--ink)}
+#head p.sub,.sheet p.sub{margin-top:8px;color:var(--ink);font-weight:500}
+#head p.hint{font-size:14px;line-height:1.4}
+.n span[data-who]::after{content:attr(data-who);display:block;margin-top:2px;font-size:13px;line-height:1.3;font-weight:400;color:#c3c5c8}
+.sheet .path{margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="scroll">
+  <site-header></site-header><script src="/header.js?v=8"></script>
+  <header id="head"></header>
+  <div id="map"><canvas id="gl" aria-hidden="true"></canvas><svg id="sv" aria-hidden="true"></svg></div>
+  <footer id="foot">
+    <p>Тексти звірено з оглядовими статтями істориків гештальт-терапії, розділом Гарі Йонтефа, статтею Арнольда Бейссера, енциклопедіями, рецензованими оглядами досліджень та українськими методичними виданнями двох університетів. Самі книжки Перлза ми не цитуємо.</p>
+    <p>Частину карток позначено як такі, що спираються на менше джерел: їх варто звірити з книжкою 1951 року або з викладачем. Дати в джерелах подекуди розходяться, про це сказано в тексті.</p>
+    <p>Це навчальна теорія, а не інструмент діагностики чи самодопомоги. Українські переклади термінів різняться: «злиття» і «конфлуенція», «межа контакту» і «кордон-контакт», self і «самість» означають те саме.</p>
+    <p>Значок аркуша позначає картки з посиланнями на рецензовані дослідження. Висновки переказано здебільшого за анотаціями статей. «Підтримує», «Суперечить» і «Неоднозначно» стосуються думки, описаної на картці, а не всієї теорії.</p>
+  </footer>
+  <div id="lang" role="group"></div>
+</main>
+<aside class="sheet" id="sheet" aria-live="polite"></aside>
+<button id="shade" aria-label="Закрити опис" tabindex="-1"></button>
+<nav id="bar">
+  <button id="peek" hidden></button>
+  <button class="ico" id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="ico" id="home" aria-label="На початок" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <div id="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Знайти в карті гештальту" aria-label="Знайти в карті гештальту" autocomplete="off"><div id="res" hidden></div></div>
+</nav>
+<script src="data.js?v=cab528c8"></script>
+<script src="studies.js?v=64d4ec0c"></script>
+<script src="en.js?v=1c26229e"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+/* ===== мови: українська в самій сторінці, кожна інша в окремому файлі (en.js), що додає себе в LANGS ===== */
+const ALL = window.LANGS || {}, HOME = 'uk', DATA = { N, LINKS, STUDIES, META: typeof META === 'undefined' ? 0 : META, SRC: typeof SRC === 'undefined' ? 0 : SRC, RELS: typeof RELS === 'undefined' ? 0 : RELS, WHERE, AREL: typeof AREL === 'undefined' ? 0 : AREL };
+let lang = HOME; const L = s => (ALL[lang] && ALL[lang].ui[s]) || s;
+const BASE = { TITLE: document.title }; document.querySelectorAll('#foot p').forEach((p, i) => BASE['FOOT.' + i] = p.innerHTML);
+const STAT = [...document.querySelectorAll('[aria-label],[placeholder]')].flatMap(e => ['aria-label', 'placeholder'].filter(a => e.hasAttribute(a)).map(a => [e, a, e.getAttribute(a)]));
+function useLang(l) {
+  const from = ALL[lang] ? ALL[lang].t : {}, to = ALL[l] ? ALL[l].t : l === null ? Object.assign({}, ...Object.values(ALL).map(x => x.t)) : {};
+  for (const p of new Set([...Object.keys(from), ...Object.keys(to)])) { const k = p.split('.'), last = k.pop(); let o = DATA; for (const x of k) o = o && o[x]; if (!o || k.length === 0 || k[0] === 'FOOT') continue; if (l === null) BASE[p] = o[last]; else o[last] = p in to ? to[p] : BASE[p]; }
+  if (l === null) return;
+  const tx = p => p in to ? to[p] : BASE[p]; lang = l; document.documentElement.lang = l; document.title = tx('TITLE');
+  document.querySelectorAll('#foot p').forEach((p, i) => { p.innerHTML = tx('FOOT.' + i); p.hidden = !p.innerHTML; }); STAT.forEach(([e, a, s]) => e.setAttribute(a, L(s)));
+  $('lang').setAttribute('aria-label', L('Мова')); $('lang').innerHTML = [[HOME, 'Українська'], ...Object.entries(ALL).map(([k, v]) => [k, v.name])].map(([k, t]) => `<button lang="${k}" data-l="${k}" aria-pressed="${k === l}">${t}</button>`).join('');
+  $('lang').querySelectorAll('button').forEach(b => b.onclick = () => setLang(b.dataset.l, 1));
+}
+const known = l => l === HOME || !!ALL[l], inHash = () => { const h = location.hash.slice(1).replace(/^site/, ''); return known(h) ? h : ''; };
+const store = v => { try { return v ? localStorage.setItem('map-lang', v) : localStorage.getItem('map-lang'); } catch (e) { return ''; } };
+/* адреса з #en відкриває англійську: так мова переходить між картами, що лежать на окремих сторінках */
+useLang(null); /* спершу запам'ятовуємо всі українські тексти */
+useLang(inHash() || (known(store()) ? store() : HOME));
+function setLang(l, mine) {
+  if (l === lang) return; if (mine) { store(l); try { location.replace('#' + (/^#site/.test(location.hash) ? 'site' : '') + l); } catch (e) {} }
+  const top = $('scroll').scrollTop; useLang(l); for (const id in cards) { cards[id].el.remove(); delete cards[id]; } rib = []; hot = null; IDX = index(); $('q').value = ''; $('res').hidden = true; ['res', 'peek', 'apps', 'more', 'sheet'].forEach(i => { if ($(i)) $(i).innerHTML = ''; });
+  show({ ...view, from: '', top }); if (mine) $('lang').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+}
+addEventListener('hashchange', () => { const h = inHash(); if (h) setLang(h); });
+const css = getComputedStyle(document.documentElement);
+const HEX = {}; ['base','lvl','pri','sec','type'].forEach(g => HEX[g] = css.getPropertyValue('--' + g).trim());
+const RGB = {}; for (const g in HEX) RGB[g] = [1, 3, 5].map(i => parseInt(HEX[g].slice(i, i + 2), 16) / 255);
+const px = n => parseFloat(css.getPropertyValue('--' + n)) || 0, PAD = px('screen-inset-x'), BODY = px('body-gap'), GROUP = px('group-gap');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wide = matchMedia('(min-width:900px)');
+const short = id => N[id].s || N[id].t;
+const GO = {}, BACK = {}; LINKS.forEach(l => { (GO[l[0]] = GO[l[0]] || []).push(l); (BACK[l[1]] = BACK[l[1]] || []).push(l); });
+const UP = {}; for (const id in N) (N[id].kids || []).forEach(k => UP[k] = id);
+const isDef = id => !N[id].kids && !!GO[id];
+const branch = id => !!N[id].kids || isDef(id);
+const size = id => N[id].kids ? N[id].kids.length : 1;
+
+/* ===== дослідження ===== */
+const DOC = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>';
+const VER = { 'за': 'Підтримує', 'проти': 'Суперечить', 'змішано': 'Неоднозначно' };
+const studies = (id, open) => { const l = STUDIES[id]; if (!l) return '';
+  return `<details class="st"${open ? ' open' : ''}><summary><svg viewBox="0 0 24 24">${DOC}</svg>${L('Дослідження')}: ${l.length}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>${l.map(s => `<div><a href="${s.u}" target="_blank" rel="noopener">${s.a}</a><em>${s.j}</em><b>${L(VER[s.v])}.</b> ${s.f}</div>`).join('')}</details>`; };
+
+/* ===== що показувати: стовпці карток і стрічки між ними ===== */
+const ROOT = N.root.kids.flatMap(p => N[p].kids.map(c => ['root', c, 1 + Math.min(size(c), 15) / 5]));
+const hue = l => l.a === 'root' ? UP[l.b] : l.a;
+let view = { k: 'root' }, hist = [], sel = null, hot = null;
+function model(v) {
+  if (v.k === 'cross') {
+    const col = g => g.flatMap(x => [{ lab: x.lab }, ...x.ids]);
+    return { L: col(META.crossL), R: col(META.crossR), links: LINKS, split: .5, u: 7 };
+  }
+  if (v.k === 'root') return { L: ['root'], R: N.root.kids.flatMap(p => [{ part: p }, ...N[p].kids]), links: ROOT, split: .38, u: Math.max(5, Math.min(9, 240 / ROOT.reduce((a, l) => a + l[2], 0))), cur: 'root' };
+  const id = v.k;
+  if (isDef(id)) { const l = GO[id]; return { L: [id], R: l.map(x => x[1]), links: l, split: .42, u: 14, cur: id }; }
+  return { L: [id], R: N[id].kids, links: N[id].kids.map(c => [id, c, 1 + Math.min(size(c), 10) / 5]), split: .38, u: 12, cur: id };
+}
+
+/* ===== картки ===== */
+const map = $('map'), cards = {}; let rib = [], labs = [], H = 0, W = 0;
+function card(id) {
+  if (cards[id]) return cards[id];
+  const b = document.createElement('button'); b.className = 'n'; b.innerHTML = '<span></span>' + (STUDIES[id] ? `<svg class="d" viewBox="0 0 24 24" aria-label="${L('Є дослідження')}">${DOC}</svg>` : '') + '<i></i>'; b.dataset.id = id;
+  b.onclick = () => tap(id); map.append(b);
+  return cards[id] = { el: b, x: 0, y: 0, a: 0, live: 0, neu: 1 };
+}
+/* переноси лише для слів, що не вміщаються в картку: шрифт не зменшуємо, поки можна перенести */
+const VOW = 'аеєиіїоуюя', CON = 'бвгґджзклмнпрстфхцчшщ';
+const HYX = {}; 'гольд|штейн джейкоб|сон пост|юнгіанці шопен|гауер ретро|флексія синхрон|ність екстра|версія психо|драма психо|аналіз психо|аналі|тичний психо|дина|мічна не|свідоме викрив|лення транс|цен|дентна некон|груент|ність роз|щеплення дослі|дження усвідом|лення відреагу|вання спотво|рення екзистен|ційна екзистен|ціа|лізм діагнос|тика діагнос|тувати психо|тичний психо|логічні індивіду|ація індивіду|альна анало|гія аналі|тична інтер|в’ювання мотива|ційне орієн|тована когні|тивні асоціа|тивний експе|ри|мент випробу|вання вільгельм поведін|кова поведін|ковий фено|мено|логія перери|вання генера|лізо|вана опрацю|вання невро|тичний депре|сивний мазо|хістичний дисо|ціативний нарци|сичний компуль|сивний маніа|кальний раціона|лізація сексуа|лізація безу|мовне продов|жувачі досліджу|вати переко|нання саморе|гуляція похо|дження страж|дання психо|тера|певт людино|центрованого людино|центро|ваний психо|діагностики психо|терапії'.split(' ').forEach(w => HYX[w.replace(/\|/g, '')] = w.split('|').map(x => x.length));
+const hyx = w => { const c = HYX[w.toLowerCase()]; if (!c) return ''; let i = 0; return c.map(n => w.slice(i, i += n)).join('\u00ad'); };
+Object.values(ALL).forEach(l => (l.hy || '').split(' ').forEach(w => HYX[w.replace(/\|/g, '')] = w.split('|').map(x => x.length)));
+const hy = t => t.replace(/[A-Za-z]{6,}/g, w => hyx(w) || w).replace(/[а-яіїєґА-ЯІЇЄҐ’'ʼ]{7,}/g, w => { const x = hyx(w); if (x) return x; const l = w.toLowerCase(); let o = ''; for (let i = 0; i < w.length; i++) { if (i > 1 && i < w.length - 2 && CON.includes(l[i]) && VOW.includes(l[i + 1]) && !(l[i - 1] === 'д' && 'жз'.includes(l[i])) && [...l.slice(0, i)].some(c => VOW.includes(c))) o += '\u00ad'; o += w[i]; } return o; });
+/* довге слово в заголовку переносимо, а не випускаємо за край екрана */
+function fitH() { const h = document.querySelector('#head h1'); if (h && h.scrollWidth > h.clientWidth) h.textContent = h.textContent.split(' ').map(w => w.length > 11 ? hy(w) : w).join(' '); edge(h, 700); }
+function fit(e, t, min) {
+  const s = e.firstChild, over = () => s.scrollWidth > s.clientWidth; e.style.fontSize = ''; s.textContent = t; if (!over()) return false;
+  s.textContent = t.split(' ').map(w => { s.textContent = w; return over() ? hy(w) : w; }).join(' ');
+  for (let f = parseFloat(getComputedStyle(e).fontSize) || 15; f > min && over(); f -= .5) e.style.fontSize = f - .5 + 'px'; return true;
+}
+/* у вузькій колонці картки беруть менший відступ усередині, якщо інакше ціле слово не вміщається; уся колонка тримає один край */
+const INS = [[px('cell-inset-x'), px('cell-inset-x')], [10, 6]];
+const inset = (e, [l, r]) => { e.style.setProperty('--node-inset-x', l + 'px'); e.style.setProperty('--node-inset-r', r + 'px'); };
+function layout(first) {
+  document.documentElement.style.setProperty('--sb', $('scroll').offsetWidth - $('scroll').clientWidth + 'px'); /* ширина смуги прокрутки, щоб пошук стояв на одному краї з картками */
+  const m = model(view); W = map.clientWidth;
+  const pad = PAD, gap = wide.matches ? Math.max(56, Math.min(W * (view.k === 'cross' ? .14 : .17), 220)) : Math.max(m.cur ? 34 : 38, Math.min(W * .1, 90)), inner = W - pad * 2 - gap;
+  let wl = Math.max(wide.matches ? (m.cur ? 134 : 116) : m.cur ? 120 : view.k === "root" ? 118 : 104, Math.round(inner * m.split));
+  if (m.cur && !wide.matches) { const word = id => { const { el } = card(id), t = el.firstChild; delete t.dataset.who; el.className = 'n' + ('') + (id === m.cur ? ' cur' : ''); el.style.fontSize = ''; el.style.width = '60px'; let w = 0; (id === 'root' ? WHERE.n : short(id)).split(' ').forEach(x => { t.textContent = x; w = Math.max(w, t.scrollWidth); }); const d = el.querySelector('.d'); return Math.ceil(w) + 33 + (view.k === 'root' ? id === 'root' ? 0 : 24 : d ? 19 : 0); };
+    const l = word(m.cur), r = Math.max(...m.R.filter(x => !x.part && !x.lab).map(word)); if (l > wl && l < inner / 2 + 12) wl = Math.max(wl, Math.min(l, inner - r)); }
+  const wr = inner - wl;
+  const xs = [pad, pad + wl + gap], ws = [wl, wr];
+  for (const id in cards) cards[id].want = 0;
+  labs.forEach(l => l.remove()); labs = [];
+  const sum = {}; m.links.forEach(([a, b, w]) => { sum[a + '<'] = (sum[a + '<'] || 0) + w; sum[b + '>'] = (sum[b + '>'] || 0) + w; });
+  const cols = [m.L, m.R].map((col, ci) => {
+    let y, over; const out = [], l0 = labs.length;
+    for (const ins of INS) { y = 0; over = false; out.length = 0; labs.splice(l0).forEach(d => d.remove());
+    col.forEach(id => {
+      if (id.part) { y += y ? BODY - GROUP : 0; const d = document.createElement('button'); d.className = 'lab part'; d.innerHTML = `${short(id.part)} <i aria-hidden="true">›</i>`; d.style.paddingLeft = ins[0] + 'px'; d.style.width = ws[ci] + 'px'; d.onclick = () => go({ k: id.part }); map.append(d); labs.push(d); out.push({ d, y }); y += Math.max(20, d.offsetHeight) + GROUP; return; }
+      if (id.lab) { y += y ? BODY - GROUP : 0; const d = document.createElement('div'); d.className = 'lab'; d.textContent = id.lab; d.style.paddingLeft = ins[0] + 'px'; map.append(d); labs.push(d); out.push({ d, y }); y += 20 + GROUP; return; }
+      const c = card(id), n = N[id], e = c.el; c.want = 1; 
+      e.lastChild.hidden = !(view.k === 'root' && n.n && id !== 'root'); e.lastChild.textContent = view.k === 'root' && n.n && id !== 'root' ? n.n : ''; if (m.cur === id) e.firstChild.dataset.who = id === 'root' ? L('уся карта') : WHERE.n; else delete e.firstChild.dataset.who; /* підпис головної картки: чия вона */
+      { const d = e.querySelector('.d'); if (d) d.style.display = view.k === 'cross' || view.k === 'root' ? 'none' : ''; } e.className = 'n' + (m.cur === id ? ' cur' : '') + '';
+      e.style.width = ws[ci] + 'px'; e.style.height = 'auto'; inset(e, ins); if (fit(e, (id === 'root' ? WHERE.n : short(id)), 12.5)) over = true;
+      const need = (sum[id + (ci ? '>' : '<')] || 0) * m.u + 12;
+      const h = Math.max(48, e.offsetHeight, need); e.style.height = h + 'px'; c.w = ws[ci]; c.h = h;
+      out.push({ id, c, y, h }); y += h + (m.tall && !ci ? BODY : GROUP);
+    }); if (!over) break; }
+    return { out, h: y };
+  });
+  H = Math.max(cols[0].h, cols[1].h, 120) + 16;
+  const pos = {};
+  cols.forEach((col, ci) => {
+    let off = view.k === 'cross' ? 0 : Math.max(0, (H - 16 - col.h) / 2);
+    if (m.cur && !ci) off = Math.min(off, Math.max(0, innerHeight * .24 - col.h / 2));
+    col.out.forEach(o => {
+      let y = o.y + off;
+      if (o.d) { o.d.style.transform = `translate(${xs[ci]}px,${y}px)`; return; }
+      pos[o.id + (ci ? '>' : '<')] = { x: xs[ci], y, w: ws[ci], h: o.h };
+      const c = o.c; c.tx = xs[ci]; c.ty = y;
+      if (c.neu || !c.live) { const s = pos[(view.from || '') + '<'] || { y }; c.x = c.tx + (ci ? 40 : -24); c.y = c.neu || !c.live ? (s.y + c.ty) / 2 : c.ty; c.neu = 0; c.live = 1; }
+      if (first || calm) { c.x = c.tx; c.y = c.ty; }
+    });
+  });
+  map.style.height = H + 'px';
+  /* порти: стрічки сідають на край картки одна під одною */
+  const old = {}; rib.forEach(r => old[r.k] = r);
+  const at = {}; const port = (id, s, w) => { const p = pos[id + s], t = sum[id + s] * m.u, k = id + s; if (at[k] == null) at[k] = p.y + (p.h - t) / 2; const y = at[k] + w * m.u / 2; at[k] += w * m.u; return y; };
+  const mid = (id, s) => pos[id + s].y + pos[id + s].h / 2;
+  const ls = m.links.map(([a, b, w]) => ({ k: a + '>' + b, a, b, w }));
+  [...ls].sort((p, q) => mid(p.b, '>') - mid(q.b, '>')).forEach(l => l.y1 = port(l.a, '<', l.w));
+  [...ls].sort((p, q) => mid(p.a, '<') - mid(q.a, '<')).forEach(l => l.y2 = port(l.b, '>', l.w));
+  const neu = ls.map((l, i) => { const o = old[l.k], T = [xs[0] + wl, l.y1, xs[1], l.y2, l.w * m.u * .92, 1];
+    return { ...l, T, S: o && o.C.length === 6 && o.C.every(Number.isFinite) ? o.C.slice() : [T[0], T[1], T[0] + (first ? T[2] - T[0] : 20), first ? T[3] : T[1], first ? T[4] : T[4] * .4, 0], C: [], ca: RGB[N[hue(l)].g], cb: RGB[N[l.b].g], ph: i * 1.7 }; });
+  rib = neu; seen = 0; rib.forEach(r => r.C = r.S.slice()); t0 = performance.now(); if (calm || first) t0 -= 2000;
+  for (const id in cards) { const c = cards[id]; if (!c.want) { c.el.style.opacity = 0; c.el.style.pointerEvents = 'none'; c.el.tabIndex = -1; c.live = 0; } else { c.el.style.opacity = ''; c.el.style.pointerEvents = ''; c.el.tabIndex = 0; } }
+  /* порядок для клавіатури й читача з екрана */
+  cols.forEach(c => c.out.forEach(o => { if (o.c) map.append(o.c.el); }));
+  sizeGL(); mark(); paintSVG(); kick();
+}
+function mark() {
+  const act = hot || sel, on = new Set();
+  if (act) rib.forEach(r => { if (r.a === act || r.b === act) { on.add(r.a); on.add(r.b); } });
+  const dim = act && on.size && (view.k === 'cross' || sel);
+  rib.forEach(r => r.on = !dim || r.a === act || r.b === act ? 1 : .16);
+  for (const id in cards) if (cards[id].want) { cards[id].el.classList.toggle('off', !!(dim && view.k === 'cross' && !on.has(id))); cards[id].el.classList.toggle('sel', id === sel); }
+  glow();
+}
+
+/* ===== WebGL2: стрічка як екземпляр, крива рахується на відеокарті ===== */
+const cv = $('gl'); let gl = null, G = {}, dpr = 1;
+const SEG = 48, F = 14;
+function initGL() {
+  gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) return;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
+in vec2 q;in vec4 e;in vec2 wa;in vec3 ca;in vec3 cb;in vec2 z;uniform vec2 vp;uniform float T;out vec2 uv;out vec3 A;out vec3 B;out vec3 P;
+void main(){float t=q.x,u=1.-t;float m=mix(e.x,e.z,.5);
+vec2 a=e.xy,b=vec2(m,e.y),c=vec2(m,e.w),d=e.zw;
+vec2 o=u*u*u*a+3.*u*u*t*b+3.*u*t*t*c+t*t*t*d;
+vec2 g=3.*u*u*(b-a)+6.*u*t*(c-b)+3.*t*t*(d-c);g=normalize(g+vec2(1e-4,0.));
+float env=sin(3.14159*t);float st=smoothstep(.8,5.,abs(e.w-e.y)/max(e.z-e.x,1.));
+float w=wa.x*.5*(1.-mix(.3,.72,st)*pow(max(env,0.),.6))+5.;
+o.y+=env*sin(T*.5+z.x+t*2.)*2.5;
+o+=vec2(-g.y,g.x)*q.y*w;
+uv=vec2(t,q.y*w/(w-5.));A=ca;B=cb;P=vec3(wa.y*z.y,z.x,wa.x);
+gl_Position=vec4(o.x/vp.x*2.-1.,1.-o.y/vp.y*2.,0.,1.);}`));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;in vec2 uv;in vec3 A;in vec3 B;in vec3 P;uniform float T;out vec4 o;
+void main(){float t=uv.x,v=uv.y;vec3 c=mix(A,B,smoothstep(.1,.9,t));
+float body=1.-smoothstep(.82,1.12,abs(v));
+float halo=exp(-3.*max(abs(v)-.8,0.)*4.)*.10;
+float f=0.;
+for(int i=0;i<5;i++){float k=float(i);float y=sin(P.y*1.3+k*2.4)*.8+.22*sin(t*(5.+k)+T*(.35+.09*k)+P.y+k);
+float e=(v-y)*P.z*.5/1.15;float l=exp(-e*e);float run=.35+.65*pow(max(.5+.5*sin(t*9.-T*(1.1+.25*k)+k*2.+P.y),0.),3.);f+=l*run;}
+float silk=.5+.5*sin(v*3.+t*4.-T*.4+P.y);
+float al=(body*(.17+.13*silk)+halo+f*body*.55)*P.x;
+vec3 col=mix(c,vec3(1.),clamp(f*body*.35,0.,.6));
+al=clamp(al,0.,.95);o=vec4(col*al,al*.72);}`));
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p);
+  const va = gl.createVertexArray(); gl.bindVertexArray(va);
+  const st = new Float32Array((SEG + 1) * 4); for (let i = 0; i <= SEG; i++) st.set([i / SEG, -1, i / SEG, 1], i * 4);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, st, gl.STATIC_DRAW);
+  const at = (n, s, st, off, div) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, st * 4, off * 4); if (div) gl.vertexAttribDivisor(l, 1); };
+  at('q', 2, 2, 0);
+  G = { p, va, ib: gl.createBuffer(), vp: gl.getUniformLocation(p, 'vp'), T: gl.getUniformLocation(p, 'T') };
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.ib);
+  at('e', 4, F, 0, 1); at('wa', 2, F, 4, 1); at('ca', 3, F, 6, 1); at('cb', 3, F, 9, 1); at('z', 2, F, 12, 1);
+}
+/* світло стрічок усередині скляних карток: малює CSS, щоб текст не залежав від WebGL */
+const FALL = [[0, 1], [12, .86], [25, .65], [40, .42], [55, .24], [70, .11], [85, .04], [100, 0]];
+function glow() {
+  const many = {}, bg = {}, VT = false; rib.forEach(r => { many[r.a] = (many[r.a] || 0) + 1; many[r.b] = (many[r.b] || 0) + 1; }); /* багато стрічок не мають засвітити напис */
+  rib.forEach(r => { if (!(r.on > .02)) return; [[r.a, r.ca, 0], [r.b, r.cb, 1]].forEach(([id, c, s]) => {
+    const k = cards[id], a = .4 * r.on * Math.pow(many[id], -.45), run = VT ? k.h : k.w, far = run * .9, wide = (r.T[4] * .42 + 7 + run * .07) * 2.1;
+    const p = VT ? r.T[s * 2] - k.tx : r.T[s * 2 + 1] - k.ty, col = c.map(v => Math.round(v * 255)).join();
+    const at = VT ? `${p.toFixed(1)}px ${s ? 0 : 100}%` : `${s ? 0 : 100}% ${p.toFixed(1)}px`, sz = VT ? `${wide.toFixed(1)}px ${far.toFixed(1)}px` : `${far.toFixed(1)}px ${wide.toFixed(1)}px`;
+    (bg[id] = bg[id] || []).push(`radial-gradient(${sz} at ${at},${FALL.map(([q, m]) => `rgba(${col},${(a * m).toFixed(3)}) ${q}%`).join()})`); }); });
+  for (const id in cards) if (cards[id].want) cards[id].el.style.backgroundImage = (bg[id] || []).join() || 'none';
+}
+/* чи справді відеокарта намалювала стрічки: якщо ні, лінії малює SVG */
+let seen = 0;
+function dropGL() { gl = null; cv.hidden = true; paintSVG(); }
+function checkGL() {
+  const oy = 0, ch = H, n = Math.max(5, Math.round(13 * dpr)), px = new Uint8Array(n * n * 4);
+  const look = (x, y) => { if (y < oy + 12 || y > oy + ch - 12) return null; gl.readPixels(Math.round(x * dpr - n / 2), Math.round(cv.height - (y - oy) * dpr - n / 2), n, n, gl.RGBA, gl.UNSIGNED_BYTE, px); let hi = 0, lo = 255; for (let i = 3; i < px.length; i += 4) { hi = Math.max(hi, px[i]); lo = Math.min(lo, px[i]); } return [hi, lo]; };
+  const l = rib.filter(r => r.o > .3 && r.on > .3).slice(0, 24).map(r => look((r.T[0] + r.T[2]) / 2, (r.T[1] + r.T[3]) / 2)).filter(Boolean);
+  const c = Object.values(cards).filter(k => k.want).slice(0, 24).map(k => look(k.tx + k.w / 2, k.ty + k.h / 2)).filter(Boolean);
+  if ((l.length && l.filter(v => v[0] > 16).length < l.length / 2) || (c.length > 1 && c.filter(v => v[1] > 235).length > c.length / 2)) dropGL();
+}
+try { initGL(); } catch (e) { gl = null; console.warn(e); }
+if (!gl) cv.hidden = true;
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dropGL(); });
+cv.addEventListener('webglcontextrestored', () => { try { initGL(); } catch (e) { gl = null; } if (gl) { cv.hidden = false; seen = 0; sizeGL(); paintSVG(); kick(); } });
+function sizeGL() { if (!gl) return; dpr = Math.min(devicePixelRatio || 1, 2, 4096 / Math.max(H, W, 1)); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+function paintSVG() { /* запасний вигляд без WebGL */
+  const s = $('sv'); if (gl) { s.innerHTML = ''; return; }
+  s.innerHTML = rib.map((r, i) => { const [a, b, c, d, w] = r.T, m = (a + c) / 2; const way = z => `M${a} ${b + z}C${m} ${b + z} ${m} ${d + z} ${c} ${d + z}`, ink = `fill="none" stroke="url(#lg${i})"`; return `<linearGradient id="lg${i}" gradientUnits="userSpaceOnUse" x1="${a}" y1="0" x2="${c}" y2="0"><stop offset=".1" stop-color="${HEX[N[hue(r)].g]}"/><stop offset=".9" stop-color="${HEX[N[r.b].g]}"/></linearGradient><path d="${way(0)}" ${ink} stroke-width="${w}" opacity="${.32 * r.on}"/>` + [-.3, .3].map(z => `<path d="${way(z * w)}" ${ink} stroke-width="1.4" opacity="${.9 * r.on}"/>`).join(''); }).join('');
+}
+let t0 = 0, raf = 0; const ease = x => 1 - Math.pow(1 - x, 4);
+function frame(now) {
+  raf = 0; const k = ease(Math.min(1, Math.max(0, (now - t0) / 750)));
+  for (const id in cards) { const c = cards[id]; if (!c.live) continue; c.x += (c.tx - c.x) * (calm ? 1 : .17); c.y += (c.ty - c.y) * (calm ? 1 : .17); c.el.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`; }
+  const D = new Float32Array(rib.length * F);
+  rib.forEach((r, i) => { for (let j = 0; j < 6; j++) r.C[j] = r.S[j] + (r.T[j] - r.S[j]) * k; if (!r.C.every(Number.isFinite)) r.C = r.T.slice(); if (!Number.isFinite(r.o)) r.o = null; r.o = r.o == null ? r.on : r.o + (r.on - r.o) * (calm ? 1 : .14); D.set([...r.C, ...r.ca, ...r.cb, r.ph, r.o], i * F); });
+  if (gl) {
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.p); gl.bindVertexArray(G.va);
+    gl.uniform2f(G.vp, W, H); gl.uniform1f(G.T, calm ? 2 : now / 1000);
+    gl.bindBuffer(gl.ARRAY_BUFFER, G.ib); gl.bufferData(gl.ARRAY_BUFFER, D, gl.DYNAMIC_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2, rib.length);
+  }
+  if (gl && !seen && now - t0 > 1000) { seen = 1; try { checkGL(); } catch (e) { dropGL(); } }
+  const moving = now - t0 < 1500;
+  if (!document.hidden && ((gl && !calm) || moving)) kick();
+}
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+document.addEventListener('visibilitychange', kick);
+
+
+/* ===== де я: шлях, чиє це ===== */
+const onSite = /(^|\.)alcorithm\.co$/.test(location.hostname), fromSite = /^#site/.test(location.hash); /* #site: на карту прийшли з alcorithm.co, туди й повертаємо */
+/* заголовок вирівнюємо за видимим краєм першої літери: шрифт лишає перед нею порожнє місце, у кожної літери своє */
+const ink = document.createElement('canvas').getContext('2d');
+const edge = (h, w) => { if (!h || !ink || !ink.measureText) return; ink.font = w + ' 100px ' + getComputedStyle(h).fontFamily; const b = ink.measureText(h.textContent.trim()[0] || '').actualBoundingBoxLeft; h.style.setProperty('--first-letter', Number.isFinite(b) ? (b / 100).toFixed(4) + 'em' : '0em'); };
+const crumbs = l => `<nav class="path" aria-label="${L('Де ти')}">${l.map(([t, k, u], i) => `<span>${i === l.length - 1 ? `<b aria-current="page">${t}</b>` : (u ? `<a href="${u}"${onSite || u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${t}</a>` : `<button data-way="${k}">${t}</button>`) + '<i aria-hidden="true">›</i>'}</span>`).join('')}</nav>`;
+const allSchools = () => (fromSite ? '/psychology/#' : '/psychology/#') + lang;
+const hint = t => `<p class="hint">${t}</p>`;
+const where = l => l.length > 1 ? crumbs(l) : '';
+const way = id => { const l = []; for (let k = id; k && k !== 'root'; k = UP[k]) if (k === id || !/^p\d$/.test(k)) l.unshift([short(k), k]); return [[L('Усі школи'), '', allSchools()], [WHERE.n, 'root'], ...l]; };
+const whose = id => { let k = id; while (k && !WHERE.k[k]) k = UP[k]; return WHERE.k[k || '*']; };
+const line = id => N[id].kids ? WHERE.s[id][1] : `${whose(id)}, ${L('розділ')} ${L('«')}${short(UP[id])}${L('»')}`;
+const name = id => N[id].kids ? WHERE.s[id][0] : N[id].t;
+const step = el => el.querySelectorAll('[data-way]').forEach(b => b.onclick = () => { const k = b.dataset.way; if (k === 'root') $('home').onclick(); else if (k === view.k) close(); else { close(); go({ k }); } });
+
+/* ===== тексти ===== */
+const P = a => (a || []).map(x => `<p>${x}</p>`).join('');
+const extra = n => (n.ex ? `<p class="ex"><b>${L('Приклад')}</b>${n.ex}</p>` : '') + (n.no ? `<p class="ex"><b>${L('Не плутати')}</b>${n.no}</p>` : '') + (n.later ? `<p class="ex"><b>${L('Що додали інші')}</b>${n.later}</p>` : '');
+const sources = n => `<details class="src"><summary>${L('Джерела')}: ${n.src.length}</summary><ul>${n.src.map(k => `<li>${SRC[k]}</li>`).join('')}</ul></details>`;
+const warn = n => n.warn ? '<p class="note">' + L('Цей текст спирається на менше джерел, звірте його з підручником.') + '</p>' : '';
+const sent = s => s.split(/(?<=[.?]) /)[0];
+function head() {
+  const h = $('head');
+  if (view.k === 'root' || view.k === 'cross') {
+    h.innerHTML = `${where(way('root'))}<h1>${WHERE.h}</h1><p class="sub">${WHERE.sub}</p><p>${view.k === 'root' ? META.lead : META.crossLead}</p>
+    <div id="seg"><button data-v="root" aria-pressed="${view.k === 'root'}">${META.tabs[0]}</button><button data-v="cross" aria-pressed="${view.k === 'cross'}">${META.tabs[1]}</button></div>`;
+    h.querySelectorAll('#seg button').forEach(b => b.onclick = () => go({ k: b.dataset.v }, 1));
+    return;
+  }
+  const n = N[view.k];
+  h.innerHTML = `${where(way(view.k))}<h1>${name(view.k)}</h1><p class="sub">${line(view.k)}</p>${P(n.p)}${extra(n)}${warn(n)}${studies(view.k)}${sources(n)}${isDef(view.k) ? hint(WHERE.d) : ''}`;
+  step(h);
+}
+function panel(id) {
+  const s = $('sheet'), n = N[id], up = UP[id], top = (a, b) => `<div class="top"><div>${a}<h2>${b}</h2></div><button class="ico" id="x" aria-label="${L('Закрити')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  let h = top(where(way(id)), n.t) + `<p class="sub">${line(id)}</p>` + P(n.p) + (wide.matches || !branch(id) ? extra(n) : '');
+  h += warn(n) + studies(id, 1);
+  const rel = GO[id] && !n.kids ? GO[id].map(l => [l[1], l]) : (BACK[id] || []).map(l => [l[0], l]);
+  if (rel.length) h += `<p class="note">${GO[id] ? META.sideL : META.sideR}</p>` + rel.sort((a, b) => b[1][2] - a[1][2]).map(([k, l]) => `<button class="row" data-go="${k}"><b class="w${l[2]}">${N[k].t}</b><small>${l[3]}</small></button>`).join('') + `<p class="note">${L('Крапка')}: ${META.w[1]}. ${L('Без крапки')}: ${META.w[0]}.</p>`;
+  h += sources(n);
+  if (view.k === 'cross' && branch(id)) h += `<div class="next"><span hidden></span><button data-go="${id}">${L('Відкрити')} ${L('«')}${short(id)}${L('»')}</button></div>`;
+  const sib = up ? N[up].kids : [], i = sib.indexOf(id);
+  if (!branch(id) && sib.length > 1) h += `<div class="next"><button data-see="${sib[(i + sib.length - 1) % sib.length]}">${L('Попередній')}</button><button data-see="${sib[(i + 1) % sib.length]}">${L('Наступний')}</button></div>`;
+  s.innerHTML = h; s.scrollTop = 0; step(s); edge(s.querySelector('h2'), 600);
+  if ($('x')) $('x').onclick = close;
+  s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const id = b.dataset.go; close(); if (branch(id)) go({ k: id }); else { go({ k: UP[id] }); see(id); } });
+  s.querySelectorAll('[data-see]').forEach(b => b.onclick = () => see(b.dataset.see));
+}
+/* широкий екран: перелік того, що всередині */
+function list(id) {
+  const rows = isDef(id) ? GO[id].map(l => [l[1], l[3]]) : N[id].kids.map(k => [k, sent(N[k].p[0])]);
+  $('sheet').innerHTML = `<div class="top"><div><small>${isDef(id) ? META.sideL : L('Що всередині')}</small></div></div>` + rows.map(([k, s]) => `<button class="row" data-go="${k}">${N[k].t}<small>${s}</small></button>`).join('');
+  $('sheet').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const k = b.dataset.go; if (branch(k)) go({ k }); else if (UP[k] === id) see(k); else { go({ k: UP[k] }); see(k); } });
+}
+function see(id) { sel = id; panel(id); mark(); paintSVG(); kick(); document.body.classList.add('open'); }
+function close() { document.body.classList.remove('open'); if (view.k !== 'cross') sel = null; mark(); paintSVG(); kick(); }
+function peek() {
+  const p = $('peek'), on = view.k === 'cross' && sel; p.hidden = !on; document.body.classList.toggle('pk', !!on); if (!on) return;
+  const l = LINKS.filter(x => x[0] === sel || x[1] === sel);
+  p.innerHTML = `${N[sel].t}<small>${GO[sel] ? META.countL : META.countR} ${L('на карті')}: ${l.length}. ${L('Натисніть, щоб прочитати')}</small>`;
+}
+$('peek').onclick = () => document.body.classList.add('open');
+function tap(id) {
+  if (id === view.k) return;
+  if (view.k === 'cross') { if (sel === id) { document.body.classList.add('open'); return; } sel = id; panel(id); peek(); mark(); paintSVG(); kick(); return; }
+  if (branch(id)) go({ k: id }); else see(id);
+}
+function go(v, swap) {
+  if (!swap) hist.push({ ...view, top: $('scroll').scrollTop }); else hist = [];
+  show({ ...v, from: view.k });
+}
+const pen = document.createElement('canvas').getContext('2d');
+function ask() { const q = $('q'), room = q.clientWidth - 58; if (pen && room > 0) pen.font = getComputedStyle(q).font; q.placeholder = [WHERE.q, WHERE.q2, WHERE.n].find(t => !(pen && pen.measureText) || room <= 0 || pen.measureText(t).width <= room) || WHERE.n; }
+function show(v) {
+  view = v; sel = null; document.body.classList.remove('open');
+  head(); fitH(); layout(); peek(); $('scroll').scrollTop = v.top || 0;
+  const deep = v.k !== 'root' && v.k !== 'cross'; $('back').hidden = $('home').hidden = !deep;
+  $('foot').hidden = deep; 
+  ask(); if (!deep) intro(); else if (wide.matches) { const ks = N[v.k].kids; if (ks && !branch(ks[0])) { sel = ks[0]; panel(sel); mark(); } else list(v.k); }
+}
+function intro() { queueMicrotask(() => edge($('sheet').querySelector('h2'), 600)); $('sheet').innerHTML = `<div class="top"><div><small>${L('Як читати карту')}</small><h2>${META.name}, ${META.years}</h2></div></div>${P(META.intro.p)}<p>${L('Значок аркуша на картці означає, що всередині є посилання на дослідження.')}</p>`; }
+$('back').onclick = () => show(hist.pop() || { k: 'root' });
+$('home').onclick = () => { hist = []; show({ k: 'root' }); };
+$('shade').onclick = close;
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('res').hidden) { $('res').hidden = true; $('q').blur(); } else if (document.body.classList.contains('open')) close(); else if (!$('back').hidden) $('back').click(); });
+if (matchMedia('(hover:hover)').matches) { map.addEventListener('pointerover', e => { const b = e.target.closest('.n'), id = b && view.k === 'cross' ? b.dataset.id : null; if (id !== hot) { hot = id; mark(); paintSVG(); kick(); } }); map.addEventListener('pointerleave', () => { hot = null; mark(); paintSVG(); kick(); }); }
+/* порожнє місце карти знімає виділення */
+map.addEventListener('click', e => { if (!e.target.closest('.n') && view.k === 'cross' && sel) { sel = null; intro(); peek(); mark(); paintSVG(); kick(); } });
+
+/* ===== пошук ===== */
+const flat = s => s.toLowerCase().replace(/\u00ad/g, '').replace(/[’'ʼ]/g, '').replace(/ґ/g, 'г').replace(/проекц/g, 'проєкц').replace(/проектив/g, 'проєктив');
+const index = () => Object.keys(N).filter(id => id !== 'root').map(id => ({ id, t: flat(N[id].t + ' ' + (N[id].s || '')), b: flat((N[id].p || []).join(' ')) }));
+let IDX = index();
+$('q').oninput = () => {
+  const q = flat($('q').value.trim()), r = $('res'); r.hidden = !q; if (!q) return;
+  const f = IDX.map(o => ({ id: o.id, s: o.t.startsWith(q) ? 3 : o.t.includes(q) ? 2 : o.b.includes(q) ? 1 : 0 })).filter(o => o.s).sort((a, b) => b.s - a.s).slice(0, 12);
+  r.innerHTML = f.length ? f.map(o => `<button data-id="${o.id}">${N[o.id].t}<small>${UP[o.id] ? N[UP[o.id]].t : ''}</small></button>`).join('') : '<p>' + L('Нічого не знайшлося. Спробуй коротше слово.') + '</p>';
+  r.querySelectorAll('button').forEach(b => b.onclick = () => { const id = b.dataset.id; r.hidden = true; $('q').value = ''; $('q').blur(); if (branch(id)) go({ k: id }); else { go({ k: UP[id] }); see(id); } });
+};
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#field')) $('res').hidden = true; });
+
+head(); fitH(); intro(); layout(1); ask();
+document.fonts && document.fonts.ready.then(() => { fitH(); layout(1); ask(); });
+let lw = innerWidth; const ro = new ResizeObserver(() => { if (map.clientWidth !== W) { layout(1); ask(); } }); ro.observe(map);
+/* Лише для сайту: кнопка «Назад» браузера ходить по сторінках карти так само, як кнопка на самій карті,
+   а мова, вибрана на одній карті, лишається й після повернення на іншу. psychology-update.sh вставляє цей файл у кінець коду кожної карти, окремо він не завантажується. */
+(() => {
+  const box = $('scroll'), draw = show, up = $('back').onclick;
+  let kept = hist.slice(), quiet = false;
+  const now = () => ({ v: { ...view, top: box.scrollTop }, h: kept });
+  const put = (how, s, url) => { try { history[how](s, '', url); } catch (e) {} };
+  const said = v => { try { return v ? sessionStorage.setItem('map-lang-now', v) : sessionStorage.getItem('map-lang-now'); } catch (e) { return ''; } };
+  const other = () => { const l = said(); return l && known(l) && l !== lang ? l : ''; };
+  const open = s => { quiet = true; try { hist = s.h.slice(); show(s.v); } finally { quiet = false; } };
+  show = v => {
+    const same = v.k === view.k;
+    if (!same && !quiet) put('replaceState', now());
+    draw(v); kept = hist.slice(); said(lang);
+    if (!quiet) put(same ? 'replaceState' : 'pushState', now());
+  };
+  addEventListener('popstate', e => {
+    if (!e.state || !e.state.v) return put('replaceState', now());
+    open(e.state);
+    if (inHash() && inHash() !== lang) put('replaceState', now(), '#' + lang);
+  });
+  addEventListener('pagehide', () => put('replaceState', now()));
+  addEventListener('pageshow', e => { if (e.persisted && other()) setLang(other(), 1); });
+  $('back').onclick = () => hist.length ? history.back() : up();
+  const was = history.state, nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (was && was.v) open(was); else put('replaceState', now());
+  if (nav && nav.type === 'back_forward' && other()) setLang(other(), 1);
+  said(lang);
+})();
+window.__map = { go, show, tap, see, state: () => ({ view, sel, gl: !!gl, n: rib.length, H }) };
+}
+</script>
+<script src="/site.js" defer></script>
+</body>
+</html>

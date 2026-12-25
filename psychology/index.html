@@ -178,7 +178,7 @@ h1{font-size:40px}
   <button class="ico" id="home" aria-label="На початок" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
   <div id="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Знайти поняття" aria-label="Знайти поняття" autocomplete="off"><div id="res" hidden></div></div>
 </nav>
-<script src="data.js?v=f7016d1a"></script>
+<script src="data.js?v=11ce4afe"></script>
 <script src="studies.js?v=38ba7cd1"></script>
 <script src="approaches.js?v=3fa45914"></script>
 <script src="en.js?v=26b80aa0"></script>
@@ -529,7 +529,7 @@ function head() {
   h.innerHTML = `${where(way(view.k))}<h1>${n.t}</h1>${n.y ? `<p class="yr">${n.y}</p>` : ''}<p class="sub">${line(view.k)}</p>${P(n.p)}${extra(n)}${warn(n)}${lnk(view.k)}${studies(view.k)}${sources(n)}${lines(view.k)}`;
   steps(h);
 }
-const lnk = id => META.maps[id] ? `<a class="lnk" href="${META.maps[id][1]}#${onSite ? 'site' : ''}${lang}" target="_blank" rel="noopener">${L('Відкрити')} ${L('«')}${META.maps[id][0].replace('Карта', 'Карту')}${L('»')}</a>` : '';
+const lnk = id => META.maps[id] ? `<a class="lnk" href="${META.maps[id][1]}#${lang}">${L('Відкрити')} ${L('«')}${META.maps[id][0].replace('Карта', 'Карту')}${L('»')}</a>` : '';
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const relRows = id => { const oth = r => r.from === id ? r.to : r.from, R0 = RELS.filter(r => r.from === id || r.to === id).sort((a, b) => PO[oth(a)] - PO[oth(b)]), rows = (x, l, t = L(KH[x][1])) => l.length ? `<p class="note kh ${KH[x][0]}" style="--k:var(--${KH[x][0]})">${t}</p>` + l.map(r => `<button class="row" data-go="${oth(r)}"><b>${N[oth(r)].t}</b><small><em class="k" style="--k:var(--${KH[x][0]})">${cap(L(r.kind))}${r.year ? ', ' + r.year : ''}.</em> ${r.text}${r.sure ? '' : ' <em class="q">' + L('Спирається на одне джерело або спірне.') + '</em>'}</small></button>`).join('') : '';
   return [0, 1, 2, 3].map(x => rows(x, R0.filter(r => kindOf(r, id) === x), x === 3 ? L('Схожі ідеї, вплив не доведено') : undefined)).join(''); };
@@ -614,6 +614,35 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#field'))
 head(); fitH(); intro(); layout(1);
 document.fonts && document.fonts.ready.then(() => { fitH(); layout(1); });
 let lw = innerWidth; const ro = new ResizeObserver(() => { if (!map.hidden && map.clientWidth !== W) { layout(1); } }); ro.observe(map);
+/* Лише для сайту: кнопка «Назад» браузера ходить по сторінках карти так само, як кнопка на самій карті,
+   а мова, вибрана на одній карті, лишається й після повернення на іншу. psychology-update.sh вставляє цей файл у кінець коду кожної карти, окремо він не завантажується. */
+(() => {
+  const box = $('scroll'), draw = show, up = $('back').onclick;
+  let kept = hist.slice(), quiet = false;
+  const now = () => ({ v: { ...view, top: box.scrollTop }, h: kept });
+  const put = (how, s, url) => { try { history[how](s, '', url); } catch (e) {} };
+  const said = v => { try { return v ? sessionStorage.setItem('map-lang-now', v) : sessionStorage.getItem('map-lang-now'); } catch (e) { return ''; } };
+  const other = () => { const l = said(); return l && known(l) && l !== lang ? l : ''; };
+  const open = s => { quiet = true; try { hist = s.h.slice(); show(s.v); } finally { quiet = false; } };
+  show = v => {
+    const same = v.k === view.k;
+    if (!same && !quiet) put('replaceState', now());
+    draw(v); kept = hist.slice(); said(lang);
+    if (!quiet) put(same ? 'replaceState' : 'pushState', now());
+  };
+  addEventListener('popstate', e => {
+    if (!e.state || !e.state.v) return put('replaceState', now());
+    open(e.state);
+    if (inHash() && inHash() !== lang) put('replaceState', now(), '#' + lang);
+  });
+  addEventListener('pagehide', () => put('replaceState', now()));
+  addEventListener('pageshow', e => { if (e.persisted && other()) setLang(other(), 1); });
+  $('back').onclick = () => hist.length ? history.back() : up();
+  const was = history.state, nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (was && was.v) open(was); else put('replaceState', now());
+  if (nav && nav.type === 'back_forward' && other()) setLang(other(), 1);
+  said(lang);
+})();
 window.__map = { go, show, tap, see, state: () => ({ view, sel, gl: !!gl, n: rib.length, H }) };
 }
 </script>

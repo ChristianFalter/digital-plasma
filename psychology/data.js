@@ -77,27 +77,27 @@ const META = {
  "maps": {
   "freud": [
    "Карта психоаналізу",
-   "https://claude.ai/artifact/Ww4j2ZpSGJAs1qcaLCMbGw"
+   "/psychology/freud/"
   ],
   "jung": [
    "Карта аналітичної психології",
-   "https://claude.ai/artifact/JJG93SrbXTx93RMaBGMbQi"
+   "/psychology/jung/"
   ],
   "perls": [
    "Карта гештальт-терапії",
-   "https://claude.ai/artifact/84WMgVNgx44MWtq5n1N4tH"
+   "/psychology/perls/"
   ],
   "rogers": [
    "Карта людиноцентрованого підходу",
-   "https://claude.ai/artifact/35x9FxJnmSqFXvFbKJUpif"
+   "/psychology/rogers/"
   ],
   "beck": [
    "Карта когнітивної терапії",
-   "https://claude.ai/artifact/Bu4CvfmMYvSKCeBaPcfbtS"
+   "/psychology/beck/"
   ],
   "mcw": [
    "Карта психодіагностики",
-   "https://claude.ai/artifact/SxArF5u2sid28GEyfjyhMc"
+   "/psychology/psychodiagnostics/"
   ]
  }
 };

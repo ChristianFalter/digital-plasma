@@ -53,8 +53,6 @@ site-header{position:fixed;z-index:3;left:0;right:0;top:0;transition:color .3s}
 .pill i{width:12px;height:18px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3d0,var(--accent) 60%,#b87a0a);box-shadow:0 0 14px var(--accent)}
 .pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 var(--card-inset-x);border-radius:999px;color:var(--content-primary);font-weight:600;font-size:16px;text-decoration:none;
 background:var(--card-background);box-shadow:var(--card-border);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);transition:opacity .3s}
-/* 320 px: щоб кнопка цілком стала поруч із лого, її бокові відступи 12 замість 16 */
-@media(max-width:329px){.pill{padding:0 12px}}
 .lit-page site-header{color:var(--on-light)}
 .lit-page .pill{opacity:0;pointer-events:none;visibility:hidden}
 svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -132,7 +130,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--on-l
   <div class="flood"></div>
 </div>
 
-<site-header><a class="pill" slot="trailing" href="https://vohnyk.co"><i></i>vohnyk.co</a></site-header><script src="/header.js?v=6"></script>
+<site-header><a class="pill" slot="trailing" href="https://vohnyk.co"><i></i>vohnyk.co</a></site-header><script src="/header.js?v=7"></script>
 <div class="bar" aria-hidden="true"><i></i></div>
 
 <main>

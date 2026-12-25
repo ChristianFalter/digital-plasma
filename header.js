@@ -13,7 +13,7 @@
 :host([hidden]){display:none}
 .row{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:var(--body-gap,12px);
 max-width:var(--site-header-width,none);margin:0 auto;
-padding:calc(var(--body-inset-y,16px) + env(safe-area-inset-top,0px)) max(var(--screen-inset-x,16px),env(safe-area-inset-right,0px)) 0 max(var(--screen-inset-x,16px),env(safe-area-inset-left,0px));pointer-events:none}
+padding:calc(var(--body-inset-y,16px) + env(safe-area-inset-top,0px)) max(var(--screen-inset-x,24px),env(safe-area-inset-right,0px)) 0 max(var(--screen-inset-x,24px),env(safe-area-inset-left,0px));pointer-events:none}
 a,::slotted(*){pointer-events:auto}
 a{display:flex;flex:none;align-items:center;height:44px;font-size:28px;color:inherit;text-decoration:none;border-radius:8px;-webkit-tap-highlight-color:transparent}
 a:active{opacity:.6}

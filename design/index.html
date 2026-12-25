@@ -13,7 +13,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0c0c10;--panel:#15151b;--line:#26262f;--ink:#f1f0f5;--mute:#9a98a8;--acc:#ffffff;
 /* Screen/inset-x: одна лінія для хедера (/header.js), назви, вкладок і країв карток */
---screen-inset-x:24px;--site-header-width:1240px;
+--screen-inset-x:24px;--body-gap:12px;--site-header-width:1240px;
 /* Card: внутрішній відступ карток */
 --card-inset-x:16px;--card-inset-y:16px}
 @media(min-width:900px){:root{--site-header-width:1118px}}
@@ -30,11 +30,9 @@ pre{overflow-x:auto}
 <site-header section="Digital plasma"></site-header><script src="/header.js?v=9"></script>
 
 <style>
-.top{max-width:1240px;margin:0 auto;padding:12px var(--screen-inset-x) 8px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
-.top h1{font-size:clamp(28px,5vw,44px);font-weight:800}
-.logo{position:relative;display:inline-block;isolation:isolate}
-.logo digital-plasma{position:absolute;inset:0;width:auto;border-radius:0;box-shadow:none;z-index:0}
-.logo span{position:relative;display:block;background:var(--bg);color:#fff;mix-blend-mode:darken;padding-bottom:.06em}
+.top{max-width:1240px;margin:0 auto;padding:var(--body-gap) var(--screen-inset-x) 8px}
+/* назва стоїть у хедері, тому заголовок лише для читачів екрана */
+.top h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .top p{margin:0;color:var(--mute);font-size:15px;max-width:52ch}
 .app{max-width:1240px;margin:0 auto;padding:8px var(--screen-inset-x) 32px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.app{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
@@ -65,7 +63,7 @@ digital-plasma[data-shape=tall]{max-width:330px;aspect-ratio:9/16;border-radius:
 .fps{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 </style>
 <div class="top">
-  <h1 class="logo"><digital-plasma id="lg" aria-hidden="true"></digital-plasma><span>Digital plasma</span></h1>
+  <h1>Digital plasma</h1>
   <p>A live WebGL shader: plasma waves, edge glow, particles and a mesh gradient. Tune it, then grab the code or download a video.</p>
 </div>
 
@@ -246,8 +244,7 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 <style>
 @media(min-width:900px){
 .top,.app,.xh,.xwrap{max-width:1118px;padding-inline:var(--screen-inset-x)}
-.top{display:block;padding-top:12px;padding-bottom:40px}
-.top p{margin-top:24px}
+.top{padding-bottom:40px}
 .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding-bottom:0;margin-bottom:56px}
 .stage{position:sticky;top:16px}
 .frame{display:block;min-height:0}
@@ -401,7 +398,7 @@ function apply(){
   const sel=document.querySelector('.pr[aria-pressed=true]'); if(sel&&innerWidth<900){ const sc=$('presets'); sc.scrollTo({left:Math.max(0,sel.offsetLeft-sc.clientWidth/2+sel.offsetWidth/2),behavior:'smooth'}); }
   ig.size && ig.size();
   const vp=$('vp'); if(vp){ for(const a of ig.getAttributeNames()) if(!/^(id|style|data-|class|aria)/.test(a)) vp.setAttribute(a,ig.getAttribute(a)); const vr=$('vres'); if(vr&&!vr.hidden&&!busy){ vr.hidden=true; vr.pause(); } }
-  for(const lg of [$('lg'),...document.querySelectorAll('digital-plasma.mini')]){ if(!lg) continue;
+  for(const lg of document.querySelectorAll('digital-plasma.mini')){ if(!lg) continue;
     lg.setAttribute('colors',st.colors.join(',')); lg.setAttribute('background',st.bg);
     for(const k of ['speed','seed','rings','ring-width','iridescence']) lg.setAttribute(k,st.v[k]);
     lg.setAttribute('scale',st.v.scale*.6);

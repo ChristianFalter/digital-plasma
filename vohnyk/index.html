@@ -46,14 +46,12 @@ h1,h2,p{margin:0}
 .flood{opacity:0;background:radial-gradient(90% 70% at 50% 62%,#fffaf0,var(--light) 48%,#ffd591 100%)}
 
 /* шапка */
-header{position:fixed;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:var(--body-gap);
-padding:calc(var(--body-inset-y) + env(safe-area-inset-top,0px)) max(var(--screen-inset-x),env(safe-area-inset-right)) 0 max(var(--screen-inset-x),env(safe-area-inset-left));pointer-events:none}
-header>*{pointer-events:auto}
-.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;line-height:28px;transition:color .3s}
-.logo i{width:12px;height:18px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3d0,var(--accent) 60%,#b87a0a);box-shadow:0 0 14px var(--accent)}
+/* спільний хедер сайту (/header.js), тут закріплений угорі; праворуч кнопка на vohnyk.co */
+site-header{position:fixed;z-index:3;left:0;right:0;top:0;transition:color .3s}
+.pill i{width:12px;height:18px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3d0,var(--accent) 60%,#b87a0a);box-shadow:0 0 14px var(--accent)}
 .pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 var(--card-inset-x);border-radius:999px;color:var(--content-primary);font-weight:600;font-size:16px;text-decoration:none;
 background:var(--card-background);box-shadow:var(--card-border);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);transition:opacity .3s}
-.lit-page .logo{color:var(--on-light)}
+.lit-page site-header{color:var(--on-light)}
 .lit-page .pill{opacity:0;pointer-events:none;visibility:hidden}
 svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
@@ -131,10 +129,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--on-l
   <div class="flood"></div>
 </div>
 
-<header>
-  <div class="logo"><i></i>Vohnyk</div>
-  <a class="pill" href="https://vohnyk.co">vohnyk.co</a>
-</header>
+<site-header><a class="pill" slot="trailing" href="https://vohnyk.co"><i></i>vohnyk.co</a></site-header><script src="/header.js"></script>
 <div class="bar" aria-hidden="true"><i></i></div>
 
 <main>

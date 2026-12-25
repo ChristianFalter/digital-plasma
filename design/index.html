@@ -8,7 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c0c10;--panel:#15151b;--line:#26262f;--ink:#f1f0f5;--mute:#9a98a8;--acc:#ffffff}
+:root{color-scheme:dark;--bg:#0c0c10;--panel:#15151b;--line:#26262f;--ink:#f1f0f5;--mute:#9a98a8;--acc:#ffffff;
+/* край блоків сторінки: його бере спільний хедер (/header.js) */
+--screen-inset-x:16px;--site-header-width:1240px}
+@media(min-width:900px){:root{--screen-inset-x:24px;--site-header-width:1118px}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
@@ -19,9 +22,10 @@ pre{overflow-x:auto}
 </style>
 </head>
 <body>
+<site-header></site-header><script src="/header.js"></script>
 
 <style>
-.top{max-width:1240px;margin:0 auto;padding:20px 16px 8px 32px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.top{max-width:1240px;margin:0 auto;padding:12px 16px 8px 32px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
 .top h1{font-size:clamp(28px,5vw,44px);font-weight:800}
 .logo{position:relative;display:inline-block;isolation:isolate}
 .logo digital-plasma{position:absolute;inset:0;width:auto;border-radius:0;box-shadow:none;z-index:0}
@@ -55,10 +59,10 @@ digital-plasma[data-shape=tall]{max-width:330px;aspect-ratio:9/16;border-radius:
 .btn:active:not(:disabled){transform:scale(.98)}
 .fps{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 </style>
-<header class="top">
+<div class="top">
   <h1 class="logo"><digital-plasma id="lg" aria-hidden="true"></digital-plasma><span>Digital plasma</span></h1>
   <p>A live WebGL shader: plasma waves, edge glow, particles and a mesh gradient. Tune it, then grab the code or download a video.</p>
-</header>
+</div>
 
 <main class="app">
 <section class="stage" aria-label="Preview">
@@ -237,7 +241,7 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 <style>
 @media(min-width:900px){
 .top,.app,.xh,.xwrap{max-width:1118px;padding-inline:24px}
-.top{display:block;padding-top:72px;padding-bottom:40px;padding-left:56px}
+.top{display:block;padding-top:12px;padding-bottom:40px;padding-left:56px}
 .top p{margin-top:24px}
 .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding-bottom:0;margin-bottom:56px}
 .stage{position:sticky;top:16px}

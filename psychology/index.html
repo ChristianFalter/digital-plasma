@@ -15,7 +15,7 @@
 /* відступи, назви з дизайн-системи: Screen (край екрана), Body (між блоками), Card, Cell, group (між картками однієї групи) */
 --screen-inset-x:32px;--screen-inset-bottom:32px;--body-gap:12px;--body-inset-y:16px;--body-content-bottom:92px;--group-gap:8px;
 --card-inset-x:16px;--card-inset-y:16px;--card-list-gap:8px;--card-list-inset-y:4px;--cell-inset-x:16px;--cell-inset-y:10px;--cell-gap:10px;
---node-inset-x:10px;
+--node-inset-x:16px;--node-inset-r:16px;
 /* вид зв'язку на сторінці людини */
 --from:#a985ff;--to:#a8e05f;--war:#ff6250;--par:#5fdcf2;--who:#f0dcc4}
 /* матове скло: те саме, що в адмінці Вогника */
@@ -40,7 +40,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 #seg button[aria-pressed=true]{background:#cdd2d7;color:#000}
 #map{position:relative;max-width:1000px;margin:var(--body-gap) auto 0}
 #gl,#sv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.n{position:absolute;left:0;top:0;border:0;background:rgba(26,20,16,.88);box-shadow:var(--edge),inset 0 1px 0 rgba(255,255,255,.07);border-radius:18px;padding:var(--cell-inset-y) var(--node-inset-x);text-align:left;display:flex;align-items:center;gap:var(--cell-gap);font-size:15px;line-height:1.25;font-weight:500;transition:opacity .3s,background-color .2s;will-change:transform}
+.n{position:absolute;left:0;top:0;border:0;background:rgba(26,20,16,.88);box-shadow:var(--edge),inset 0 1px 0 rgba(255,255,255,.07);border-radius:18px;padding:var(--cell-inset-y) var(--node-inset-r) var(--cell-inset-y) var(--node-inset-x);text-align:left;display:flex;align-items:center;gap:var(--cell-gap);font-size:15px;line-height:1.25;font-weight:500;transition:opacity .3s,background-color .2s;will-change:transform}
 .n span{flex:1;hyphens:manual}
 .n i{font-style:normal;font-weight:400;font-size:13px;color:var(--mute);flex:none}
 .n.cur{background-color:rgba(46,40,36,.9);font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
@@ -51,7 +51,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 #foot{max-width:1000px;margin:auto;padding:var(--body-gap) var(--screen-inset-x) calc(var(--body-content-bottom) + env(safe-area-inset-bottom));color:var(--mute);font-size:14px}
 .pk #foot{padding-bottom:calc(var(--body-content-bottom) + 90px + env(safe-area-inset-bottom))}
 #foot p{margin:0 0 var(--body-gap);max-width:68ch}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:var(--body-gap) var(--screen-inset-x) max(var(--screen-inset-bottom),env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:var(--group-gap);background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:var(--body-gap) calc(var(--screen-inset-x) + var(--sb,0px)) max(var(--screen-inset-bottom),env(safe-area-inset-bottom)) var(--screen-inset-x);display:flex;flex-wrap:wrap;gap:var(--group-gap);background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}
 #bar>*{pointer-events:auto}
 #peek{flex:1 0 100%;border:0;border-radius:24px;background:rgba(74,48,28,.5);padding:var(--cell-inset-y) var(--cell-inset-x);text-align:left;font-size:15px;font-weight:600;line-height:1.3}
 #peek small{display:block;font-size:14px;font-weight:400;color:#c3c5c8}
@@ -59,9 +59,9 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 .ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bar .ico,#q{background:rgba(120,86,58,.28)}
 #field{position:relative;flex:1}
-#q{width:100%;height:48px;border:0;border-radius:999px;padding:0 10px 0 44px;text-overflow:ellipsis;font-size:16px;-webkit-appearance:none;appearance:none}
+#q{width:100%;height:48px;border:0;border-radius:999px;padding:0 10px 0 48px;text-overflow:ellipsis;font-size:16px;-webkit-appearance:none;appearance:none}
 #q::placeholder{color:#c3c5c8}
-#field svg{position:absolute;z-index:1;left:14px;top:13px;width:22px;height:22px;fill:none;stroke:#e6ebf0;stroke-width:2;stroke-linecap:round;pointer-events:none}
+#field svg{position:absolute;z-index:1;left:16px;top:13px;width:22px;height:22px;fill:none;stroke:#e6ebf0;stroke-width:2;stroke-linecap:round;pointer-events:none}
 #res{position:absolute;left:0;right:0;bottom:56px;background:rgba(48,30,17,.72);border-radius:24px;padding:var(--card-list-inset-y);max-height:46vh;overflow:auto}
 #res button{display:block;width:100%;border:0;background:none;text-align:left;padding:var(--cell-inset-y) var(--cell-inset-x);border-radius:18px;font-size:15px;line-height:1.3}
 #res button:hover,#res button:focus-visible{background:var(--lit)}
@@ -81,7 +81,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 .chips .m{box-shadow:inset 0 0 0 1px rgba(232,169,30,.7)}
 .next{display:flex;gap:var(--group-gap);margin-top:var(--body-gap)}
 .next button{flex:1;border:0;min-height:48px;border-radius:999px;background:var(--lit);font-weight:600;font-size:15px}
-.row{display:block;width:100%;border:0;background:none;text-align:left;padding:var(--cell-inset-y) 0;border-bottom:.5px solid rgba(255,255,255,.12);font-weight:600}.row small{font-weight:400;margin-top:4px}
+.row{display:block;width:100%;border:0;background:none;text-align:left;padding:var(--cell-inset-y) var(--cell-inset-x);border-bottom:.5px solid rgba(255,255,255,.12);font-weight:600}.row small{font-weight:400;margin-top:4px}
 .row:hover small{color:var(--ink)}
 .note{color:var(--mute);font-size:14px}
 .st{margin:var(--body-gap) 0 0;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:var(--edge)}
@@ -96,7 +96,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 .sheet .ex{border-radius:20px;padding:var(--card-inset-y) var(--card-inset-x)}
 .fil{display:flex;gap:var(--group-gap);overflow-x:auto;margin:calc(var(--body-gap) - 8px) calc(-1*var(--screen-inset-x)) -8px;padding:8px var(--screen-inset-x);scrollbar-width:none}.fil::-webkit-scrollbar{display:none}
 .fil button::after{content:'';position:absolute;inset:-8px -4px}.fil button{position:relative;flex:none;height:28px;padding:0 12px;border:0;border-radius:999px;font-size:13px;line-height:28px;background:var(--glass);box-shadow:var(--edge)}.fil button[aria-pressed=true]{background:var(--lit);box-shadow:inset 0 0 0 1px rgba(232,169,30,.75);font-weight:600}
-.n.p{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background-color:rgba(30,20,12,.86);padding:8px 6px 8px var(--node-inset-x);font-size:14px;line-height:1.2;border-left:0}
+.n.p{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background-color:rgba(30,20,12,.86);padding:var(--cell-inset-y) var(--node-inset-r) var(--cell-inset-y) var(--node-inset-x);font-size:14px;line-height:1.2;border-left:0}
 .n.p span{flex:none;width:100%}.n.p i{font-size:12px;line-height:1.2}.n.p .d{position:absolute;right:8px;bottom:8px;width:13px;height:13px}
 .n.p .d~i{padding-right:16px}
 .n.p.big{font-size:18px;font-weight:600;padding:14px 16px;border-radius:22px}.n.p.big i{font-size:14px}.n.p.big .d{right:14px;bottom:14px;width:16px;height:16px}
@@ -106,25 +106,27 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 .row em.k{color:var(--k)}.row em.q{color:var(--mute)}
 .n.p.cur::before{display:none}
 .n.p.sel{background-color:rgba(90,62,34,.9)}
-.lab.era{white-space:normal;line-height:1.35;background:rgba(16,9,5,.84);border-radius:16px;padding:8px 12px;margin-left:-2px;box-shadow:var(--edge)}.lab.era b{display:block;font-size:17px;font-weight:600;color:var(--ink)}
+.lab.era{white-space:normal;line-height:1.35;background:rgba(16,9,5,.84);border-radius:16px;padding:var(--cell-inset-y) var(--card-inset-x);box-shadow:var(--edge)}.lab.era b{display:block;font-size:17px;font-weight:600;color:var(--ink)}
 .lnk{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:var(--body-gap);border-radius:999px;background:var(--lit);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
 .row em{font-style:normal;color:#ffcf6b}
 #map{overflow:hidden;overflow:clip;overflow-clip-margin:6px}
 #apps{max-width:1000px;margin:auto;padding:var(--body-gap) var(--screen-inset-x) 0}
 #apps h2{margin:var(--body-gap) 0 0;font-size:17px;line-height:1.3;font-weight:600}#apps h2:first-child{margin-top:0}#apps p{margin:2px 0 var(--group-gap);font-size:14px;line-height:1.4;color:var(--mute);max-width:62ch}
 .ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--group-gap)}
-.ap{position:relative;min-height:76px;border:0;border-radius:18px;padding:10px 10px 10px 14px;text-align:left;background:rgba(30,20,12,.66);box-shadow:var(--edge),inset 0 1px 0 rgba(255,255,255,.07);display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:15px;line-height:1.2;font-weight:500}
+.ap{position:relative;min-height:76px;border:0;border-radius:18px;padding:var(--cell-inset-y) var(--card-inset-x);text-align:left;background:rgba(30,20,12,.66);box-shadow:var(--edge),inset 0 1px 0 rgba(255,255,255,.07);display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:15px;line-height:1.2;font-weight:500}
 .ap::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--c)}.ap:active{background:var(--lit)}
 .ap small{font-size:12px;line-height:1.25;font-weight:400;color:var(--mute)}.ap small:not(:last-child){color:#c3c5c8}
 #more{max-width:1000px;margin:auto;padding:var(--body-gap) var(--screen-inset-x) calc(var(--body-content-bottom) + env(safe-area-inset-bottom))}#more .note{margin:var(--body-gap) 0 0}#more small{display:block;color:var(--mute);font-size:14px;line-height:1.4}#head .yr{color:var(--mute);margin-top:6px}#head .lnk{max-width:380px}
 .n.p.cur{background-color:rgba(90,62,34,.9)}.n.p.cur span{font-size:17px}
-@media(min-width:900px){#apps h2{font-size:20px}.ag{grid-template-columns:repeat(3,minmax(0,1fr))}.ap{padding-inline:18px 16px}.ap:hover{background:rgba(90,62,34,.86)}#more{display:none}.sheet>.note:first-child{margin-top:0}}
+@media(min-width:900px){#apps h2{font-size:20px}.ag{grid-template-columns:repeat(3,minmax(0,1fr))}.ap:hover{background:rgba(90,62,34,.86)}#more{display:none}.sheet>.note:first-child{margin-top:0}}
 .src{margin-top:var(--body-gap);color:var(--mute);font-size:14px}.src summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;list-style:none}.src summary::-webkit-details-marker{display:none}.src ul{margin:4px 0 0;padding-left:18px}.src li{margin:4px 0}
 .row b{font-weight:600}.row .w2::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:8px;background:var(--gold)}
 #head .st,#head .src{max-width:62ch}
 @media(max-width:899px){.n{gap:6px}.n .d{width:13px!important;height:13px!important}}
 .n .d{width:15px;height:15px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-@media(min-width:900px){:root{--node-inset-x:16px}
+#head h1,#head>p:not(.ex),#head .src,#foot p,.sheet>p:not(.ex),.sheet .top>div,.sheet>.src,#more>.note,#apps h2,#apps p{margin-inline:var(--cell-inset-x)}
+@media(min-width:900px){
+#bar{padding-inline:max(var(--screen-inset-x),calc((100% - 1380px)/2 + var(--screen-inset-x))) max(calc(var(--screen-inset-x) + var(--sb,0px)),calc((100% - 1380px)/2 + var(--screen-inset-x) + var(--sb,0px)))}
 body{grid-template-columns:minmax(0,1fr) 380px}
 h1{font-size:40px}
 #bar{right:380px}#field{max-width:360px}
@@ -228,14 +230,15 @@ function card(id) {
 function layoutT(first) {
   W = map.clientWidth; const big = wide.matches, pad = PAD, gx = GROUP, cw = (W - 2 * pad - 2 * gx) / 3, rg = big ? 46 : 36, U = big ? 7 : 5;
   for (const id in cards) cards[id].want = 0; labs.forEach(l => l.remove()); labs = [];
+  const fits = v => Object.values(ROWS).every(rs => rs.every(r => r.every(it => { if (!it) return true; const [id, , sp = 1] = Array.isArray(it) ? it : [it], e = card(id).el; e.className = 'n p' + (sp > 1 ? ' big' : ''); e.style.width = cw * sp + gx * (sp - 1) + 'px'; inset(e, v); return !fit(e, short(id), 14); }))), ins = INS.find(fits) || INS[1];
   let y = 0; const pos = {}, ord = [];
   for (const e in ROWS) {
-    const d = document.createElement('div'); d.className = 'lab era'; d.innerHTML = `<b>${N[e].t}</b>${N[e].p[0]}`; d.style.maxWidth = Math.min(W - 2 * pad, 620) + 'px'; d.style.transform = `translate(${pad + 2}px,${y}px)`; map.append(d); labs.push(d); ord.push(d); y += d.offsetHeight + BODY;
+    const d = document.createElement('div'); d.className = 'lab era'; d.innerHTML = `<b>${N[e].t}</b>${N[e].p[0]}`; d.style.maxWidth = Math.min(W - 2 * pad, 620) + 'px'; d.style.transform = `translate(${pad}px,${y}px)`; map.append(d); labs.push(d); ord.push(d); y += d.offsetHeight + BODY;
     for (const r of ROWS[e]) {
       const cs = []; let h = 52;
       r.forEach((it, i) => { if (!it) return; const [id, st, sp] = Array.isArray(it) ? it : [it, i, 1], c = card(id), el = c.el, w = cw * sp + gx * (sp - 1); c.want = 1;
         el.className = 'n p' + (sp > 1 ? ' big' : ''); el.style.setProperty('--c', HEX[N[id].g]); { const d = el.querySelector('.d'); if (d) d.style.display = ''; } el.lastChild.hidden = false; el.lastChild.textContent = N[id].y; el.style.width = w + 'px'; el.style.height = 'auto'; el.style.fontSize = '';
-        fit(el, short(id), 11.5);
+        inset(el, ins); fit(el, short(id), 11.5);
         h = Math.max(h, el.offsetHeight); cs.push([id, c, pad + st * (cw + gx), w]); });
       cs.forEach(([id, c, x, w]) => { c.el.style.height = h + 'px'; c.w = w; c.h = h; pos[id] = { x, y, w, h }; c.tx = x; c.ty = y; if (c.neu || !c.live || first || calm) { c.x = x; c.y = first || calm ? y : y + 24; c.neu = 0; c.live = 1; } ord.push(c.el); });
       y += h + rg;
@@ -260,39 +263,43 @@ function apps() {
 }
 /* переноси лише для слів, що не вміщаються в картку: шрифт не зменшуємо, поки можна перенести */
 const VOW = 'аеєиіїоуюя', CON = 'бвгґджзклмнпрстфхцчшщ';
-const HYX = {}; 'гольд|штейн джейкоб|сон пост|юнгіанці шопен|гауер ретро|флексія синхрон|ність екстра|версія психо|драма психо|аналіз психо|аналі|тичний психо|дина|мічна не|свідоме викрив|лення транс|цен|дентна некон|груент|ність роз|щеплення дослі|дження усвідом|лення відреагу|вання спотво|рення екзистен|ційна екзистен|ціа|лізм діагнос|тика діагнос|тувати психо|тичний психо|логічні індивіду|ація індивіду|альна анало|гія аналі|тична інтер|в’ювання мотива|ційне орієн|тована когні|тивні асоціа|тивний експе|ри|мент випробу|вання вільгельм поведін|кова поведін|ковий фено|мено|логія перери|вання генера|лізо|вана опрацю|вання невро|тичний депре|сивний мазо|хістичний дисо|ціативний нарци|сичний компуль|сивний маніа|кальний раціона|лізація сексуа|лізація безу|мовне продов|жувачі досліджу|вати переко|нання саморе|гуляція похо|дження страж|дання психо|тера|певт людино|центрованого людино|центро|ваний'.split(' ').forEach(w => HYX[w.replace(/\|/g, '')] = w.split('|').map(x => x.length));
+const HYX = {}; 'гольд|штейн джейкоб|сон пост|юнгіанці шопен|гауер ретро|флексія синхрон|ність екстра|версія психо|драма психо|аналіз психо|аналі|тичний психо|дина|мічна не|свідоме викрив|лення транс|цен|дентна некон|груент|ність роз|щеплення дослі|дження усвідом|лення відреагу|вання спотво|рення екзистен|ційна екзистен|ціа|лізм діагнос|тика діагнос|тувати психо|тичний психо|логічні індивіду|ація індивіду|альна анало|гія аналі|тична інтер|в’ювання мотива|ційне орієн|тована когні|тивні асоціа|тивний експе|ри|мент випробу|вання вільгельм поведін|кова поведін|ковий фено|мено|логія перери|вання генера|лізо|вана опрацю|вання невро|тичний депре|сивний мазо|хістичний дисо|ціативний нарци|сичний компуль|сивний маніа|кальний раціона|лізація сексуа|лізація безу|мовне продов|жувачі досліджу|вати переко|нання саморе|гуляція похо|дження страж|дання психо|тера|певт людино|центрованого людино|центро|ваний психо|діагностики психо|терапії'.split(' ').forEach(w => HYX[w.replace(/\|/g, '')] = w.split('|').map(x => x.length));
 const hyx = w => { const c = HYX[w.toLowerCase()]; if (!c) return ''; let i = 0; return c.map(n => w.slice(i, i += n)).join('\u00ad'); };
 const hy = t => t.replace(/[а-яіїєґА-ЯІЇЄҐ’'ʼ]{7,}/g, w => { const x = hyx(w); if (x) return x; const l = w.toLowerCase(); let o = ''; for (let i = 0; i < w.length; i++) { if (i > 1 && i < w.length - 2 && CON.includes(l[i]) && VOW.includes(l[i + 1]) && !(l[i - 1] === 'д' && 'жз'.includes(l[i])) && [...l.slice(0, i)].some(c => VOW.includes(c))) o += '\u00ad'; o += w[i]; } return o; });
 /* довге слово в заголовку переносимо, а не випускаємо за край екрана */
 function fitH() { const h = document.querySelector('#head h1'); if (h && h.scrollWidth > h.clientWidth) h.textContent = h.textContent.split(' ').map(w => w.length > 11 ? hy(w) : w).join(' '); }
 function fit(e, t, min) {
-  const s = e.firstChild, over = () => s.scrollWidth > s.clientWidth; e.style.fontSize = ''; s.textContent = t; if (!over()) return;
+  const s = e.firstChild, over = () => s.scrollWidth > s.clientWidth; e.style.fontSize = ''; s.textContent = t; if (!over()) return false;
   s.textContent = t.split(' ').map(w => { s.textContent = w; return over() ? hy(w) : w; }).join(' ');
-  for (let f = parseFloat(getComputedStyle(e).fontSize) || 15; f > min && over(); f -= .5) e.style.fontSize = f - .5 + 'px';
+  for (let f = parseFloat(getComputedStyle(e).fontSize) || 15; f > min && over(); f -= .5) e.style.fontSize = f - .5 + 'px'; return true;
 }
+/* у вузькій колонці картки беруть менший відступ усередині, якщо інакше ціле слово не вміщається; уся колонка тримає один край */
+const INS = [[px('cell-inset-x'), px('cell-inset-x')], [10, 6]];
+const inset = (e, [l, r]) => { e.style.setProperty('--node-inset-x', l + 'px'); e.style.setProperty('--node-inset-r', r + 'px'); };
 function layout(first) {
   const ap = view.k === 'apps'; $('apps').hidden = !ap; map.hidden = ap;
   if (ap) { for (const id in cards) cards[id].live = 0; rib = []; return apps(); }
   if (view.k === 'root') return layoutT(first);
   const m = model(view); W = map.clientWidth;
-  const pad = PAD, gap = wide.matches ? Math.max(56, Math.min(W * (view.k === 'cross' ? .14 : .17), 220)) : m.cur ? 34 : 38, inner = W - pad * 2 - gap;
+  const pad = PAD, gap = wide.matches ? Math.max(56, Math.min(W * (view.k === 'cross' ? .14 : .17), 220)) : Math.max(m.cur ? 34 : 38, Math.min(W * .1, 90)), inner = W - pad * 2 - gap;
   const wl = Math.max(wide.matches ? (m.cur ? 134 : 116) : m.cur ? 128 : view.k === "root" ? 118 : 104, Math.round(inner * m.split)), wr = inner - wl;
   const xs = [pad, pad + wl + gap], ws = [wl, wr];
   for (const id in cards) cards[id].want = 0;
   labs.forEach(l => l.remove()); labs = [];
   const sum = {}; m.links.forEach(([a, b, w]) => { sum[a + '<'] = (sum[a + '<'] || 0) + w; sum[b + '>'] = (sum[b + '>'] || 0) + w; });
   const cols = [m.L, m.R].map((col, ci) => {
-    let y = 0; const out = [];
+    let y, over; const out = [], l0 = labs.length;
+    for (const ins of INS) { y = 0; over = false; out.length = 0; labs.splice(l0).forEach(d => d.remove());
     col.forEach(id => {
-      if (id.lab) { y += y ? BODY - GROUP : 0; const d = document.createElement('div'); d.className = 'lab' + (id.kh ? ' kh ' + id.kh : ''); if (id.kh) d.style.setProperty('--k', `var(--${id.kh})`); d.textContent = id.lab; map.append(d); labs.push(d); out.push({ d, y }); y += 20 + GROUP; return; }
+      if (id.lab) { y += y ? BODY - GROUP : 0; const d = document.createElement('div'); d.className = 'lab' + (id.kh ? ' kh ' + id.kh : ''); if (id.kh) d.style.setProperty('--k', `var(--${id.kh})`); d.textContent = id.lab; d.style.paddingLeft = ins[0] + 'px'; map.append(d); labs.push(d); out.push({ d, y }); y += 20 + GROUP; return; }
       const c = card(id), n = N[id], e = c.el; c.want = 1; if (view.k === 'root' && ci && out.length && UP[id] !== UP[out[out.length - 1].id]) y += BODY - GROUP;
       e.lastChild.hidden = !(view.k === 'root' && n.n); e.lastChild.textContent = view.k === 'root' && n.n ? n.n : '';
       { const d = e.querySelector('.d'); if (d) d.style.display = view.k === 'cross' || view.k === 'root' ? 'none' : ''; } e.style.removeProperty('--c'); e.className = 'n' + (m.cur === id ? ' cur' : ''); if (m.sub) { e.classList.add('p'); const ks = m.tone[id]; if (ks) e.style.setProperty('--c', `linear-gradient(${ks.map((x, i) => `var(--${KH[x][0]}) ${i / ks.length * 100}% ${(i + 1) / ks.length * 100}%`).join(',')})`); e.lastChild.hidden = false; e.lastChild.textContent = m.sub[id] || n.y; }
-      e.style.width = ws[ci] + 'px'; e.style.height = 'auto'; fit(e, short(id), 12.5);
+      e.style.width = ws[ci] + 'px'; e.style.height = 'auto'; inset(e, ins); if (fit(e, short(id), 12.5)) over = true;
       const need = (sum[id + (ci ? '>' : '<')] || 0) * m.u + 12;
       const h = Math.max(48, e.offsetHeight, need); e.style.height = h + 'px'; c.w = ws[ci]; c.h = h;
       out.push({ id, c, y, h }); y += h + (m.tall && !ci ? BODY : GROUP);
-    });
+    }); if (!over) break; }
     return { out, h: y };
   });
   H = Math.max(cols[0].h, cols[1].h, 120) + 16;

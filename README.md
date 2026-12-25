@@ -4,7 +4,7 @@
 
 | Адреса | Що це | Де |
 |---|---|---|
-| `/` | головна: привітання і меню сторінок | `index.html` |
+| `/` | головна: лише хедер і меню сторінок (заголовок `h1` видно тільки читачам екрана) | `index.html` |
 | `/design/` | Digital plasma | `design/index.html` |
 | `/psychology/` | Еволюція психотерапії | `psychology/` (index.html, data.js, studies.js, approaches.js, thumb.png) |
 | `/vohnyk/` | Vohnyk: презентація ламп | `vohnyk/` (index.html, story.js камера й рівні світла по сценах, scene.js 3D, film.js гортання, tex/, img/). Після правки скриптів підняти `?v=` в index.html |

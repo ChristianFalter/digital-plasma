@@ -19,11 +19,11 @@ p='psychology/index.html'; s=open(p).read()
 s,n=re.subn(r'<!--header\.js--><script>.*?</script><!--/header\.js-->', lambda m:'<script src="/header.js"></script>', s, flags=re.S)
 if s.count('<script src="/header.js"></script>')!=1: raise SystemExit('хедер /header.js не додався в index.html')
 # Іконка сайту: у вихідній сторінці її немає, рядки ті самі, що в README.
-icon='''<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="alternate icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+icon='''<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 '''
-if 'href="/icon.svg"' not in s: s=s.replace('<title>',icon+'<title>',1)
+if 'href="/icon.svg?v=2"' not in s: s=s.replace('<title>',icon+'<title>',1)
 if s.count(icon)!=1: raise SystemExit('іконка /icon.svg не додалася в index.html')
 open(p,'w').write(s)
 P

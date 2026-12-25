@@ -190,7 +190,7 @@
   "Вікіпедія (англ.), «Narrative therapy»": "English Wikipedia, “Narrative therapy”",
   "viktorfrankl.org, біографія": "viktorfrankl.org, biography"
  },
- "hy": "psycho|analysis psycho|analytic psycho|therapy psycho|dynamic psycho|drama schopen|hauer fried|laender worth|less|ness phenom|enology existen|tial|ism uncon|ditional genuine|ness extra|version intro|version implica|tions individ|uation psycho|logical psycho|sexual person|ality develop|mental intellectual|ization compart|mental|ization rational|ization identifi|cation person|alization over|general|ization sexual|ization somat|ization moral|ization idealiz|ation",
+ "hy": "psycho|analysis psycho|analytic psycho|therapy psycho|dynamic psycho|drama schopen|hauer fried|laender worth|less|ness phenom|enology existen|tial|ism uncon|ditional genuine|ness extra|version intro|version implica|tions individ|uation psycho|logical psycho|sexual person|ality develop|mental intellec|tual|ization compart|mental|ization rational|ization identifi|cation person|alization over|general|ization sexual|ization somat|ization moral|ization idealiz|ation",
  "t": {
   "N.root.t": "The Evolution of Psychotherapy",
   "N.e1.t": "Origins",

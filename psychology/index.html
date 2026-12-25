@@ -13,7 +13,7 @@
 --glass:rgba(255,255,255,.045);--lit:rgba(255,255,255,.13);--edge:inset 0 0 0 .5px rgba(255,255,255,.12);
 --base:#f0dcc4;--lvl:#6fe0c0;--pri:#ffab3d;--sec:#8db2ff;--type:#ff8f9c;
 /* відступи, назви з дизайн-системи: Screen (край екрана), Body (між блоками), Card, Cell, group (між картками однієї групи) */
---screen-inset-x:24px;--site-header-width:1000px;--screen-inset-bottom:32px;--body-gap:12px;--body-inset-y:16px;--body-content-bottom:92px;--group-gap:8px;
+--screen-inset-x:24px;--site-header-width:1000px;--title-inset-x:0px;--screen-inset-bottom:32px;--body-gap:12px;--body-inset-y:16px;--body-content-bottom:92px;--group-gap:8px;
 --card-inset-x:16px;--card-inset-y:16px;--card-list-gap:8px;--card-list-inset-y:4px;--cell-inset-x:16px;--cell-inset-y:10px;--cell-gap:10px;
 --node-inset-x:16px;--node-inset-r:16px;
 /* вид зв'язку на сторінці людини */
@@ -126,7 +126,9 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 #head .st,#head .src{max-width:62ch}
 @media(max-width:899px){.n{gap:6px}.n .d{width:13px!important;height:13px!important}}
 .n .d{width:15px;height:15px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-#head .path,#head h1,#head>p:not(.ex),#head .src,#foot p,.sheet>p:not(.ex),.sheet .top>div,.sheet>.src,#more>.note,#apps h2,#apps p{margin-inline:var(--cell-inset-x)}
+#head .path,#head>p:not(.ex),#head .src,#foot p,.sheet>p:not(.ex),.sheet>.src{margin-inline:var(--title-inset-x)}
+#head h1,.sheet h2{margin-left:calc(var(--title-inset-x) + var(--first-letter,0em));margin-right:var(--title-inset-x)}
+#apps h2,#apps p,#more>.note,.sheet>.note:has(+.row),.sheet>.row+.note{margin-inline:var(--cell-inset-x)}
 @media(min-width:900px){
 #bar{padding-inline:max(var(--screen-inset-x),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x))) max(calc(var(--screen-inset-x) + var(--sb,0px)),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x) + var(--sb,0px)))}
 body{grid-template-columns:minmax(0,1fr) 380px}
@@ -176,7 +178,7 @@ h1{font-size:40px}
 <script src="data.js?v=f7016d1a"></script>
 <script src="studies.js?v=38ba7cd1"></script>
 <script src="approaches.js?v=3fa45914"></script>
-<script src="en.js?v=0d4c7c19"></script>
+<script src="en.js?v=26b80aa0"></script>
 <script>
 {
 const PO = {}; { let k = 0; for (const e in ROWS) ROWS[e].forEach(r => { k++; r.forEach(x => { if (x) PO[Array.isArray(x) ? x[0] : x] = k; }); }); }
@@ -309,7 +311,7 @@ const hyx = w => { const c = HYX[w.toLowerCase()]; if (!c) return ''; let i = 0;
 Object.values(ALL).forEach(l => (l.hy || '').split(' ').forEach(w => HYX[w.replace(/\|/g, '')] = w.split('|').map(x => x.length)));
 const hy = t => t.replace(/[A-Za-z]{6,}/g, w => hyx(w) || w).replace(/[а-яіїєґА-ЯІЇЄҐ’'ʼ]{7,}/g, w => { const x = hyx(w); if (x) return x; const l = w.toLowerCase(); let o = ''; for (let i = 0; i < w.length; i++) { if (i > 1 && i < w.length - 2 && CON.includes(l[i]) && VOW.includes(l[i + 1]) && !(l[i - 1] === 'д' && 'жз'.includes(l[i])) && [...l.slice(0, i)].some(c => VOW.includes(c))) o += '\u00ad'; o += w[i]; } return o; });
 /* довге слово в заголовку переносимо, а не випускаємо за край екрана */
-function fitH() { const h = document.querySelector('#head h1'); if (h && h.scrollWidth > h.clientWidth) h.textContent = h.textContent.split(' ').map(w => w.length > 11 ? hy(w) : w).join(' '); }
+function fitH() { const h = document.querySelector('#head h1'); if (h && h.scrollWidth > h.clientWidth) h.textContent = h.textContent.split(' ').map(w => w.length > 11 ? hy(w) : w).join(' '); edge(h, 700); }
 function fit(e, t, min) {
   const s = e.firstChild, over = () => s.scrollWidth > s.clientWidth; e.style.fontSize = ''; s.textContent = t; if (!over()) return false;
   s.textContent = t.split(' ').map(w => { s.textContent = w; return over() ? hy(w) : w; }).join(' ');
@@ -491,6 +493,9 @@ document.addEventListener('visibilitychange', kick);
 
 /* ===== де я: шлях, чиє це ===== */
 const onSite = /(^|\.)alcorithm\.co$/.test(location.hostname), fromSite = /^#site/.test(location.hash); /* #site: на карту прийшли з alcorithm.co, туди й повертаємо */
+/* заголовок вирівнюємо за видимим краєм першої літери: шрифт лишає перед нею порожнє місце, у кожної літери своє */
+const ink = document.createElement('canvas').getContext('2d');
+const edge = (h, w) => { if (!h || !ink || !ink.measureText) return; ink.font = w + ' 100px ' + getComputedStyle(h).fontFamily; const b = ink.measureText(h.textContent.trim()[0] || '').actualBoundingBoxLeft; h.style.setProperty('--first-letter', Number.isFinite(b) ? (b / 100).toFixed(4) + 'em' : '0em'); };
 const crumbs = l => `<nav class="path" aria-label="${L('Де ти')}">${l.map(([t, k, u], i) => `<span>${i === l.length - 1 ? `<b aria-current="page">${t}</b>` : (u ? `<a href="${u}"${onSite || u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${t}</a>` : `<button data-way="${k}">${t}</button>`) + '<i aria-hidden="true">›</i>'}</span>`).join('')}</nav>`;
 const hint = t => `<p class="hint">${t}</p>`;
 const where = l => l.length > 1 ? crumbs(l) : '';
@@ -543,7 +548,7 @@ function panel(id) {
   if (view.k === 'cross' && branch(id)) h += `<div class="next"><span hidden></span><button data-go="${id}">${L('Відкрити')} ${L('«')}${short(id)}${L('»')}</button></div>`;
   const sib = up ? N[up].kids : [], i = sib.indexOf(id);
   if (!branch(id) && sib.length > 1) h += `<div class="next"><button data-see="${sib[(i + sib.length - 1) % sib.length]}">${L('Попередній')}</button><button data-see="${sib[(i + 1) % sib.length]}">${L('Наступний')}</button></div>`;
-  s.innerHTML = h; s.scrollTop = 0; steps(s);
+  s.innerHTML = h; s.scrollTop = 0; steps(s); edge(s.querySelector('h2'), 600);
   if ($('x')) $('x').onclick = close;
   s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const id = b.dataset.go; close(); if (branch(id)) go({ k: id }); else { openNode(id); } });
   s.querySelectorAll('[data-see]').forEach(b => b.onclick = () => see(b.dataset.see));
@@ -582,7 +587,7 @@ function show(v) {
   $('foot').hidden = deep; $('more').hidden = !deep; $('more').innerHTML = deep ? about(v.k) : ''; wire($('more'));
   if (!deep) intro(); else if (wide.matches) { const ks = N[v.k].kids; if (ks && !branch(ks[0])) { sel = ks[0]; panel(sel); mark(); } else list(v.k); }
 }
-function intro() { if (view.k === 'apps') { $('sheet').innerHTML = `<div class="top"><div><small>${L('Як читати')}</small><h2>${L('Підходи')}</h2></div></div>${P(META.appIntro)}`; return; } $('sheet').innerHTML = `<div class="top"><div><small>${L('Як читати карту')}</small><h2>${L('Хто на кого вплинув')}</h2></div></div>${P(META.intro.p)}<p>${L('Значок аркуша на картці означає, що всередині є посилання на дослідження.')}</p>`; }
+function intro() { queueMicrotask(() => edge($('sheet').querySelector('h2'), 600)); if (view.k === 'apps') { $('sheet').innerHTML = `<div class="top"><div><small>${L('Як читати')}</small><h2>${L('Підходи')}</h2></div></div>${P(META.appIntro)}`; return; } $('sheet').innerHTML = `<div class="top"><div><small>${L('Як читати карту')}</small><h2>${L('Хто на кого вплинув')}</h2></div></div>${P(META.intro.p)}<p>${L('Значок аркуша на картці означає, що всередині є посилання на дослідження.')}</p>`; }
 $('back').onclick = () => show(hist.pop() || { k: 'cross' });
 $('home').onclick = () => { hist = []; show({ k: 'cross' }); };
 $('shade').onclick = close;

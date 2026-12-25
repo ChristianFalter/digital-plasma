@@ -51,6 +51,18 @@ sub("document.body.classList.toggle('day',theme==='day');","document.body.classL
 # рядок «Назад» з'являється до розрахунку масштабу, інакше перекриває заголовки колонок
 if 'const m=focusModel(k);crumbs();go(' not in s: sub('const m=focusModel(k);go(m,fitCam(m),700);crumbs();','const m=focusModel(k);crumbs();go(m,fitCam(m),700);')
 if 'const m=overview();crumbs();go(' not in s: sub('const m=overview();go(m,fitCam(m),700);crumbs();','const m=overview();crumbs();go(m,fitCam(m),700);')
+# іконка дня й ночі на кружку перемикача (карта з уже внесеною зміною лишається як є)
+if 'class="moon"' not in s:
+    sub('''<svg class="dn" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 0 0 8 8V4a8 8 0 0 0-8 8Z" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/></svg><span class="tl">Нічна тема</span><i></i></button>''','''<span class="tl">Нічна тема</span><i><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></i></button>''')
+    sub('''.swt[aria-checked="true"] i:after{transform:translateX(24px)}\n''','''.swt[aria-checked="true"] i:after{transform:translateX(24px)}
+/* іконка теми на кружку: 16, їде разом із ним; місяць = ніч, сонце = день; зона натискання 44 */
+#bTheme{position:relative}
+#bTheme:after{content:"";position:absolute;inset:-6px 0}
+.swt i{isolation:isolate}
+.swt i svg{position:absolute;z-index:1;top:8px;left:8px;width:16px;height:16px;fill:none;stroke:var(--sfg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s,opacity .2s}
+.swt[aria-checked="true"] i svg{transform:translateX(24px)}
+.swt[aria-checked="true"] .sun,.swt[aria-checked="false"] .moon{opacity:0}
+''')
 # прев'ю лише для переглянутих картинок
 i=s.index('const SZ=')+9; j=s.index(';\nconst VARS=',i); SZ=json.loads(s[i:j])
 has=lambda k:all(os.path.exists(os.path.join(out,'img',k.replace(':','-')+x+'.webp')) for x in('-d','-n'))

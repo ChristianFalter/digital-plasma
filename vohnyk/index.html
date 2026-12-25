@@ -54,6 +54,8 @@ site-header{position:fixed;z-index:3;left:0;right:0;top:0;transition:color .3s}
 .pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 var(--card-inset-x);border-radius:999px;color:var(--content-primary);font-weight:600;font-size:16px;text-decoration:none;
 background:var(--card-background);box-shadow:var(--card-border);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);transition:opacity .3s}
 .lit-page site-header{color:var(--on-light)}
+/* вужче за 360 поруч стоїть «alcorithm / Vohnyk»: кнопка без вогника й трохи менша, щоб адреса й назва були повністю */
+@media(max-width:359px){.pill{padding:0 10px;font-size:14px}.pill i{display:none}}
 .lit-page .pill{opacity:0;pointer-events:none;visibility:hidden}
 svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
@@ -130,7 +132,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--on-l
   <div class="flood"></div>
 </div>
 
-<site-header><a class="pill" slot="trailing" href="https://vohnyk.co"><i></i>vohnyk.co</a></site-header><script src="/header.js?v=8"></script>
+<site-header section="Vohnyk"><a class="pill" slot="trailing" href="https://vohnyk.co"><i></i>vohnyk.co</a></site-header><script src="/header.js?v=9"></script>
 <div class="bar" aria-hidden="true"><i></i></div>
 
 <main>

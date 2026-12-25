@@ -61,6 +61,8 @@ def page(src, out, scripts, first):
     for f, t in done.items(): s = once(s, f'<script src="{f}"></script>', f'<script src="{f}?v={tag(t)}"></script>', f'{where}, {f}')
     s, n = re.subn(r'<!--header\.js--><script>.*?</script><!--/header\.js-->', lambda m: header, s, flags=re.S)
     if n != 1 or s.count(header) != 1: raise SystemExit(f'{where}: хедер /header.js не додався')
+    s, n = re.subn(r'<site-header[^>]*>', '<site-header section="Psychology">', s)
+    if n != 1: raise SystemExit(f'{where}: немає тега site-header для назви розділу')
     cover = open(f'{src}/thumb.png', 'rb').read()
     s = once(s, '</title>\n', '</title>\n' + card(src, out, s, cover, where), where + ', картка посилання')
     s = once(s, '<title>', icon + '<title>', where + ', іконка')

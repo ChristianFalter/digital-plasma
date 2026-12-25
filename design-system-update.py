@@ -47,7 +47,7 @@ site-header{position:fixed;left:0;top:0;z-index:4;color:var(--ink);pointer-event
 </style>
 </head>''')
 v=re.search(r'/header\.js\?v=\d+',open(os.path.join(os.path.dirname(os.path.abspath(out)),'index.html'),encoding='utf-8').read())
-sub('<body>\n','<body>\n<site-header></site-header><script src="'+(v.group(0) if v else sys.exit('Немає header.js у головній'))+'"></script>\n')
+sub('<body>\n','<body>\n<site-header section="Design system"></site-header><script src="'+(v.group(0) if v else sys.exit('Немає header.js у головній'))+'"></script>\n')
 sub('</body>','<script src="/site.js" defer></script>\n</body>')
 # край 24 у розрахунку масштабу; колір смуги браузера разом із темою
 sub('pad=mob?16:32;','pad=24;')

@@ -12,3 +12,11 @@ done
 # Лічильник візитів: у вихідній сторінці його немає, тому додаємо тут щоразу.
 grep -q 'src="/site.js"' psychology/index.html || sed -i 's#</body>#<script src="/site.js" defer></script>\n</body>#' psychology/index.html
 [ "$(grep -c 'src="/site.js"' psychology/index.html)" = 1 ] || { echo "лічильник /site.js не додався в index.html" >&2; exit 1; }
+# Спільний хедер: у вихідній сторінці лежить копія header.js (для artifact на claude.ai), на сайті її замінює сам файл.
+python3 - <<'P'
+import re
+p='psychology/index.html'; s=open(p).read()
+s,n=re.subn(r'<!--header\.js--><script>.*?</script><!--/header\.js-->', lambda m:'<script src="/header.js"></script>', s, flags=re.S)
+if s.count('<script src="/header.js"></script>')!=1: raise SystemExit('хедер /header.js не додався в index.html')
+open(p,'w').write(s)
+P

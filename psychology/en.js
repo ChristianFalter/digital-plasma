@@ -4,7 +4,6 @@
  "ui": {
   "Де ти": "Where you are",
   "Усі школи": "All schools",
-  "Головна, усі школи": "Home, all schools",
   "Люди": "People",
   "Ідеї": "Ideas",
   "Підходи": "Approaches",

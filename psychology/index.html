@@ -13,7 +13,7 @@
 --glass:rgba(255,255,255,.045);--lit:rgba(255,255,255,.13);--edge:inset 0 0 0 .5px rgba(255,255,255,.12);
 --base:#f0dcc4;--lvl:#6fe0c0;--pri:#ffab3d;--sec:#8db2ff;--type:#ff8f9c;
 /* відступи, назви з дизайн-системи: Screen (край екрана), Body (між блоками), Card, Cell, group (між картками однієї групи) */
---screen-inset-x:24px;--screen-inset-bottom:32px;--body-gap:12px;--body-inset-y:16px;--body-content-bottom:92px;--group-gap:8px;
+--screen-inset-x:24px;--site-header-width:1000px;--screen-inset-bottom:32px;--body-gap:12px;--body-inset-y:16px;--body-content-bottom:92px;--group-gap:8px;
 --card-inset-x:16px;--card-inset-y:16px;--card-list-gap:8px;--card-list-inset-y:4px;--cell-inset-x:16px;--cell-inset-y:10px;--cell-gap:10px;
 --node-inset-x:16px;--node-inset-r:16px;
 /* вид зв'язку на сторінці людини */
@@ -28,7 +28,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 #scroll{position:relative;overflow-y:auto;overflow-x:hidden;height:100%;-webkit-overflow-scrolling:touch}
-#head{padding:var(--body-inset-y) var(--screen-inset-x) 0;max-width:1000px;margin:auto}
+#head{padding:var(--body-gap) var(--screen-inset-x) 0;max-width:1000px;margin:auto}
 h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
 #head p{margin:10px 0 0;color:#c3c5c8;max-width:62ch}
 .sheet .ex+.ex,.sheet .ex+.st,#head .ex+.ex,#head .ex+.st{margin-top:var(--group-gap)}
@@ -126,7 +126,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 #head .st,#head .src{max-width:62ch}
 @media(max-width:899px){.n{gap:6px}.n .d{width:13px!important;height:13px!important}}
 .n .d{width:15px;height:15px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-#head .path:first-child,#head h1,#head>p:not(.ex),#head .src,#foot p,.sheet>p:not(.ex),.sheet .top>div,.sheet>.src,#more>.note,#apps h2,#apps p{margin-inline:var(--cell-inset-x)}
+#head .path,#head h1,#head>p:not(.ex),#head .src,#foot p,.sheet>p:not(.ex),.sheet .top>div,.sheet>.src,#more>.note,#apps h2,#apps p{margin-inline:var(--cell-inset-x)}
 @media(min-width:900px){
 #bar{padding-inline:max(var(--screen-inset-x),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x))) max(calc(var(--screen-inset-x) + var(--sb,0px)),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x) + var(--sb,0px)))}
 body{grid-template-columns:minmax(0,1fr) 380px}
@@ -136,25 +136,22 @@ h1{font-size:40px}
 .sheet{position:static;transform:none;visibility:visible;border-radius:0;max-height:none;height:100%;padding:var(--screen-inset-x);background:rgba(255,255,255,.035);box-shadow:none;border-left:.5px solid rgba(255,255,255,.12)}
 .sheet .ico{display:none}
 }
-/* рядок «де я»: лого, потім шлях; кожен крок, крім останнього, веде на свій рівень */
-.where{display:flex;align-items:flex-start;gap:var(--cell-gap);margin-bottom:var(--body-gap)}
-.logo{position:relative;flex:none;height:24px;margin:0 -5px 0 -3px;color:var(--ink);border:0;padding:0;background:none}.logo::after{content:'';position:absolute;inset:-10px}
-.logo svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.path{flex:1;font-size:14px;line-height:24px;color:var(--mute)}
+/* шлях під спільним хедером: кожен крок, крім останнього, веде на свій рівень */
+.path{margin-bottom:var(--body-gap);font-size:14px;line-height:24px;color:var(--mute)}
 .path>span{display:inline-block;max-width:100%}.path i{font-style:normal;margin:0 6px}
 .path a,.path button{position:relative;display:inline;border:0;padding:0;background:none;font:inherit;color:#c3c5c8;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
-.path a::after,.path button::after{content:'';position:absolute;inset:-10px -4px}
+.path a::after,.path button::after{content:'';position:absolute;inset:-6px -4px -14px}
 .path b{font-weight:600;color:var(--ink)}
 #head p.sub,.sheet p.sub{margin-top:8px;color:var(--ink);font-weight:500}
 #head p.hint{font-size:14px;line-height:1.4}
 .n span[data-who]::after{content:attr(data-who);display:block;margin-top:2px;font-size:13px;line-height:1.3;font-weight:400;color:#c3c5c8}
-.sheet .where{margin:0 0 4px}
-@media(min-width:900px){#head{padding-top:var(--screen-inset-x)}}
+.sheet .path{margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main id="scroll">
+  <site-header></site-header><script src="/header.js"></script>
   <header id="head"></header>
   <div id="map"><canvas id="gl" aria-hidden="true"></canvas><svg id="sv" aria-hidden="true"></svg></div>
   <section id="apps" hidden></section>
@@ -179,7 +176,7 @@ h1{font-size:40px}
 <script src="data.js?v=f7016d1a"></script>
 <script src="studies.js?v=38ba7cd1"></script>
 <script src="approaches.js?v=3fa45914"></script>
-<script src="en.js?v=cea08118"></script>
+<script src="en.js?v=0d4c7c19"></script>
 <script>
 {
 const PO = {}; { let k = 0; for (const e in ROWS) ROWS[e].forEach(r => { k++; r.forEach(x => { if (x) PO[Array.isArray(x) ? x[0] : x] = k; }); }); }
@@ -492,13 +489,11 @@ function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 document.addEventListener('visibilitychange', kick);
 
 
-/* ===== де я: лого, шлях, чиє це ===== */
+/* ===== де я: шлях, чиє це ===== */
 const onSite = /(^|\.)alcorithm\.co$/.test(location.hostname), fromSite = /^#site/.test(location.hash); /* #site: на карту прийшли з alcorithm.co, туди й повертаємо */
-const LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12" r="7"/><path d="M18 5v14"/></svg>';
 const crumbs = l => `<nav class="path" aria-label="${L('Де ти')}">${l.map(([t, k, u], i) => `<span>${i === l.length - 1 ? `<b aria-current="page">${t}</b>` : (u ? `<a href="${u}"${onSite || u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${t}</a>` : `<button data-way="${k}">${t}</button>`) + '<i aria-hidden="true">›</i>'}</span>`).join('')}</nav>`;
-const home0 = () => `<button class="logo" data-way="cross" aria-label="${L('Головна, усі школи')}">${LOGO}</button>`;
 const hint = t => `<p class="hint">${t}</p>`;
-const where = (l, logo) => `<div class="where">${logo ? home0() : ''}${crumbs(l)}</div>`;
+const where = l => l.length > 1 ? crumbs(l) : '';
 const tab = k => ({ cross: L('Ідеї'), apps: L('Підходи'), root: L('Люди') })[k], made = id => ASEQ.filter(a => N[a].who.includes(id));
 const under = id => isP(id) || /^e\d$/.test(id) ? 'root' : isA(id) || /^f\d$/.test(id) || made(id).length ? 'apps' : 'cross';
 const way = id => TOP[id] ? [[L('Усі школи'), 'cross']] : [[L('Усі школи'), 'cross'], [tab(under(id)), under(id)], ...(isA(id) || isP(id) || !made(id).length ? [] : [[short(made(id)[0]), made(id)[0]]]), [short(id), id]];
@@ -516,14 +511,14 @@ const TOP = { get apps() { return META.appLead; }, get cross() { return META.cro
 function head() {
   const h = $('head');
   if (TOP[view.k]) {
-    h.innerHTML = `${where(way(view.k), 1)}<h1>${META.h1}</h1><p>${TOP[view.k]}</p>
+    h.innerHTML = `${where(way(view.k))}<h1>${META.h1}</h1><p>${TOP[view.k]}</p>
     <div id="seg">${[['cross', META.tabs[1]], ['apps', L('Підходи')], ['root', META.tabs[0]]].map(([k, t]) => `<button data-v="${k}" aria-pressed="${view.k === k}">${t}</button>`).join('')}</div>`;
     if (view.k === 'root') { h.insertAdjacentHTML('beforeend', `<div class="fil" role="group" aria-label="${L('Які зв’язки показати')}">${[['', L('Усі зв’язки')], ['heir', L('Навчання і спадок')], ['war', L('Розриви й суперечки')], ['par', L('Схожі ідеї')]].map(([k, t]) => `<button data-f="${k}" aria-pressed="${fil === k}">${t}</button>`).join('')}</div>${studies('root')}`); h.querySelectorAll('.fil button').forEach(b => b.onclick = () => { fil = b.dataset.f; h.querySelectorAll('.fil button').forEach(x => x.setAttribute('aria-pressed', x === b)); mark(); paintSVG(); kick(); }); }
     steps(h); h.querySelectorAll('#seg button').forEach(b => b.onclick = () => go({ k: b.dataset.v }, 1));
     return;
   }
   const n = N[view.k];
-  h.innerHTML = `${where(way(view.k), 1)}<h1>${n.t}</h1>${n.y ? `<p class="yr">${n.y}</p>` : ''}<p class="sub">${line(view.k)}</p>${P(n.p)}${extra(n)}${warn(n)}${lnk(view.k)}${studies(view.k)}${sources(n)}${lines(view.k)}`;
+  h.innerHTML = `${where(way(view.k))}<h1>${n.t}</h1>${n.y ? `<p class="yr">${n.y}</p>` : ''}<p class="sub">${line(view.k)}</p>${P(n.p)}${extra(n)}${warn(n)}${lnk(view.k)}${studies(view.k)}${sources(n)}${lines(view.k)}`;
   steps(h);
 }
 const lnk = id => META.maps[id] ? `<a class="lnk" href="${META.maps[id][1]}#${onSite ? 'site' : ''}${lang}" target="_blank" rel="noopener">${L('Відкрити')} ${L('«')}${META.maps[id][0].replace('Карта', 'Карту')}${L('»')}</a>` : '';

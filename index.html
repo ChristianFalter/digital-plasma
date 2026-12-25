@@ -12,7 +12,7 @@
 <style>
 /* відступи й назви з дизайн-системи iOS System 2.0: Screen, Body, Card, Cell */
 :root{--screen-inset-x:24px;--screen-inset-bottom:32px;--body-inset-y:16px;--body-gap:12px;
---card-list-inset-y:4px;--card-list-gap:8px;--cell-inset-x:16px;--cell-inset-y:10px;--cell-gap:10px;
+--cell-inset-x:16px;--cell-inset-y:10px;--cell-gap:10px;
 --screen-background:#0e0805;--content-primary:#E6EBF0;--content-secondary:#A0A5AA;
 --card-background:rgba(255,255,255,.045);--card-border:inset 0 0 0 .5px rgba(255,255,255,.12);--card-radius:24px;--site-header-width:448px;--cell-pressed:rgba(255,255,255,.08)}
 html{color-scheme:dark;background:var(--screen-background)}
@@ -23,17 +23,19 @@ font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,san
 main{flex:1;display:grid;grid-template-columns:minmax(0,400px);place-content:center;gap:var(--body-gap);
 padding:var(--body-gap) max(var(--screen-inset-x),env(safe-area-inset-right)) max(var(--screen-inset-bottom),env(safe-area-inset-bottom)) max(var(--screen-inset-x),env(safe-area-inset-left))}
 h1{margin:0;padding:var(--cell-inset-y) 0;font-size:clamp(28px,7vw,40px);line-height:1.15;font-weight:700;letter-spacing:-.02em;text-align:center;text-wrap:balance}
-.menu{margin:0;padding:var(--card-list-inset-y) 0;list-style:none;display:grid;gap:var(--card-list-gap);border-radius:var(--card-radius);
-background:var(--card-background);box-shadow:var(--card-border);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2)}
-.menu a{position:relative;display:flex;align-items:center;gap:var(--cell-gap);min-height:48px;padding:var(--cell-inset-y) var(--cell-inset-x);
-color:inherit;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.menu a::before{content:"";position:absolute;inset:0 4px;border-radius:20px}
-.menu a:active::before{background:var(--cell-pressed)}
-@media(hover:hover){.menu a:hover::before{background:var(--cell-pressed)}}
-.menu a:focus-visible{outline:0}
-.menu a:focus-visible::before{outline:2px solid #fff;outline-offset:-2px}
-.menu span{position:relative;flex:1;min-width:0}
-.menu svg{position:relative;flex:none;width:24px;height:24px;fill:none;stroke:var(--content-secondary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* пункт меню = Cell / Standalone з iOS System 2.0: 64 заввишки, 16/10, gap 10, радіус 24, Leading 40 з іконкою 24, Trailing 32; між Cell Body/gap */
+.menu{margin:0;padding:0;list-style:none;display:grid;gap:var(--body-gap)}
+.menu a{display:flex;align-items:center;gap:var(--cell-gap);min-height:64px;padding:var(--cell-inset-y) var(--cell-inset-x);border-radius:var(--card-radius);
+background:var(--card-background);box-shadow:var(--card-border);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);
+color:inherit;font-size:16px;line-height:24px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.menu a:active{background:var(--cell-pressed)}
+@media(hover:hover){.menu a:hover{background:var(--cell-pressed)}}
+.menu a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.menu .lead{flex:none;display:grid;place-items:center;width:40px;height:40px;color:var(--c)}
+.menu .content{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.menu .title{flex:1;min-width:0}
+.menu .trail{flex:none;display:grid;place-items:center;width:32px;height:32px;color:var(--content-secondary)}
+.menu svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -41,12 +43,12 @@ color:inherit;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:t
 <main>
 <h1>Привіт, це мій сайт</h1>
 <nav aria-label="Меню сайту">
-<!-- новий пункт меню: скопіювати рядок <li> і змінити адресу та назву -->
+<!-- новий пункт меню: скопіювати рядок <li>, змінити адресу, назву, колір (--c) та іконку в .lead (24 px, лінія 2) -->
 <ul class="menu">
-<li><a href="/design/"><span>Digital plasma</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
-<li><a href="/psychology/"><span>Psychology</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
-<li><a href="/vohnyk/"><span>Vohnyk</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
-<li><a href="/design-system/"><span>Design system</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+<li><a href="/design/" style="--c:#b8a5f2"><span class="lead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-1 2.2-2.2 0-1.5-1-1.9-1-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6 17 3 12 3Z"/><path d="M7.5 12.5h.01M9 8h.01M14 7.5h.01"/></svg></span><span class="content"><span class="title">Digital plasma</span><span class="trail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span></a></li>
+<li><a href="/psychology/" style="--c:#8ec9a8"><span class="lead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2-1.7-5-2.2-9-2v13c4-.2 7 .3 9 2 2-1.7 5-2.2 9-2V5c-4-.2-7 .3-9 2Zm0 0v13"/></svg></span><span class="content"><span class="title">Psychology</span><span class="trail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span></a></li>
+<li><a href="/vohnyk/" style="--c:#e8a91e"><span class="lead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.5 3.5 6 5.8 6 11.5a6 6 0 0 1-12 0c0-2 .9-3.6 2-4.8.3 1.5 1 2.3 2 2.8-.3-3.5.3-7 2-9.5Z"/></svg></span><span class="content"><span class="title">Vohnyk</span><span class="trail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span></a></li>
+<li><a href="/design-system/" style="--c:#8db7ee"><span class="lead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="content"><span class="title">Design system</span><span class="trail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span></a></li>
 </ul>
 </nav>
 </main>

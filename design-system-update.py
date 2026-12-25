@@ -49,8 +49,8 @@ sub('</body>','<script src="/site.js" defer></script>\n</body>')
 sub('pad=mob?16:32;','pad=24;')
 sub("document.body.classList.toggle('day',theme==='day');","document.body.classList.toggle('day',theme==='day');document.querySelector('meta[name=theme-color]').content=theme==='day'?'#F4F4F6':'#05070d';")
 # рядок «Назад» з'являється до розрахунку масштабу, інакше перекриває заголовки колонок
-sub('const m=focusModel(k);go(m,fitCam(m),700);crumbs();','const m=focusModel(k);crumbs();go(m,fitCam(m),700);')
-sub('const m=overview();go(m,fitCam(m),700);crumbs();','const m=overview();crumbs();go(m,fitCam(m),700);')
+if 'const m=focusModel(k);crumbs();go(' not in s: sub('const m=focusModel(k);go(m,fitCam(m),700);crumbs();','const m=focusModel(k);crumbs();go(m,fitCam(m),700);')
+if 'const m=overview();crumbs();go(' not in s: sub('const m=overview();go(m,fitCam(m),700);crumbs();','const m=overview();crumbs();go(m,fitCam(m),700);')
 # прев'ю лише для переглянутих картинок
 i=s.index('const SZ=')+9; j=s.index(';\nconst VARS=',i); SZ=json.loads(s[i:j])
 has=lambda k:all(os.path.exists(os.path.join(out,'img',k.replace(':','-')+x+'.webp')) for x in('-d','-n'))

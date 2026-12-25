@@ -46,7 +46,9 @@
   const start=()=>document.visibilityState==='visible'?later():document.addEventListener('visibilitychange',seen);
   /* a quick tap on the menu counts too */
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[href]')) visit();},true);
-  document.readyState==='complete'?start():addEventListener('load',start,{once:true});
+  /* a forward page leaves at once: <script src="/site.js" data-now></script>, then location.replace */
+  if(document.currentScript&&'now' in document.currentScript.dataset) visit();
+  else document.readyState==='complete'?start():addEventListener('load',start,{once:true});
 
   /* Digital plasma: copied the code, made a video */
   if(P!=='/design/') return;

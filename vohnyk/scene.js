@@ -203,24 +203,24 @@ function VohnykFilm(THREE, opt = {}){
   const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
   const shader = (fs, uniforms, o = {}) => new THREE.ShaderMaterial(Object.assign({ transparent: true, depthWrite: false, toneMapped: false, vertexShader: VS, fragmentShader: fs, uniforms }, o));
 
-  /* Стовп: матова трубка Ø3 см, 50 см світла */
-  const TX = .62, TZ = .3, TB = .066, TH = .5;
+  /* Стовп: матова трубка Ø3 см, 50 см світла, основа 12 × 12 × 5 см, як у кресленнях */
+  const TX = .62, TZ = .3, TB = .05, TH = .5;
   const tube = new THREE.Group(); tube.position.set(TX, 0, TZ); tube.rotation.y = .35; s.add(tube);
-  rbox(tube, .08, TB, .08, .006, woodL, 0, TB / 2, 0);
-  const tubeOff = cyl(tube, .03 / 2 * 1.15, .03 / 2 * 1.15, TH, M('#efdcc0', { roughness: .4, transparent: true, opacity: .5, depthWrite: false }), 0, TB + TH / 2, 0, false, 40);
+  rbox(tube, .12, TB, .12, .006, woodL, 0, TB / 2, 0);
+  const tubeOff = cyl(tube, .015, .015, TH, M('#efdcc0', { roughness: .4, transparent: true, opacity: .5, depthWrite: false }), 0, TB + TH / 2, 0, false, 40);
   tubeOff.receiveShadow = false;
   const uT = { level: { value: 0 }, time: { value: 0 } };
-  const tubeLit = add(tube, new THREE.CylinderGeometry(.0176, .0176, TH, 40, 1, true), shader(
+  const tubeLit = add(tube, new THREE.CylinderGeometry(.0153, .0153, TH, 40, 1, true), shader(
     'varying vec2 vUv; uniform float level; uniform float time; void main(){ float e = level * 1.1 + .006 * sin(time * 2.1) * step(.01, level);' +
     ' float a = (1.0 - smoothstep(e - .10, e + .02, vUv.y)) * smoothstep(0.0, .03, level);' +
     ' float up = smoothstep(max(0.0, e - .45), e, vUv.y);' +
     ' vec3 c = mix(vec3(1.0, .965, .88), vec3(1.0, .83, .56), up * .85); gl_FragColor = vec4(c, a); }', uT), 0, TB + TH / 2, 0, false);
   tubeLit.receiveShadow = false;
 
-  /* Багаття: молочний акрил 32 × 48 см без рамки */
-  const PX = 1.34, PZ = .22, PB = .04, PW = .32, PH = .48;
+  /* Багаття: молочний акрил 32 × 48 см без рамки, основа 38 × 12 × 5 см, акрил за 24 мм від переднього краю */
+  const PX = 1.34, PZ = .22, PB = .05, PW = .32, PH = .48;
   const pan = new THREE.Group(); pan.position.set(PX, 0, PZ); pan.rotation.y = -.16; s.add(pan);
-  rbox(pan, PW + .06, PB, .09, .006, woodL, 0, PB / 2, 0);
+  rbox(pan, PW + .06, PB, .12, .006, woodL, 0, PB / 2, -.033);
   box(pan, PW, PH, .006, M('#e9d9c2', { roughness: .3, transparent: true, opacity: .34, depthWrite: false }), 0, PB + PH / 2 - .004, 0, false);
   add(pan, new THREE.PlaneGeometry(PW, PH), M('#9a7f60', { roughness: .9, transparent: true, opacity: .55, depthWrite: false }), 0, PB + PH / 2, -.016, false);
   const uP = { level: { value: 0 }, time: { value: 0 } };

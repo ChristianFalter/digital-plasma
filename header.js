@@ -1,9 +1,8 @@
 /* Спільний хедер alcorithm.co: літера «a» + напис alcorithm, разом посилання на https://alcorithm.co/.
-   На сторінці, першим у <body>:
-     <site-header></site-header><script src="/header.js"></script>
+   Першим у <body>: тег site-header і одразу за ним цей скрипт, готовий рядок є в README.md.
    Край хедера береться зі сторінки: --screen-inset-x (Screen/inset-x). Якщо блоки сторінки мають найбільшу ширину,
    та сама ширина в --site-header-width. Праворуч можна поставити свою дію: елемент зі slot="trailing" усередині <site-header>.
-   Стилі сторінки всередину не потрапляють, колір змінюється через color на <site-header>. Докладніше в README.md. */
+   Стилі сторінки всередину не потрапляють, колір змінюється через color на <site-header>. */
 (()=>{
   if(!window.customElements||customElements.get('site-header')) return;
   const onSite=/(^|\.)alcorithm\.co$/.test(location.hostname);

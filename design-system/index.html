@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 #ownbar{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(32px + env(safe-area-inset-bottom));display:flex;z-index:4}
 #ownbar:empty{display:none}
 #ownbar:before{content:"";position:absolute;inset:0;background:var(--bg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.3) 4%,rgba(0,0,0,.55) 8%,rgba(0,0,0,.74) 12%,rgba(0,0,0,.87) 17%,rgba(0,0,0,.95) 23%,rgba(0,0,0,.99) 30%,#000 35%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.3) 4%,rgba(0,0,0,.55) 8%,rgba(0,0,0,.74) 12%,rgba(0,0,0,.87) 17%,rgba(0,0,0,.95) 23%,rgba(0,0,0,.99) 30%,#000 35%);z-index:-1}
-.bar .r.top{flex-wrap:nowrap;gap:8px}.top .lft{display:contents}.top .ttl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.top #bTheme{order:1;gap:8px}.top .dl{order:2}.bar .swt .dn{display:block}.top .tl{display:none}
+.bar .r.top{flex-wrap:nowrap;gap:8px}.top .lft{display:contents}.top .ttl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.top #bTheme{order:1;gap:8px}.top .dl{order:2}.top .tl{display:none}
 .bar .search{order:-1}
 #ownbar .swt{flex:1;justify-content:space-between;font-size:16px;min-height:48px}
 .bar .search{position:fixed;left:16px;right:16px;bottom:calc(32px + env(safe-area-inset-bottom));z-index:5}.search input{width:100%!important}.search .res{left:0;right:0;width:auto;top:auto;bottom:56px;max-height:min(340px,50vh)}
@@ -53,7 +53,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 #svg{position:absolute;left:-240px;top:-240px;width:calc(100% + 480px);height:calc(100% + 480px);display:block;user-select:none;transform-origin:0 0;will-change:transform}
 .bar{position:absolute;top:16px;left:32px;right:32px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
 .bar .r{display:flex;gap:12px 8px;flex-wrap:wrap;align-items:center}
-.swt .dn{display:none;width:24px;height:24px;color:var(--ink)}
+
 .crumbs:empty{display:none}
 .bar .r>*{pointer-events:auto}
 .top{justify-content:space-between}
@@ -87,13 +87,6 @@ body.day{--pbg:#14191e;--pfg:#fff;--sbg:#f1f5f9;--sfg:#14191e;--swon:#14191e;--s
 .swt i:after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:999px;background:var(--swk);transition:transform .2s}
 .swt[aria-checked="true"] i{background:var(--swon)}
 .swt[aria-checked="true"] i:after{transform:translateX(24px)}
-/* іконка теми на кружку: 16, їде разом із ним; місяць = ніч, сонце = день; зона натискання 44 */
-#bTheme{position:relative}
-#bTheme:after{content:"";position:absolute;inset:-6px 0}
-.swt i{isolation:isolate}
-.swt i svg{position:absolute;z-index:1;top:8px;left:8px;width:16px;height:16px;fill:none;stroke:var(--sfg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s,opacity .2s}
-.swt[aria-checked="true"] i svg{transform:translateX(24px)}
-.swt[aria-checked="true"] .sun,.swt[aria-checked="false"] .moon{opacity:0}
 #bBack,#bFit{display:none}
 #bBack.on,#bFit.on{display:inline-flex}
 .tb:disabled{opacity:.35;cursor:default}
@@ -148,7 +141,7 @@ body.day{--gbd:rgba(0,0,0,.1);--gbg:rgba(255,255,255,.45);--ghi:rgba(255,255,255
 .stat b{display:block;font-size:20px;font-weight:500}
 .stat span{font-size:12px;color:var(--mute)}
 button:focus-visible,input:focus-visible{outline:2px solid #00c8fa;outline-offset:2px}
-#bTheme .dn{display:block}#bTheme .tl{display:none}</style>
+#bTheme .tl{display:none}#bTheme svg{position:absolute;z-index:1;top:8px;left:8px;width:16px;height:16px;color:var(--swon);transition:transform .2s}#bTheme[aria-checked="true"] svg{transform:translateX(24px)}#bTheme[aria-checked="true"] .su,#bTheme[aria-checked="false"] .mo{display:none}</style>
 <style>
 /* сайт alcorithm.co: спільний хедер над картою і край 24 (Screen/inset-x) */
 :root{--screen-inset-x:24px;--body-inset-y:16px;--body-gap:12px;--site-header-h:60px}
@@ -157,6 +150,9 @@ body{height:100dvh}
 site-header{position:fixed;left:0;top:0;z-index:4;color:var(--ink);pointer-events:none}
 .bar{top:calc(var(--site-header-h) + var(--body-gap));left:var(--screen-inset-x);right:var(--screen-inset-x)}
 #hint{left:var(--screen-inset-x)}
+/* зона натискання перемикача теми 44 */
+#bTheme{position:relative}
+#bTheme:after{content:"";position:absolute;inset:-6px 0}
 #panel{padding-left:var(--screen-inset-x);padding-right:var(--screen-inset-x)}
 @media (max-width:860px){.bar{left:var(--screen-inset-x)!important;right:var(--screen-inset-x)!important}
 .bar .search,.bar .r:not(.top){left:var(--screen-inset-x);right:var(--screen-inset-x)}
@@ -171,7 +167,7 @@ site-header{position:fixed;left:0;top:0;z-index:4;color:var(--ink);pointer-event
 <canvas id="gl" aria-hidden="true"></canvas>
 <svg id="svg" aria-label="Карта зв'язків"></svg>
 <div class="bar">
-<div class="r top"><div class="lft"><div class="ttl">System iOS [2.0]</div><div class="dl" id="dl"><button class="btn scd ico" id="bDl" aria-haspopup="menu" aria-expanded="false" aria-label="Завантажити" title="Завантажити для розробників"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5L8 9.5L11 6.5M8 9.5L8 2M14 9.5V11.75C14 12.9926 12.9926 14 11.75 14H4.25C3.00736 14 2 12.9926 2 11.75V9.5"/></svg></button><div class="dlm" id="dlMenu" role="menu"><div class="dlh">Формат для розробників</div><button role="menuitem" data-f="json"><b>Design Tokens · JSON</b><span>W3C DTCG: примітиви й контекст з посиланнями, день / ніч</span><code>ds-context.json</code></button><button role="menuitem" data-f="css"><b>CSS змінні</b><span>var(--…) як у панелі; ніч — data-theme="night"</span><code>ds-context.css · zip</code></button><button role="menuitem" data-f="swift"><b>SwiftUI</b><span>DS.Palette / DS.Color / DS.Space…, світла й темна тема</span><code>DesignSystem.swift · zip</code></button><button role="menuitem" data-f="kt"><b>Jetpack Compose</b><span>DsPalette.day / night, DsColors, DsSpace</span><code>DesignSystem.kt · zip</code></button><button role="menuitem" data-f="map"><b>Карта зв'язків · JSON</b><span>компонент → контекст і примітиви з властивостями</span><code>ds-bindings.json</code></button></div></div></div><button class="swt" id="bTheme" role="switch" aria-checked="true" aria-label="Нічна тема"><span class="tl">Нічна тема</span><i><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></i></button></div>
+<div class="r top"><div class="lft"><div class="ttl">System iOS [2.0]</div><div class="dl" id="dl"><button class="btn scd ico" id="bDl" aria-haspopup="menu" aria-expanded="false" aria-label="Завантажити" title="Завантажити для розробників"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5L8 9.5L11 6.5M8 9.5L8 2M14 9.5V11.75C14 12.9926 12.9926 14 11.75 14H4.25C3.00736 14 2 12.9926 2 11.75V9.5"/></svg></button><div class="dlm" id="dlMenu" role="menu"><div class="dlh">Формат для розробників</div><button role="menuitem" data-f="json"><b>Design Tokens · JSON</b><span>W3C DTCG: примітиви й контекст з посиланнями, день / ніч</span><code>ds-context.json</code></button><button role="menuitem" data-f="css"><b>CSS змінні</b><span>var(--…) як у панелі; ніч — data-theme="night"</span><code>ds-context.css · zip</code></button><button role="menuitem" data-f="swift"><b>SwiftUI</b><span>DS.Palette / DS.Color / DS.Space…, світла й темна тема</span><code>DesignSystem.swift · zip</code></button><button role="menuitem" data-f="kt"><b>Jetpack Compose</b><span>DsPalette.day / night, DsColors, DsSpace</span><code>DesignSystem.kt · zip</code></button><button role="menuitem" data-f="map"><b>Карта зв'язків · JSON</b><span>компонент → контекст і примітиви з властивостями</span><code>ds-bindings.json</code></button></div></div></div><button class="swt" id="bTheme" role="switch" aria-checked="true" aria-label="Нічна тема"><span class="tl">Нічна тема</span><i><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></i></button></div>
 <div class="r"><button class="btn pri ico" id="bBack" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg></button><button class="btn ter ico" id="bFit" title="На огляд" aria-label="На огляд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V15.033C9 14.4625 9.44772 14 10 14H14C14.5523 14 15 14.4625 15 15.033V21M5 21C3.89543 21 3 20.075 3 18.934V11.9135C3 10.6678 3.54407 9.48855 4.48079 8.70399L10.7404 3.46122C11.4746 2.84626 12.5254 2.84626 13.2596 3.46122L19.5192 8.70399C20.4559 9.48855 21 10.6678 21 11.9135V18.934C21 20.075 20.1046 21 19 21H5Z"/></svg></button>
 <div class="crumbs" id="crumbs"></div>
 <div class="search"><svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 19L17 16M18 11C18 14.3137 15.3137 17 12 17C8.68629 17 6 14.3137 6 11C6 7.68629 8.68629 5 12 5C15.3137 5 18 7.68629 18 11Z"/></svg><input id="q" type="search" placeholder="Пошук" aria-label="Пошук компонента, контексту чи примітива" autocomplete="off"><div class="res" id="res"></div></div></div>
@@ -434,9 +430,9 @@ clearTimeout(camT);camB={...c};svg.style.transform='';svg.innerHTML=`<g transfor
 function labelOf(k){const i=k.indexOf(':'),ty=k.slice(0,i),id=k.slice(i+1);return ty==='pg'?id:ty==='tg'?TG[id].label:ty==='cat'?id:O[k].label}
 function crumbs(){let h='';hist.forEach((k,i)=>{h+=(i?'<span>›</span>':'')+'<button data-c="'+i+'">'+esc(labelOf(k))+'</button>'});CR.innerHTML=h;CR.scrollLeft=CR.scrollWidth;CR.classList.toggle('cut',CR.scrollLeft>0);if(!CR._s){CR._s=1;CR.addEventListener('scroll',()=>CR.classList.toggle('cut',CR.scrollLeft>0),{passive:true})}BK.classList.toggle('on',mode!=='overview');W.classList.toggle('nav',mode!=='overview');document.getElementById('bFit').classList.toggle('on',mode!=='overview');
 CR.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;if(i<0)toOverview();else{hist=hist.slice(0,i+1);focus(hist[i],true)}})}
-function toOverview(){mode='overview';focusKey=null;hist=[];selLink=null;hover=null;const m=overview();crumbs();go(m,fitCam(m),700);panel()}
+function toOverview(){mode='overview';focusKey=null;hist=[];selLink=null;hover=null;crumbs();const m=overview();go(m,fitCam(m),700);panel()}
 function focus(k,keep){if(!keep){if(mode==='overview')hist=[k];else if(hist[hist.length-1]!==k)hist.push(k);if(hist.length>6)hist=hist.slice(-6)}
-mode=k.startsWith('cat:')?'cat':'focus';focusKey=k;selLink=null;hover=null;const m=focusModel(k);crumbs();go(m,fitCam(m),700);panel()}
+mode=k.startsWith('cat:')?'cat':'focus';focusKey=k;selLink=null;hover=null;crumbs();const m=focusModel(k);go(m,fitCam(m),700);panel()}
 function back(){if(selLink){selLink=null;draw();panel();return}if(mode==='overview')return;if(hist.length>1){hist.pop();focus(hist[hist.length-1],true)}else toOverview()}
 BK.onclick=back;
 const camel=s=>s.toLowerCase().replace(/[^a-z0-9]+(.)/g,(m,c)=>c.toUpperCase());

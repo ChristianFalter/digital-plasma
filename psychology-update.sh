@@ -7,7 +7,7 @@ set -eu
 src=$(cd "$1" && pwd)
 cd "$(dirname "$0")"
 python3 - "$src" <<'P'
-import hashlib, os, re, shutil, sys
+import hashlib, html, os, re, sys
 evo = sys.argv[1]; root = os.path.dirname(evo)
 # папка з файлами -> адреса на сайті
 MAPS = {'freud': 'freud', 'jung': 'jung', 'perls': 'perls', 'rogers': 'rogers', 'beck': 'beck', 'mcwilliams': 'psychodiagnostics'}
@@ -28,9 +28,32 @@ home = read('index.html')
 header = re.search(r'<script src="/header\.js\?v=\d+"></script>', home).group(0)
 icon = ''.join(l + '\n' for l in re.findall(r'<link rel="(?:icon|alternate icon|apple-touch-icon)"[^>]*>', home))
 if icon.count('\n') != 3: raise SystemExit('на головній немає трьох рядків іконки')
-tag = lambda s: hashlib.sha256(s.encode()).hexdigest()[:8]
+tag = lambda s: hashlib.sha256(s if isinstance(s, bytes) else s.encode()).hexdigest()[:8]
 # «Назад» браузера: код карти закритий від інших файлів, тому nav.js вставляємо в його кінець.
 nav = read('psychology/nav.js').strip() + '\n'
+
+# Картка посилання в месенджерах: обкладинка thumb.png, назва сторінки й перше речення її ж вступу. Адреси мають бути повні.
+def card(src, out, page_html, cover, where):
+    size = (int.from_bytes(cover[16:20], 'big'), int.from_bytes(cover[20:24], 'big'))
+    if cover[:4] != b'\x89PNG' or size != (1200, 630): raise SystemExit(f'{where}: обкладинка має бути PNG 1200x630')
+    title = re.search(r'<title>(.*?)</title>', page_html)[1]
+    lead = re.search(r"^  lead: '(.*?[.])(?: |')", read(f'{src}/data.js'), re.M) or re.search(r'<meta name="claude:search" content="(.*?[.])[ "]', read(f'{src}/index.html'))
+    if not lead: raise SystemExit(f'{where}: немає вступу для опису')
+    text = html.escape(html.unescape(lead[1])); url = f'https://alcorithm.co/{out}/'
+    return f'''<meta name="description" content="{text}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="alcorithm">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{text}">
+<meta property="og:image" content="{url}thumb.png?v={tag(cover)}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+'''
 
 def page(src, out, scripts, first):
     done = {f: local(read(f'{src}/{f}')) for f in scripts}
@@ -38,6 +61,8 @@ def page(src, out, scripts, first):
     for f, t in done.items(): s = once(s, f'<script src="{f}"></script>', f'<script src="{f}?v={tag(t)}"></script>', f'{where}, {f}')
     s, n = re.subn(r'<!--header\.js--><script>.*?</script><!--/header\.js-->', lambda m: header, s, flags=re.S)
     if n != 1 or s.count(header) != 1: raise SystemExit(f'{where}: хедер /header.js не додався')
+    cover = open(f'{src}/thumb.png', 'rb').read()
+    s = once(s, '</title>\n', '</title>\n' + card(src, out, s, cover, where), where + ', картка посилання')
     s = once(s, '<title>', icon + '<title>', where + ', іконка')
     s = once(s, '\nwindow.__map = ', '\n' + nav + 'window.__map = ', where + ', nav.js')
     s = once(s, '</body>', '<script src="/site.js" defer></script>\n</body>', where + ', лічильник')
@@ -47,12 +72,11 @@ def page(src, out, scripts, first):
         s = once(s, '<link rel="artifact-thumbnail" href="thumb.png">\n', '', where + ', обкладинка')
         s, n = re.subn(r'<meta name="claude:search"[^>]*>\n', '', s)
         if n != 1: raise SystemExit(f'{where}: опис для пошуку Claude')
-    return {where: s, **{f'{out}/{f}': t for f, t in done.items()}}
+    return {where: s, f'{out}/thumb.png': cover, **{f'{out}/{f}': t for f, t in done.items()}}
 
 # Спершу збираємо все в пам'яті: якщо щось не так, на диску нічого не зміниться.
 files = page(evo, 'psychology', ['data.js', 'studies.js', 'approaches.js', 'en.js'], True)
 for d, out in MAPS.items(): files.update(page(f'{root}/{d}', f'psychology/{out}', ['data.js', 'studies.js', 'en.js'], False))
 for p, s in files.items():
-    os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf8').write(s)
-shutil.copyfile(evo + '/thumb.png', 'psychology/thumb.png')
+    os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(s if isinstance(s, bytes) else s.encode())
 P

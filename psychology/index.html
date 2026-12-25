@@ -277,6 +277,7 @@ function fit(e, t, min) {
 const INS = [[px('cell-inset-x'), px('cell-inset-x')], [10, 6]];
 const inset = (e, [l, r]) => { e.style.setProperty('--node-inset-x', l + 'px'); e.style.setProperty('--node-inset-r', r + 'px'); };
 function layout(first) {
+  document.documentElement.style.setProperty('--sb', $('scroll').offsetWidth - $('scroll').clientWidth + 'px'); /* ширина смуги прокрутки, щоб пошук стояв на одному краї з картками */
   const ap = view.k === 'apps'; $('apps').hidden = !ap; map.hidden = ap;
   if (ap) { for (const id in cards) cards[id].live = 0; rib = []; return apps(); }
   if (view.k === 'root') return layoutT(first);

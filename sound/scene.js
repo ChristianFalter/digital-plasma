@@ -1,18 +1,13 @@
-// Картинка. Семпл стає точкою: x = лівий канал, y = правий, глибина = скільки часу минуло.
+// Картинка. Семпл стає точкою: два канали дають місце на площині, глибина показує, скільки часу минуло.
 const VERT = `
 attribute vec2 a; attribute float idx;
-uniform float uH, uSr, uTube, uBend, uShift, uTurn, uSpeed, uR, uC, uDist, uScale, uAp, uSize, uA, uWin, uOld, uFocus; uniform mediump float uDot;
+uniform float uH, uSr, uSpeed, uR, uC, uDist, uScale, uAp, uSize, uA, uWin, uOld, uFocus; uniform mediump float uDot;
 uniform mat3 uM; uniform vec2 uRes, uMid;
 varying float vA;
 float hash(float n){ vec3 p = fract(vec3(n, n, n) * vec3(.1031, .11369, .13787)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
 void main(){
   float age = (uH - idx) / uSr;
-  // Слід тягнеться вздовж z; uBend згортає його в кільце, uTube крутить фігуру навколо сліду, uTurn крутить кільце в його площині.
-  float ct = cos(uTube), st = sin(uTube), s = (uC - age) * uSpeed, th = uBend * s, hs = sin(th * .5);
-  vec2 b = mat2(ct, st, -st, ct) * a * uR;
-  vec2 q = vec2(b.x * cos(th) - 2. * hs * hs / uBend + uShift, b.x * sin(th) + sin(th) / uBend);
-  ct = cos(uTurn); st = sin(uTurn);
-  vec3 p = uM * vec3(ct * q.x - st * q.y, b.y, st * q.x + ct * q.y);
+  vec3 p = uM * vec3(a * uR, (uC - age) * uSpeed);
   float z = uDist - p.z;
   float k = uDist / max(z, .05);                       // перспектива: 1 у точці, куди дивиться камера
   float n = mod(idx, 65536.);
@@ -35,7 +30,7 @@ const FRAG = `
 precision mediump float; uniform vec3 uInk; uniform mediump float uDot; varying float vA;
 void main(){
   float al = vA;
-  if (uDot > .5) { float r = length(gl_PointCoord - .5); al = smoothstep(.26, .32, r) - smoothstep(.44, .5, r); }
+  if (uDot > .5) al = 1. - smoothstep(.40, .5, length(gl_PointCoord - .5));
   gl_FragColor = vec4(uInk, al);
 }`;
 
@@ -47,8 +42,8 @@ const SHOTS = [
   [0, 58, 28, 0, 4.4, .5, .010], [2.3, 7, 14, 24, 3.7, .25, .022], [4.3, 24, -6, 40, 3.6, .5, .02],
   [6.2, 82, -52, 70, 4.2, 1.1, .012], [7.9, 10, -64, 84, 3.6, .2, .024], [9.2, 46, -120, 96, 4.4, .9, .018],
   [10.8, 5, -150, 118, 3.5, .15, .024], [12.4, 88, -178, 140, 4.6, 1.5, .010], [14.2, 12, -196, 160, 3.5, .2, .022],
-  [15.7, 40, -214, 176, 3.8, .7, .02], [17.4, 8, -236, 196, 3.5, .2, .024], [19.1, 64, -262, 214, 4.2, .8, .014],
-  [21, 9, -290, 232, 3.5, .3, .022], [23.4, 52, -320, 250, 4, .8, .014], [25.4, 12, -345, 266, 3.6, .3, .022], [27.6, 46, -360, 286, 4.4, 1, .014],
+  [15.7, 40, -214, 176, 3.8, .7, .02], [17.6, 8, -236, 196, 3.5, .2, .024], [19.5, 74, -262, 214, 4.4, 1, .012],
+  [21.6, 60, -300, 232, 4.0, .8, .014], [24.2, 16, -330, 250, 3.5, .35, .02], [26.4, 4, -350, 266, 3.6, .3, .024], [28.8, 60, -360, 286, 4.6, 1.4, .012],
 ];
 function shotAt(t) {
   let i = 0; while (i < SHOTS.length - 2 && t >= SHOTS[i + 1][0]) i++;
@@ -102,38 +97,37 @@ class Scene {
 }
 
 // Один кадр: view описує екран і камеру, повертає скільки точок пішло на екран.
-// m: 0 — живий слід, 1 — увесь запис згорнуто в кільце, час іде за годинниковою стрілкою, початок і кінець угорі.
-const WINDOW = 5, LIVE = 1.15, RING_R = .68, RING_A = Math.PI * 1.9;
+// m: 0 — живий слід, 1 — весь запис стоїть скульптурою.
+const WINDOW = 5, LIVE = 1.15;
 function frame(sc, v) {
-  const { w, h, dpr, area, m } = v, sh = v.shot, aw = area.r - area.l, ah = area.b - area.t, unit = Math.min(aw, ah * 1.04) / 2;
-  const len = RING_A * RING_R * unit, rad = .38 * unit;
-  const scale = mix(unit * .92, unit, m), R = mix(1.6, .38, m), dist = mix(sh.dist, 4.6, m);
-  const speed = Math.exp(mix(Math.log(LIVE), Math.log(RING_A * RING_R / v.total), m));
-  const head = v.head, c = mix(sh.c, head / SR - v.total / 2, m), bend = -Math.max(1e-3, m / RING_R), turn = m * Math.PI / 2 + v.uTurn;
-  const tilt = clamp(mix(sh.tilt, 64, m) + v.uTilt, 0, 150), roll = mix(sh.roll, Math.round(sh.roll / 360) * 360, m);
-  const M = matrix(tilt, roll, 0), shift = -RING_R * m;
-  const mid = [(area.l + area.r) / 2, h / dpr - (area.t + area.b) / 2];
-  const set = { uSpeed: speed, uR: R, uC: c, uDist: dist, uScale: scale * dpr, uAp: mix(sh.ap, .006, m), uSize: v.size * dpr, uWin: v.win || WINDOW, uOld: 1 - m, uFocus: 1,
-    uTube: (sh.spin + v.uSpin) * Math.PI / 180, uBend: bend, uShift: shift, uTurn: turn };
+  const { w, h, dpr, area, m } = v, sh = v.shot, aw = area.r - area.l, ah = area.b - area.t;
+  const wide = aw > ah * 1.15, unit = Math.min(aw, ah) / 2;
+  // Скульптура: довша сторона — час, коротша — фігура.
+  const len = wide ? aw * .9 : ah * .96, rad = Math.min(wide ? ah * .42 : aw * .3, len * .25);
+  const scale = mix(unit * .92, rad, m) , R = mix(1.6, 1.55, m), dist = mix(sh.dist, 7, m);
+  const speed = Math.exp(mix(Math.log(LIVE), Math.log(len / rad / v.total), m));
+  const head = v.head, c = mix(sh.c, head / SR - v.total / 2, m);
+  const tilt = mix(sh.tilt, 84, m), roll = mix(sh.roll, (wide ? -90 : 0) + Math.round((sh.roll - (wide ? -90 : 0)) / 360) * 360, m);
+  const M = matrix(clamp(tilt + v.uTilt, 0, 150), roll, sh.spin + v.uSpin);
+  const mid = [mix((area.l + area.r) / 2, wide ? (area.l + area.r) / 2 : area.l + aw * .36, m), // ліворуч, щоб праворуч стали назви
+    h / dpr - (area.t + area.b) / 2];
+  const set = { uSpeed: speed, uR: R, uC: c, uDist: dist, uScale: scale * dpr, uAp: mix(sh.ap, .004, m), uSize: v.size * dpr, uWin: v.win || WINDOW, uOld: 1 - m, uFocus: 1 };
   sc.begin({ w, h, mid: mid.map(x => x * dpr), M, set, bg: v.bg, ink: v.ink });
   let n = 0; const q = v.q;
   if (v.ring) { // вільний режим: кільце в пам'яті
     const N = v.ring, hd = head % N, a = v.alpha * .5 * q, W = Math.min((v.win || WINDOW) * SR, head, N);
     n += sc.points(v.buf, Math.max(0, hd - W), hd, q, hd, a);
     if (W > hd) n += sc.points(v.buf, N - (W - hd), N, q, hd + N, a);
-    sc.dot(v.buf, Math.max(0, hd - 1), 10 * dpr);
+    sc.dot(v.buf, Math.max(0, hd - 1), 6 * dpr);
   } else {
-    const cut = Math.max(0, head - WINDOW * SR), ks = q * 2, aS = v.alpha * .2 * Math.pow(Math.min(1, len * rad / 250e3), .75);
+    const cut = Math.max(0, head - WINDOW * SR), ks = q * 2, aS = v.alpha * .24 * Math.pow(Math.min(1, len * rad / 250e3), .75);
     if (m > .01) n += sc.points(v.buf, 0, cut, ks, head, aS * ks * m);
     n += sc.points(v.buf, cut, head, m > .6 ? ks : q, head, (m > .6 ? ks : q) * mix(v.alpha * .5, aS, m));
-    if (head > 0) sc.dot(v.buf, head - 1, 10 * dpr);
+    if (head > 0) sc.dot(v.buf, head - 1, mix(6, 5, m) * dpr);
   }
-  // секунда запису і відстань від середини кільця (1 = сама лінія сліду) -> точка на екрані, px
-  v.project = (t, k = 1) => {
-    const th = bend * (c - (head / SR - t)) * speed, x = -RING_R * Math.cos(th) * k, z = -RING_R * Math.sin(th) * k; // середина кільця лежить у нулі
-    const ct = Math.cos(turn), st = Math.sin(turn), X = ct * x - st * z, Z = st * x + ct * z;
-    const p = [0, 1, 2].map(i => M[i] * X + M[6 + i] * Z), f = dist / (dist - p[2]) * scale;
-    return [mid[0] + p[0] * f, h / dpr - (mid[1] + p[1] * f)];
+  v.project = t => { // секунда запису -> точка на осі скульптури, px
+    const z = (c - (head / SR - t)) * speed, x = [M[6] * z, M[7] * z, M[8] * z], k = dist / (dist - x[2]);
+    return [mid[0] + x[0] * k * scale, h / dpr - (mid[1] + x[1] * k * scale)];
   };
-  v.unit = unit; return n;
+  v.wide = wide; v.rad = rad; return n;
 }

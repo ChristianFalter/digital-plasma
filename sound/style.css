@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --content-primary: #0a0a0d; --ink: var(--content-primary); --ink-2: #5a5e66; --fill: #ececef; --line: #c9cbd1; --on: #ffffff;
+  --screen-inset-x: 24px; --screen-inset-bottom: 32px; --body-gap: 12px; --body-inset-y: 16px;
+  --left: max(var(--screen-inset-x), env(safe-area-inset-left, 0px)); --right: max(var(--screen-inset-x), env(safe-area-inset-right, 0px));
+  --cell-inset-x: 16px; --cell-gap: 10px;
+}
+:root.dark { color-scheme: dark; --bg: #050506; --content-primary: #f6f6f8; --ink-2: #a2a5ad; --fill: #1c1c20; --line: #44464d; --on: #050506; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--ink); font: 400 15px/20px Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+/* pinch-zoom: один палець крутить фігуру, два масштабують сторінку */
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: pinch-zoom; cursor: grab; outline: 0; -webkit-user-select: none; user-select: none; }
+canvas:active { cursor: grabbing; }
+canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); }
+#info, #labels { text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg); }
+/* угорі спільний хедер сайту (/header.js), під ним назва інтервалу; дотики крізь текст ідуть до фігури */
+.top { position: fixed; z-index: 1; top: 0; left: 0; right: 0; pointer-events: none; }
+#info { padding: 0 var(--right) 0 var(--left); }
+h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Перемикач день-ніч: іконка їде на кружечку. Доріжка 56×32, кружечок 24, зона натиску 44. */
+#theme { width: 56px; height: 44px; padding: 6px 0; background: none; pointer-events: auto; border-radius: 22px; }
+#theme i { display: block; height: 32px; padding: 4px; border-radius: 16px; background: #c8cdd2; transition: background .2s; }
+.knob { position: relative; display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s, background .2s; }
+.knob svg { position: absolute; inset: 4px; width: 16px; height: 16px; fill: none; stroke: #14191e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s; }
+.moon { opacity: 0; }
+#theme[aria-checked=true] i { background: #e6ebf0; }
+#theme[aria-checked=true] .knob { background: #000; transform: translateX(24px); }
+#theme[aria-checked=true] .moon { opacity: 1; stroke: #e6ebf0; }
+#theme[aria-checked=true] .sun { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #theme * { transition: none !important; } }
+#name { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; }
+#facts { margin-top: 4px; }
+#hint { color: var(--ink-2); }
+#labels { position: fixed; inset: 0; pointer-events: none; }
+#labels button { position: absolute; top: 0; left: 0; min-width: 44px; min-height: 44px; padding: 0; border-radius: 22px; text-align: center; font-size: 13px; line-height: 16px; background: none; color: var(--ink-2); pointer-events: auto; white-space: nowrap; }
+#labels b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; }
+#labels span { display: none; }
+#labels.big span { display: block; }
+footer { position: fixed; left: var(--left); right: var(--right); bottom: max(var(--screen-inset-bottom), env(safe-area-inset-bottom, 0px)); max-width: 480px; margin: 0 auto; display: grid; gap: var(--body-gap); pointer-events: none; }
+footer > * { pointer-events: auto; }
+[hidden] { display: none !important; }
+button { font: inherit; font-weight: 500; color: var(--ink); border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, .cell:focus-within:has(:focus-visible), #pos:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#song-panel { display: flex; align-items: center; gap: var(--body-gap); }
+#song-panel output { width: 34px; text-align: right; color: var(--ink-2); }
+#free-panel { display: grid; gap: var(--body-gap); }
+#chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+#chips button { height: 44px; padding: 0; border-radius: 22px; background: var(--fill); }
+#chips [aria-pressed=true] { background: var(--ink); color: var(--on); }
+.cell { --r: 16px; display: flex; align-items: center; gap: var(--cell-gap); height: 48px; padding: 0 var(--cell-inset-x); background: var(--fill); border-radius: var(--r); }
+@supports (corner-shape: superellipse(1.48)) { .cell { corner-shape: superellipse(1.48); border-radius: calc(var(--r) * 1.33); } }
+.cell input { flex: 1; }
+.cell output { width: 82px; text-align: right; white-space: nowrap; }
+.row { display: flex; gap: 8px; }
+.main { flex: 1; height: 48px; border-radius: 24px; background: var(--ink); color: var(--on); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; white-space: nowrap; }
+.main:disabled { opacity: .5; }
+.main svg { flex: none; fill: currentColor; }
+.seg { display: flex; padding: 4px; height: 48px; border-radius: 24px; background: var(--fill); }
+.seg button { height: 40px; border-radius: 20px; padding: 0 14px; background: none; }
+.seg [aria-pressed=true] { background: var(--bg); }
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; border-radius: 8px; }
+input[type=range]:focus { outline-offset: -8px; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--line); border-radius: 1px; }
+input[type=range]::-moz-range-track { height: 2px; background: var(--line); border-radius: 1px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -9px; border-radius: 50%; background: var(--ink); }
+input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--ink); }
+/* «alcorithm / sound shapes» і перемикач разом потребують 352: вужче перемикач стає рядком нижче, поруч із назвою інтервалу */
+@media (max-width: 351px) { #theme { position: fixed; top: calc(54px + env(safe-area-inset-top, 0px)); right: var(--right); } #name { font-size: 22px; line-height: 28px; } }
+@media (max-width: 359px) { .main svg { display: none; } .seg button { padding: 0 11px; } .cell { padding: 0 12px; gap: 8px; } .cell output { width: 78px; } #song-panel output { width: 32px; } }
+/* Низькі екрани (телефон боком): підписи ліворуч, керування праворуч */
+@media (max-height: 520px) and (min-width: 600px) { #hint { display: none; } #name { font-size: 22px; line-height: 26px; } footer { bottom: 16px; margin: 0 0 0 auto; width: 300px; } }

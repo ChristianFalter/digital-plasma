@@ -63,6 +63,7 @@ def page(src, out, scripts, first):
     if n != 1 or s.count(header) != 1: raise SystemExit(f'{where}: хедер /header.js не додався')
     s, n = re.subn(r'<site-header[^>]*>', '<site-header section="psychology">', s)
     if n != 1: raise SystemExit(f'{where}: немає тега site-header для назви розділу')
+    if 'corner-shape:var(--squircle' not in s: raise SystemExit(f'{where}: у вихідній карті немає squircle, спершу запустити squircle-map.py (README.md, «Squircle»)')
     cover = open(f'{src}/thumb.png', 'rb').read()
     s = once(s, '</title>\n', '</title>\n' + card(src, out, s, cover, where), where + ', картка посилання')
     s = once(s, '<title>', icon + '<title>', where + ', іконка')

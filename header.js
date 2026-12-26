@@ -6,6 +6,10 @@
    Стилі сторінки всередину не потрапляють, колір змінюється через color на <site-header>. */
 (()=>{
   if(!window.customElements||customElements.get('site-header')) return;
+  /* Squircle для всіх сторінок, правило в README.md, «Squircle». --squircle для елемента, вищого за 3,7 радіуса, --squircle-row для нижчого.
+     …-grow збільшує border-radius рівно настільки, щоб глибина кута лишилася та сама: 24 стає 44 у картки й 32 у рядка.
+     Браузер без corner-shape цих змінних не бачить, і там лишається звичайне заокруглення. */
+  document.head.insertAdjacentHTML('beforeend',`<style>@supports (corner-shape:superellipse(2)){:root{--squircle:superellipse(2);--squircle-grow:calc((1 - pow(.5,1/2))/(1 - pow(.5,1/pow(2,2))));--squircle-row:superellipse(1.48);--squircle-row-grow:calc((1 - pow(.5,1/2))/(1 - pow(.5,1/pow(2,1.48))))}}</style>`);
   const onSite=/(^|\.)alcorithm\.co$/.test(location.hostname);
   const attrs=!onSite?' target="_blank" rel="noopener"':location.pathname.replace(/index\.html$/,'')==='/'?' aria-current="page"':'';
   /* лого версії 3: усе слово шрифтом Inter SemiBold (600), міжлітерний -2%, контурами; лівий край «a» торкається краю viewBox, тому стоїть рівно на Screen/inset-x; viewBox обрізаний по літерах, тому height у правилі svg нижче = висота самого малюнка */

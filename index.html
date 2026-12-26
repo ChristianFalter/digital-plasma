@@ -40,7 +40,7 @@ padding:var(--body-gap) max(var(--screen-inset-x),env(safe-area-inset-right)) ma
 h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* пункт меню = Cell / Standalone з iOS System 2.0: 64 заввишки, 16/10, gap 10, радіус 24, Leading 40 з іконкою 24, Trailing 32; між Cell --group-gap (8, картки однієї групи) */
 .menu{margin:0;padding:0;list-style:none;display:grid;gap:var(--group-gap)}
-.menu a{display:flex;align-items:center;gap:var(--cell-gap);min-height:64px;padding:var(--cell-inset-y) var(--cell-inset-x);border-radius:var(--card-radius);
+.menu a{display:flex;align-items:center;gap:var(--cell-gap);min-height:64px;padding:var(--cell-inset-y) var(--cell-inset-x);border-radius:calc(var(--card-radius)*var(--squircle-row-grow,1));corner-shape:var(--squircle-row,round);
 background:var(--card-background);box-shadow:var(--card-border);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);
 color:inherit;font-size:16px;line-height:24px;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .menu a:active{background:var(--cell-pressed)}
@@ -56,7 +56,7 @@ color:inherit;font-size:16px;line-height:24px;text-decoration:none;-webkit-tap-h
 <body>
 <digital-plasma id="bgfx" aria-hidden="true" colors="#d99a12,#f0b92c,#b87a0a,#e8a91e,#c98c10" background="#050100" speed=".45" rings="2" ring-width=".1" iridescence="0" edge-glow=".12" flow=".45" particles=".4" mesh=".04" grain=".04" scale="1.1" quality=".6" start="5" fps="30"></digital-plasma>
 <div class="scrim"></div>
-<site-header></site-header><script src="/header.js?v=10"></script>
+<site-header></site-header><script src="/header.js?v=11"></script>
 <main>
 <h1>alcorithm</h1>
 <nav aria-label="Меню сайту">

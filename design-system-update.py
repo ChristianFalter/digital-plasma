@@ -49,6 +49,10 @@ site-header{position:fixed;left:0;top:0;z-index:4;color:var(--ink);pointer-event
 v=re.search(r'/header\.js\?v=\d+',open(os.path.join(os.path.dirname(os.path.abspath(out)),'index.html'),encoding='utf-8').read())
 sub('<body>\n','<body>\n<site-header section="design system"></site-header><script src="'+(v.group(0) if v else sys.exit('Немає header.js у головній'))+'"></script>\n')
 sub('</body>','<script src="/site.js" defer></script>\n</body>')
+# squircle: радіус карток, рядків і кнопок (спільні --squircle-… дає header.js); якщо правила в карті змінилися, зупиняємось
+for sel,v,name in [('.dlm', '16px', '--squircle'), ('.dlm button', '10px', '--squircle'), ('#toast', '12px', '--squircle-row'), ('.tb', '10px', '--squircle'), ('.crumbs button', '6px', '--squircle'), ('.res', '12px', '--squircle'), ('.res button', '8px', '--squircle'), ('.chip', '8px', '--squircle-row'), ('.row code', '8px', '--squircle'), ('.cp', '8px', '--squircle'), ('.sw', '8px', '--squircle'), ('.warn', '10px', '--squircle'), ('.stat div', '10px', '--squircle')]:
+    s,n=re.subn(r'(?m)((?:^|\})'+re.escape(sel)+r'\{[^{}]*?)border-radius:'+v+r'(?=[;}])',lambda m:m[1]+f'border-radius:calc({v}*var({name}-grow,1));corner-shape:var({name},round)',s)
+    if n!=1: sys.exit(f'Squircle: «{sel}» з радіусом {v} знайдено {n} разів')
 # край 24 у розрахунку масштабу; колір смуги браузера разом із темою
 sub('pad=mob?16:32;','pad=24;')
 sub("document.body.classList.toggle('day',theme==='day');","document.body.classList.toggle('day',theme==='day');document.querySelector('meta[name=theme-color]').content=theme==='day'?'#F4F4F6':'#05070d';")

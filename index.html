@@ -9,6 +9,7 @@
 <link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
 <link rel="alternate icon" href="/favicon.ico?v=3" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="stylesheet" href="/light.css?v=1">
 <style>
 /* відступи й назви з дизайн-системи iOS System 2.0: Screen, Body, Card */
 :root{--screen-inset-x:24px;--screen-inset-bottom:32px;--body-inset-y:16px;--body-gap:12px;--group-gap:8px;
@@ -52,6 +53,9 @@ max-height:max(var(--tile-min),(var(--room) - (var(--rows) - 1)*var(--group-gap)
 padding:var(--tile-inset);border-radius:calc(var(--card-radius)*var(--squircle-grow,1));corner-shape:var(--squircle,round);
 background:var(--card-background);box-shadow:var(--card-border);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);
 color:inherit;font-size:16px;line-height:24px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+/* світло на картках: light.css і light.js; до першого кадру шейдера його немає. isolation тримає тіні під усіма картками */
+.menu{isolation:isolate;--light-power:0}
+.menu a{position:relative}
 .menu a:active{background:var(--card-pressed)}
 @media(hover:hover){.menu a:hover{background:var(--card-pressed)}}
 .menu a:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -74,18 +78,19 @@ color:inherit;font-size:16px;line-height:24px;text-decoration:none;-webkit-tap-h
 <main>
 <h1>alcorithm</h1>
 <nav aria-label="Меню сайту">
-<!-- новий пункт меню: скопіювати рядок <li>, змінити адресу, назву, колір (--c) та іконку (24 px, лінія 2; viewBox="x y 24 24", де x і y це видимий лівий і верхній край малюнка) -->
+<!-- новий пункт меню: скопіювати рядок <li> цілим, змінити адресу, назву, колір (--c) та іконку (24 px, лінія 2; viewBox="x y 24 24", де x і y це видимий лівий і верхній край малюнка) -->
 <ul class="menu">
-<li><a href="https://bornto.co/" style="--c:#ff3b30"><svg viewBox="3.5 2.5 24 24" aria-hidden="true"><path d="M5.5 8h13l1 11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2l1-11Z"/><path d="M8.5 11V7a3.5 3.5 0 0 1 7 0v4"/></svg><span class="title">Born To</span></a></li>
-<li><a href="/psychology/" style="--c:#8ec9a8"><svg viewBox="2 4 24 24" aria-hidden="true"><path d="M12 7c-2-1.7-5-2.2-9-2v13c4-.2 7 .3 9 2 2-1.7 5-2.2 9-2V5c-4-.2-7 .3-9 2Zm0 0v13"/></svg><span class="title">Psychology</span></a></li>
-<li><a href="/design-system/" style="--c:#8db7ee"><svg viewBox="3 2 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span class="title">Design system</span></a></li>
-<li><a href="/design/" style="--c:#b8a5f2"><svg viewBox="2 2 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-1 2.2-2.2 0-1.5-1-1.9-1-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6 17 3 12 3Z"/><path d="M7.5 12.5h.01M9 8h.01M14 7.5h.01"/></svg><span class="title">Digital plasma</span></a></li>
-<li><a href="/vohnyk/" style="--c:#e8a91e"><svg viewBox="5 2 24 24" aria-hidden="true"><path d="M12 3c.5 3.5 6 5.8 6 11.5a6 6 0 0 1-12 0c0-2 .9-3.6 2-4.8.3 1.5 1 2.3 2 2.8-.3-3.5.3-7 2-9.5Z"/></svg><span class="title">Vohnyk</span></a></li>
-<li><a href="/sound/" style="--c:#f2a0c4"><svg viewBox="3 3 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg><span class="title">Sound shapes</span></a></li>
+<li class="lit" data-band><a href="https://bornto.co/" style="--c:#ff3b30"><span class="light"></span><svg viewBox="3.5 2.5 24 24" aria-hidden="true"><path d="M5.5 8h13l1 11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2l1-11Z"/><path d="M8.5 11V7a3.5 3.5 0 0 1 7 0v4"/></svg><span class="title">Born To</span></a></li>
+<li class="lit" data-band><a href="/psychology/" style="--c:#8ec9a8"><span class="light"></span><svg viewBox="2 4 24 24" aria-hidden="true"><path d="M12 7c-2-1.7-5-2.2-9-2v13c4-.2 7 .3 9 2 2-1.7 5-2.2 9-2V5c-4-.2-7 .3-9 2Zm0 0v13"/></svg><span class="title">Psychology</span></a></li>
+<li class="lit" data-band><a href="/design-system/" style="--c:#8db7ee"><span class="light"></span><svg viewBox="3 2 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span class="title">Design system</span></a></li>
+<li class="lit" data-band><a href="/design/" style="--c:#b8a5f2"><span class="light"></span><svg viewBox="2 2 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-1 2.2-2.2 0-1.5-1-1.9-1-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6 17 3 12 3Z"/><path d="M7.5 12.5h.01M9 8h.01M14 7.5h.01"/></svg><span class="title">Digital plasma</span></a></li>
+<li class="lit" data-band><a href="/vohnyk/" style="--c:#e8a91e"><span class="light"></span><svg viewBox="5 2 24 24" aria-hidden="true"><path d="M12 3c.5 3.5 6 5.8 6 11.5a6 6 0 0 1-12 0c0-2 .9-3.6 2-4.8.3 1.5 1 2.3 2 2.8-.3-3.5.3-7 2-9.5Z"/></svg><span class="title">Vohnyk</span></a></li>
+<li class="lit" data-band><a href="/sound/" style="--c:#f2a0c4"><span class="light"></span><svg viewBox="3 3 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg><span class="title">Sound shapes</span></a></li>
 </ul>
 </nav>
 </main>
 <script src="/plasma.js?v=1" defer></script>
+<script src="/light.js?v=1" defer></script>
 <script src="/site.js" defer></script>
 </body>
 </html>

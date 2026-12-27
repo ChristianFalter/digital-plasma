@@ -1,0 +1,35 @@
+/* Light: три токени, решта рахується з них і з кольору поверхні. Правило й розмітка: README.md, «Світло».
+   Елемент: <… class="lit"> (навколо картки), усередині картки першим <span class="light"></span>. Без light.js працює сталий кут --light-angle. */
+@property --press{syntax:"<number>";inherits:true;initial-value:0}
+:root{--light-angle:315deg;--light-elevation:12;--light-glint:.6;
+/* це не токени: колір джерела сторінки; де на картці пляма світла (0 далекий край, 100 край до світла) і яка її сила. Їх рухає light.js */
+--light-color:#f0b92c;--light-pos:100;--light-power:1}
+.lit{position:relative;transition:--press .18s ease-out;
+--pow:var(--light-power);--lit-radius:calc(var(--card-radius)*var(--squircle-grow,1));
+/* натиснутий стан: те саме світло, лише з протилежного боку */
+--p:calc(var(--light-pos)*(1 - var(--press)) + (100 - var(--light-pos))*var(--press));
+--side:calc((var(--light-pos) - 50)/50);--side-p:calc((var(--p) - 50)/50);
+/* смуга рівно за серединою: скло вже світиться саме, тож відблиск слабший */
+--edge:calc(.3 + .7*max(var(--side),-1*var(--side)));
+--away-x:calc(sin(var(--light-angle))*var(--side)*var(--light-elevation)*-1px);
+--away-y:calc(cos(var(--light-angle))*var(--side)*var(--light-elevation)*1px);
+--rim:color-mix(in srgb,var(--light-color),#fff 55%)}
+.lit:active,.lit.pressed{--press:1}
+/* тінь від світла: окремий шар під усіма картками, щоб не лягала на сусідні */
+.lit::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:var(--lit-radius);corner-shape:var(--squircle,round);
+box-shadow:var(--away-x) var(--away-y) calc(var(--light-elevation)*2px) rgb(0 0 0/calc(.7*var(--pow)*(1 - var(--press))))}
+/* поверхня: м'який відблиск біля світла, темніше з іншого боку, у натиснутої тінь від стінки */
+.light{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;corner-shape:inherit;
+background:
+linear-gradient(var(--light-angle),transparent calc(var(--p)*1% - 62%),color-mix(in srgb,var(--light-color) calc(9%*var(--light-glint)*var(--pow)),transparent) calc(var(--p)*1% - 30%),color-mix(in srgb,var(--rim) calc(34%*var(--light-glint)*var(--edge)*var(--pow)),transparent) calc(var(--p)*1%),color-mix(in srgb,var(--light-color) calc(9%*var(--light-glint)*var(--pow)),transparent) calc(var(--p)*1% + 30%),transparent calc(var(--p)*1% + 62%)),
+linear-gradient(var(--light-angle),rgb(0 0 0/calc(.45*var(--pow)*max(0,var(--side-p)))),transparent 55%),
+linear-gradient(calc(var(--light-angle) + 180deg),rgb(0 0 0/calc(.45*var(--pow)*max(0,-1*var(--side-p)))),transparent 55%);
+box-shadow:inset calc(var(--away-x)*.5) calc(var(--away-y)*.5) calc(var(--light-elevation)*1px) rgb(0 0 0/calc(.75*var(--pow)*var(--press)))}
+/* край: 1 px, яскравий біля світла, темний навпроти */
+.light::before{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;corner-shape:inherit;
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+background:
+linear-gradient(var(--light-angle),transparent calc(var(--p)*1% - 70%),color-mix(in srgb,var(--rim) calc(34%*var(--light-glint)*var(--pow)),transparent) calc(var(--p)*1% - 35%),color-mix(in srgb,var(--rim) calc(min(1,1.5*var(--light-glint))*100%*var(--pow)),transparent) calc(var(--p)*1%),color-mix(in srgb,var(--rim) calc(34%*var(--light-glint)*var(--pow)),transparent) calc(var(--p)*1% + 35%),transparent calc(var(--p)*1% + 70%)),
+linear-gradient(var(--light-angle),rgb(0 0 0/calc(.6*var(--pow)*max(0,var(--side-p)))),transparent 45%),
+linear-gradient(calc(var(--light-angle) + 180deg),rgb(0 0 0/calc(.6*var(--pow)*max(0,-1*var(--side-p)))),transparent 45%)}
+@media(prefers-reduced-motion:reduce){.lit{transition:none}}

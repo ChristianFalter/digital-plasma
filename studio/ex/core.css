@@ -70,6 +70,22 @@
   src: url(geo-l.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+@font-face {
+  font-family: 'Shantell Sans';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(shan-c.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Shantell Sans';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(shan-l.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* спільна структура всіх шаблонів: сцена → вибір → під себе зі смугою → дія.
    свого тут немає: шрифт, кольори й заокруглення приходять змінними з sites/<назва>/site.js */
 .tp{--x:24px;--b:32px;--cell:16px;--gap:8px;--bh:56px;--r:24px;--e:cubic-bezier(.2,.8,.2,1);--ink:#17130f;--paper:#fff;--wall:#888;--ac:#ddd;--on:var(--ink);--acd:transparent;--fd:inherit;--fw:500;--fs:1;--ls:-.03em;--lh:.98;--deep:#000;--card:var(--paper);--dusk:var(--deep);

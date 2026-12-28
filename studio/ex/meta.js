@@ -32,7 +32,7 @@ window.EXM = [
    "core.css",
    "js/barber.js",
    "js/c-UWI74HZ7.js",
-   "js/c-TJ5DA4IN.js",
+   "js/c-HGHNM4J4.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js",
    "img/barber/plate.webp",
@@ -65,7 +65,7 @@ window.EXM = [
    "home.html",
    "core.css",
    "js/home.js",
-   "js/c-TJ5DA4IN.js",
+   "js/c-HGHNM4J4.js",
    "js/c-PVGWEIAE.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js",
@@ -101,7 +101,7 @@ window.EXM = [
    "psy.html",
    "core.css",
    "js/psy.js",
-   "js/c-TJ5DA4IN.js",
+   "js/c-HGHNM4J4.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js",
    "js/c-SN6M7JM5.js",
@@ -140,7 +140,7 @@ window.EXM = [
    "core.css",
    "js/rest.js",
    "js/c-UWI74HZ7.js",
-   "js/c-TJ5DA4IN.js",
+   "js/c-HGHNM4J4.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js"
   ],
@@ -190,7 +190,7 @@ window.EXM = [
    "remont.html",
    "core.css",
    "js/remont.js",
-   "js/c-TJ5DA4IN.js",
+   "js/c-HGHNM4J4.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js"
   ],
@@ -205,6 +205,51 @@ window.EXM = [
    "img/remont/l1.webp",
    "img/remont/rl.webp",
    "img/remont/nl.webp"
+  ]
+ },
+ {
+  "k": "kava",
+  "kind": "кав’ярня",
+  "name": "Друга чашка",
+  "mark": "<path d=\"M2 6h15v7.5a7.5 7.5 0 0 1-15 0z\"/><path d=\"M17 8h2a3 3 0 0 1 0 6.5h-2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"/><path d=\"M1 22.3h17\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>",
+  "h": "ще одну?",
+  "p": "кав’ярня, де друга чашка смачніша за першу",
+  "css": {
+   "fd": "Shantell Sans",
+   "fb": "Onest",
+   "fw": 700,
+   "ls": "-.045em",
+   "lh": 0.88,
+   "fsl": 1.05,
+   "h": "clamp(56px,min(20vw,12svh),104px)",
+   "hd": "clamp(84px,9.4vw,164px)",
+   "ink": "#7c1609",
+   "paper": "#fdf3e2",
+   "card": "#fdf3e2",
+   "hc": "#b92b18",
+   "wall": "#e9dfcf",
+   "ac": "#d8361f",
+   "on": "#fdf3e2",
+   "deep": "#2a0d06",
+   "dusk": "#2a0d06"
+  },
+  "pre": [
+   "kava.html",
+   "core.css",
+   "js/kava.js",
+   "js/c-HGHNM4J4.js",
+   "js/c-BPT7MQYE.js",
+   "js/c-VHNSBD2M.js"
+  ],
+  "p2": [
+   "img/kava/p.webp",
+   "img/kava/pm.webp",
+   "img/kava/pj.webp"
+  ],
+  "l": [
+   "img/kava/l.webp",
+   "img/kava/lm.webp",
+   "img/kava/lj.webp"
   ]
  }
 ];

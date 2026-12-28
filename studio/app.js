@@ -1,0 +1,672 @@
+/* один сайт у центрі екрана проходить крізь усі сцени. його вигляд = стан A {name, type, pal}; рух = ключі K, які веде гортання.
+   правило плавності: у русі змінюються лише transform і opacity, а вся розкладка, шрифти й знімки готуються наперед, поки нічого не рухається */
+{
+const $ = i => document.getElementById(i), all = q => [...document.querySelectorAll(q)];
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k;
+const ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), WIDE = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)');
+
+/* палітри: k = назва знімків, f = шрифт і композиція цієї палітри, bg fg ac on = сайт на знімку, field word = поле навколо, dk lt mid = темний конструктор, pl = кольори плазми у фіналі */
+const PALS = [
+  { k: 'ember', sh: 'fork', f: 'calm', uk: 'жар', en: 'ember', bg: '#dd8a37', fg: '#1a0a02', ac: '#1a0a02', on: '#F8EDDF', field: '#E8A91E', word: '#140a02', dk: '#100602', lt: '#F8EDDF', mid: '#b4560c' },
+  { k: 'chalk', sh: 'toy', f: 'book', uk: 'крейда', en: 'chalk', bg: '#d9d4c8', fg: '#17130F', ac: '#17130F', on: '#F3F0EA', field: '#EDE9E0', word: '#17130F', dk: '#17130F', lt: '#F3F0EA', mid: '#7d7466' },
+  { k: 'cherry', sh: 'pop', f: 'loud', uk: 'вишня', en: 'cherry', bg: '#b0102c', fg: '#FFE0E4', ac: '#FFE0E4', on: '#5c0418', field: '#FF8E9A', word: '#36040F', dk: '#26030a', lt: '#FFE0E4', mid: '#a30f2c' },
+  { k: 'sea', sh: 'fry', f: 'loud', uk: 'море', en: 'sea', bg: '#1f58c8', fg: '#EEF5FF', ac: '#EEF5FF', on: '#0a1f45', field: '#A9CEFF', word: '#04183a', dk: '#04122b', lt: '#E4EFFF', mid: '#1a4fbf' },
+  { k: 'forest', sh: 'cactus', f: 'calm', uk: 'ліс', en: 'forest', bg: '#3f7434', fg: '#F1F8E0', ac: '#C6EF62', on: '#0c2416', field: '#C6EF62', word: '#0B2919', dk: '#081b10', lt: '#EAF5DA', mid: '#2f7a35' },
+  { k: 'lilac', sh: 'wax', f: 'book', uk: 'бузок', en: 'lilac', bg: '#b9a2ee', fg: '#1f0c42', ac: '#26104C', on: '#ffffff', field: '#E2D4FF', word: '#26104C', dk: '#180932', lt: '#F0E8FF', mid: '#6a3ad8' }
+];
+const TYPES = [
+  { uk: 'лендінг', en: 'landing', preUk: '', preEn: '', n: 1200, incUk: 'одна сторінка: дизайн, розробка, форма заявок і запуск на вашому домені.', incEn: 'one page: design, development, a request form and launch on your domain.', lUk: 'лендінг', lEn: 'a landing page' },
+  { uk: 'магазин', en: 'store', preUk: '', preEn: '', n: 2500, incUk: 'сторінка бренду, каталог, кошик, оплата карткою й доставка.', incEn: 'a brand page, a catalogue, a cart, card payments and delivery.', lUk: 'сайт з магазином', lEn: 'a site with a store' },
+  { uk: 'enterprise', en: 'enterprise', preUk: 'ціна', preEn: 'price', pUk: 'індивідуально', pEn: 'on request', incUk: 'кабінети, інтеграції та дизайн-система для кількох продуктів.', incEn: 'accounts, integrations and a design system for several products.', lUk: 'рішення enterprise', lEn: 'an enterprise solution' }
+];
+const TEES = [{ k: 'black', c: '#22282a', uk: 'чорна', en: 'black' }, { k: 'mint', c: '#66cdbd', uk: 'м’ятна', en: 'mint' }, { k: 'white', c: '#eeeeec', uk: 'біла', en: 'white' }];
+const EN = { adm: 'admin panel', admT: ': edit texts and prices yourself', h1: 'instant websites, alcorithm studio', big: 'instant websites', askP: 'enter your brand name', ph: 'your brand', phIn: 'type your brand name', next: 'show my site', down: 'scroll on to see how it works', w0: 'how it works', h1a: 'about the brand', h1b: 'the name, then a brief if needed.', h2a: 'building the structure', h3a: 'we choose the visual style', h4a: 'we connect the services', h5a: 'we show it to the world', w5: 'services', w6: 'world', s4: 'domain, requests, payments, delivery, statistics and an admin panel. all in your own accounts.', s5: 'we open the site on your domain, and people can already write to you.', lang: 'language', cred: '3D model:', credB: ', modified',
+  w4: 'works', wT: 'two brands of our own: Vohnyk lamps and Born to clothes. both sites are live and you can open them.', byeT: 'like what you see? take the short brief and we will show you three sites for your brand.', w1: 'structure', w2: 'look', w3: 'motion', s1: 'to fit your needs: first we decide what people see first and where they tap. no colour yet.', s2: 'then we pick the colour, the photos and the type for your brand. every layer has its place.', s3: 'then we bring it to life: the page scrolls, the buttons answer a tap. drag the site sideways and it turns.',
+  vT: 'our own lamp brand. on its site you can light the lamp before you buy it. try it here.', lev: 'brightness', bT: 'a clothing brand we co-own. people try a t-shirt on different body types on the site and buy it in the store.', see: 'view the site', up: 'back to top', shop: 'store', lgF: 't-shirt',
+  bH: 'build your site', nameA: 'brand name', lgT: 'type of site', lgP: 'colours', want: 'i want this', alt: 'or take a short brief', briefA: 'brief', edit: 'change answers', backA: 'back', rollA: 'scroll the site in the phone' };
+const UK = { ph: 'ваш бренд', big: 'сайти швидкого приготування' };
+all('[data-t]').forEach(e => UK[e.dataset.t] = e.textContent); all('[data-p]').forEach(e => UK[e.dataset.p] = e.placeholder); all('[data-a]').forEach(e => UK[e.dataset.a] ??= e.getAttribute('aria-label'));
+/* скло: шари додаються сюди один раз */
+all('.glass').forEach(e => e.insertAdjacentHTML('afterbegin', `<i class="g" aria-hidden="true">${e.classList.contains('lev') ? '<i class="lens"><b class="room" id="room2"></b></i>' : ''}<i class="g1"></i><i class="g2"></i><i class="g3"></i></i>`));
+/* корпус телефона: пропорції iPhone Air (156,2 × 74,7 × 5,64 мм, екран 1260 × 2736 px при 460 ppi) в одиницях екрана 420 × 912:
+   корпус 451 × 943, рамка 15,5 з усіх боків, товщина 34 */
+const PW = 420, PH = 912, BW = 451, BH = 943, BD = 34, SAFE = 68;
+/* справжній контур корпусу за годинниковою стрілкою від середини, [x, y, кут нормалі] */
+const OL_SQ = CSS.supports('corner-shape', 'superellipse(2)');
+const OL = (() => {
+  const sq = OL_SQ, N = sq ? 4 : 2, R = 77.5 * (sq ? 1.841 : 1), n = 8, H = Math.PI / 2, a = BW / 2 - R, b = BH / 2 - R, o = [], c = [];
+  for (let i = 0; i <= n; i++) { const q = i === n ? 1e9 : Math.tan(i * H / n) ** (1 / (N - 1)), y = i === n ? 0 : (1 + q ** N) ** (-1 / N); c.push(i === n ? [R, 0] : [q * y * R, y * R]); }
+  [([x, y]) => [a + x, -b - y], ([x, y]) => [a + y, b + x], ([x, y]) => [-a - x, b + y], ([x, y]) => [-a - y, -b - x]].forEach((f, k) => c.forEach((q, i) => o.push([...f(q), k * H + i * H / n]))); return o;
+})();
+const COL = OL.map(([, , t], i) => { const m = t => 176 + 66 * Math.max(0, Math.sin(t) * -.45 + Math.cos(t) * .85) + 34 * Math.abs(Math.sin(t)) ** 3, v = Math.round((m(t) + m(OL[(i + 1) % OL.length][2])) / 2); return `rgb(${Math.min(252, v)},${Math.min(252, v)},${Math.min(253, v + 1)})`; });
+const LOGO = new Path2D([...document.querySelectorAll('#logo path')].map(e => e.getAttribute('d')).join(' '));
+const LOGO_CV = Object.assign(document.createElement('canvas'), { width: 1024, height: 256 }); { const g = LOGO_CV.getContext('2d'); g.scale(1024 / 428.73, 256 / 84.96); g.fillStyle = '#8e9298'; g.fill(LOGO); }
+const PERSP = 1500, OY = -.05, RAD = Math.PI / 180, touch = matchMedia('(pointer:coarse)').matches;
+/* той самий порядок, що rotateX rotateY rotateZ scale у CSS */
+const rot = (ax, ay, az, k) => { const a = Math.cos(ax * RAD), b = Math.sin(ax * RAD), c = Math.cos(ay * RAD), d = Math.sin(ay * RAD), e = Math.cos(az * RAD), f = Math.sin(az * RAD); return [c * e * k, -c * f * k, d * k, (a * f + b * d * e) * k, (a * e - b * d * f) * k, -b * c * k, (b * f - a * d * e) * k, (b * e + a * d * f) * k, a * c * k]; };
+const mul = (a, b) => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]));
+/* екран = один плаский елемент, який повертає браузер. корпус, грані й тил малюються на одному невеликому полотні під ним.
+   раніше кожна грань була окремим 3D-шаром, і iPhone щокадру сортував їх усі */
+class Phone {
+  constructor(el) { this.el = el; this.sh = document.createElement('i'); this.sh.className = 'shade'; this.cv = document.createElement('canvas'); this.cv.className = 'case'; el.before(this.sh, this.cv); this.F = new Float32Array(OL.length * 2); this.B = new Float32Array(OL.length * 2); this.I = new Float32Array(OL.length * 2); this.o = 1; }
+  size(u, k, vw, vh) { this.u = u; this.vw = vw; this.vh = vh; const w = Math.ceil(BW * u * k * 1.34 + 24), h = Math.ceil(BH * u * k * 1.2 + 24), d = Math.min(devicePixelRatio || 1, 2); this.key = ''; if (this.w === w && this.h === h && this.d === d) return; Object.assign(this, { w, h, d }); this.cv.width = w * d; this.cv.height = h * d; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px'; }
+  /* корпус малює 3D-модель (air.js). без WebGL лишається простий намальований корпус */
+  init() { if (this.gl === undefined) this.gl = window.AirPhone?.(this.cv, OL_SQ, LOGO_CV, () => { this.key = ''; wake(); }) || null; if (!this.gl && !this.g) this.flat(); }
+  flat() { this.gl = null; this.g = this.cv.getContext('2d'); if (!this.g) { const c = this.cv.cloneNode(); this.cv.replaceWith(c); this.cv = c; this.g = c.getContext('2d'); } }
+  show(on) { if (this.on === on) return; this.on = on; for (const e of [this.el, this.sh, this.cv]) e.classList.toggle('on', on); }
+  fade(o) { o = +o.toFixed(3); if (this.o === o) return; this.o = o; this.sh.style.opacity = this.cv.style.opacity = o; }
+  pose(X, Y, Z, R) {
+    const key = X.toFixed(2) + Y.toFixed(2) + Z.toFixed(1) + R.map(x => x.toFixed(4)).join(); if (key === this.key) return; this.key = key;
+    const u = this.u, m = (x, y, z) => `matrix3d(${R[0].toFixed(5)},${R[3].toFixed(5)},${R[6].toFixed(5)},0,${R[1].toFixed(5)},${R[4].toFixed(5)},${R[7].toFixed(5)},0,${R[2].toFixed(5)},${R[5].toFixed(5)},${R[8].toFixed(5)},0,${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)},1)`;
+    this.el.style.transform = m(X, Y, Z); this.sh.style.transform = m(X - R[2] * BD * u, Y - R[5] * BD * u, Z - R[8] * BD * u);
+    this.init();
+    /* проєкція: x від середини сцени, y від середини, точка зору на 45 % висоти */
+    const oy = this.vh * OY, at = (x, y, z, o, j) => { const s = PERSP / (PERSP - Z - u * (R[6] * x + R[7] * y + R[8] * z)); o[j] = (X + u * (R[0] * x + R[1] * y + R[2] * z)) * s; o[j + 1] = oy + (Y + u * (R[3] * x + R[4] * y + R[5] * z) - oy) * s; };
+    const c = [0, 0]; at(0, 0, -BD / 2, c, 0); const cx = Math.round(c[0]), cy = Math.round(c[1]), { g, w, h, d, F, B, I } = this, N = OL.length;
+    OL.forEach(([x, y, t], i) => { at(x, y, 0, F, i * 2); at(x, y, -BD, B, i * 2); at(x - 5 * Math.sin(t), y + 5 * Math.cos(t), 0, I, i * 2); });
+    let area = 0; for (let i = 0; i < N; i++) { const j = (i + 1) % N; area += F[i * 2] * F[j * 2 + 1] - F[j * 2] * F[i * 2 + 1]; } const front = area > 0;
+    if (this.front !== front) { this.front = front; this.el.style.opacity = front ? 1 : 0; }
+    this.cv.style.transform = `translate3d(${cx - w / 2}px,${cy - h / 2}px,0)`;
+    if (this.gl) { if (this.gl(R, X, Y, Z, u, PERSP, oy, cx, cy, w, h, front) === false) { this.flat(); this.key = ''; wake(); } return; }
+    g.setTransform(d, 0, 0, d, (w / 2 - cx) * d, (h / 2 - cy) * d); g.clearRect(cx - w / 2, cy - h / 2, w, h); g.lineJoin = 'round';
+    const poly = p => { g.beginPath(); for (let i = 0; i < N; i++) g.lineTo(p[i * 2], p[i * 2 + 1]); g.closePath(); }, lip = [];
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N, a = i * 2, b = j * 2; if ((F[b] - F[a]) * (B[a + 1] - F[a + 1]) - (F[b + 1] - F[a + 1]) * (B[a] - F[a]) >= 0) continue; lip.push([a, b]); g.beginPath(); g.moveTo(F[a], F[a + 1]); g.lineTo(F[b], F[b + 1]); g.lineTo(B[b], B[b + 1]); g.lineTo(B[a], B[a + 1]); g.closePath(); g.fillStyle = g.strokeStyle = COL[i]; g.lineWidth = .6; g.fill(); g.stroke(); }
+    /* темніший край біля тилу і світла фаска біля екрана */
+    const strip = (p, q, c) => { const l = (a, k) => [F[a] + (B[a] - F[a]) * k, F[a + 1] + (B[a + 1] - F[a + 1]) * k]; g.beginPath(); for (const [a, b] of lip) { g.moveTo(...l(a, p)); g.lineTo(...l(b, p)); g.lineTo(...l(b, q)); g.lineTo(...l(a, q)); g.closePath(); } g.fillStyle = c; g.fill(); };
+    strip(.9, 1, 'rgba(0,0,0,.14)'); strip(.4, .55, 'rgba(0,0,0,.05)'); strip(0, .1, 'rgba(255,255,255,.6)');
+    if (front) { const q = g.createLinearGradient(F[0], F[1], F[N], F[N + 1]); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#e3e4e7'); q.addColorStop(1, '#c9cbd0'); poly(F); g.fillStyle = q; g.fill(); poly(I); g.fillStyle = '#050403'; g.fill(); }
+    else { const q = g.createLinearGradient(B[0], B[1], B[N], B[N + 1]); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#eceef1'); q.addColorStop(1, '#fafbfc'); poly(B); g.fillStyle = q; g.fill();
+      const e = [0, 0, 0, 0, 0, 0]; at(0, 0, -BD, e, 0); at(-95, 0, -BD, e, 2); at(0, 95, -BD, e, 4); const k = 190 / 428.73 / 95; g.transform((e[2] - e[0]) * k, (e[3] - e[1]) * k, (e[4] - e[0]) * k, (e[5] - e[1]) * k, e[0], e[1]); g.translate(-214.4, -42.5); g.fillStyle = '#8e9298'; g.fill(LOGO); }
+  }
+}
+/* видима середина телефона: з корпусом і перспективою вона не збігається із серединою екрана */
+function middle(Y, R, u, vh) { let a = 1e9, b = -1e9; for (const [x, y] of OL) for (const z of [0, -BD]) { const s = PERSP / (PERSP - u * (R[6] * x + R[7] * y + R[8] * z)), q = u * (R[0] * x + R[1] * y + R[2] * z) * s; a = Math.min(a, q); b = Math.max(b, q); } return (a + b) / 2; }
+const rays = all('.g3');
+/* налаштування, які власник міняє в адмінці: літера «ш», ціна адмінки, аванс, вхід у бриф, які запитання питаємо, посилання й знімки робіт */
+const O = { admN: 300, part: 30, q5: true, q6: true, in1: '#FF5A1F', in2: '#FFC928', urlV: 'https://vohnyk.co/', urlB: 'https://bornto.co/', urlS: 'https://shop.bornto.co/', picV: null, picB: null };
+let AW = 0; /* ширина адмінки збоку: сторінка на стільки вужча */
+let L = 'uk'; const t = k => L === 'en' ? EN[k] : UK[k], two = (uk, en) => L === 'en' ? en : uk;
+
+const A = { name: '', type: 0, pal: 0, adm: false };
+let picked = {}; /* picked: що людина сама вибрала в конструкторі */
+const shown = () => A.name.trim() || t('ph');
+const IMG = n => (window.IMGS && IMGS[n]) || `img/${n}.webp`;
+
+/* ---------- сайт ---------- */
+const app = $('app'), root = document.documentElement, slab = $('slab'), slab2 = $('slab2'), man = $('man');
+/* екран має два комплекти шарів: на одному сайт, який видно, на другому заздалегідь збирається наступний */
+const KEYS = ['paper', 'tone', 'bez', 'wire0', 'wire1', 'wire2', 'pic', 'clean', 'type', 'obj', 'ui', 'info', 'more', 'serv', 'site'], PAGES = ['info', 'more', 'serv', 'site'];
+const SETS = [0, 1].map(() => { const P = { el: Object.assign(document.createElement('div'), { className: 'set' }) }; for (const k of KEYS) { P[k] = document.createElement('div'); P[k].className = k === 'bez' ? 'bez' : 'ly ' + k.replace(/\d/, ''); P.el.append(P[k]); } PAGES.forEach(k => P[k].append(document.createElement('div'))); slab.insertBefore(P.el, slab.firstChild); return P; });
+let cur = 0, Q = null; const live = () => SETS[cur], spare = () => SETS[1 - cur];
+const PH1 = new Phone(slab), PH2 = new Phone(slab2), SAT = [new Phone($('sat0')), new Phone($('sat1'))];
+for (const p of WIDE.matches ? [PH1, PH2, ...SAT] : [PH1, PH2]) p.init();
+const ph = (n, c = '', st = '') => `<img class="${c}" style="${st}" src="${IMG(PALS[Q.pal].k + n)}" alt="" decoding="async">`;
+/* назва будь-якої довжини: рядки діляться лише між словами, і береться поділ, за якого літери найбільші */
+const cv = document.createElement('canvas').getContext('2d');
+function lines(b, w, h) {
+  const c = getComputedStyle(b), ls = parseFloat(c.letterSpacing) / parseFloat(c.fontSize) || 0, lh = parseFloat(c.lineHeight) / parseFloat(c.fontSize) || 1, q = b.dataset.n.trim().split(/\s+/); cv.font = `${c.fontWeight} 100px ${c.fontFamily}`;
+  const wd = x => cv.measureText(x).width / 100 + ls * x.length; let best = [0, [b.dataset.n]];
+  const go = (i, acc) => { if (i === q.length) { const f = Math.min(w / Math.max(...acc.map(wd)), h / (acc.length * lh)); if (f > best[0] * 1.04) best = [f, acc]; return; } if (acc.length < 4) for (let j = i + 1; j <= q.length; j++) go(j, [...acc, q.slice(i, j).join(' ')]); };
+  if (q.length < 9) go(0, []); else { const k = Math.ceil(q.length / 4); best[1] = []; for (let i = 0; i < q.length; i += k) best[1].push(q.slice(i, i + k).join(' ')); }
+  b.replaceChildren(...best[1].map(x => Object.assign(document.createElement('span'), { textContent: x })));
+}
+/* екрани в телефоні: справжній екран 420 × 912, 1em = 10 pt. рівні відступів ті самі, що на сторінці:
+   Screen inset-x 24, inset-bottom 32; Body gap 12; Card inset 16, list inset-y 4, list gap 8; Cell inset-x 16, inset-y 10, gap 10. кегль/рядок 34/40, 17/24, 15/20, кнопка 56, рядок шапки 44, іконка 24 */
+const sx0 = 24, sb = 32, bg0 = 12, ci = 16, cl0 = 8, ly0 = 4, cx0 = 16, cy0 = 10, cg = 10, inW = PW - 2 * sx0, HB = SAFE + 44, T0 = HB + bg0, CTA = 56, em = v => +(v / 10).toFixed(2) + 'em';
+const bx = (x, y, w, h) => `left:${em(x)};top:${em(y)};width:${em(w)};height:${em(h)}`;
+/* назва: w h = відведене місце, t = верх, b = низ (тоді коротший рядок притискається до вмісту під ним) */
+const nm = (n, w, h, o, c = '') => `<b class="nm ${c}" data-w="${w / 10}" data-h="${h / 10}" ${o.b ? `data-b="${o.b / 10}"` : `data-t="${o.t / 10}"`} data-n="${n}"></b>`;
+const tx = (s, x, y, c = 't15', st = '') => `<u class="${c}" style="left:${em(x)};top:${em(y)};${st}"><span class="t">${s}</span></u>`, tr = (s, r, y, c = 't15', st = '') => `<u class="${c}" style="right:${em(r)};top:${em(y)};${st}"><span class="t">${s}</span></u>`;
+const FULL = 'inset:0;width:100%;height:100%';
+const GOODS = [['ваза', 'vase', '1 200'], ['чашка', 'cup', '480'], ['миски', 'bowls', '960'], ['глек', 'jug', '1 450']];
+/* іконки стоять видимим краєм на лінії 24 */
+const BAG = '<svg viewBox="0 0 24 24" style="right:0"><path d="M8 8h15l-1 13H9zM12 8V7a3.5 3.5 0 0 1 7 0v1"/></svg>', USER = '<svg viewBox="0 0 24 24" style="right:0"><circle cx="15" cy="8" r="4"/><path d="M7 21c.6-4.600 3.600-7 8-7s7.400 2.400 8 7"/></svg>';
+const bar = (r = BAG, st = '') => `<i class="bar" style="${bx(sx0, SAFE, inW, 44)};${st}"><svg viewBox="0 0 24 24" style="left:0"><path d="M1 8h18M1 16h11"/></svg>${r}</i>`;
+const GW = (inW - cl0) / 2, GH = GW + ci * 2 + 44, gx = i => sx0 + (i % 2) * (GW + cl0), gy = (y, i) => y + (i >> 1) * (GH + cl0);
+const goods = y => GOODS.map((g, i) => `<i class="card" style="${bx(gx(i), gy(y, i), GW, GH)}"><i style="${bx(0, 0, GW, GW)};overflow:hidden">${ph(i, '', FULL)}</i></i>`).join('');
+const tags = y => GOODS.map((g, i) => tx(two(g[0], g[1]), gx(i) + ci, gy(y, i) + GW + ci, 't17') + tx(g[2] + ' ₴', gx(i) + ci, gy(y, i) + GW + ci + 24, 't15', 'opacity:.74')).join('');
+const cta = (s, st = '') => `<i class="cta mid" style="left:${em(sx0)};right:${em(sx0)};bottom:${em(sb)};height:${em(CTA)};${st}"><span class="t t17">${s}</span></i>`;
+const product = (p, i, name, price, text) => `<i style="${bx(0, 0, PW, PW)};overflow:hidden">${ph(i, '', FULL)}</i>` + bar(BAG, `color:${p.fg}`) + tx(name, sx0, PW + 24, 't34') + tr(price + ' ₴', sx0, PW + 24, 't34') + tx(text, sx0, PW + 24 + 40 + bg0, 't17', 'opacity:.78') + cta(two('у кошик', 'add to cart'), `background:${p.dk};color:${p.lt}`);
+
+/* збирає сайт q = {n, type, pal} на комплекті P */
+function draw(P, q) {
+  Q = q; const p = PALS[q.pal], sty = p.f, n = esc(q.n), T = q.type, CT = PH - sb - CTA;
+  const v = T === 2 ? { bg: p.dk, fg: p.lt, ac: p.field, on: p.word } : T === 1 || sty === 'book' ? { bg: p.lt, fg: p.dk, ac: p.dk, on: p.lt } : p;
+  P.el.className = 'set f-' + sty; P.T = T; for (const k of ['bg', 'fg', 'ac', 'on']) P.el.style.setProperty('--' + k, v[k]);
+  P.obj.innerHTML = P.clean.innerHTML = '';
+  const line3 = two('посуд<br>ручної<br>роботи', 'hand<br>made<br>tableware'), W = (x, y, w, h, q) => ['r', x, y, w, h, q], head = [['l', sx0 + 1, SAFE + 18, 18], ['l', sx0 + 1, SAFE + 26, 11], ['r', PW - sx0 - 24, SAFE + 10, 24, 24]], foot = s => [['r', sx0, CT, inW, CTA, 1], ['c', PW / 2, CT + 33, s], ['m', 0, CT - 14, sx0, '24']];
+  if (T === 0) {
+    if (sty === 'book') {
+      const bk = bx(sx0, T0, inW, 480) + ';border-radius:18.6em 18.6em 2.4em 2.4em;overflow:hidden', im = FULL + ';object-position:50% 66%';
+      P.pic.innerHTML = `<i style="${bk}">${ph('h', '', im)}</i>`; P.clean.innerHTML = `<i style="${bk}">${ph('c', '', im)}</i>`; P.obj.innerHTML = `<i style="${bk}">${ph('f', '', im)}</i>`;
+      P.type.innerHTML = nm(n, inW, 104, { t: T0 + 480 + bg0 }, 'c') + `<u class="t17 under" style="left:${em(sx0)};right:${em(sx0)};text-align:center"><span class="t">${two('посуд ручної роботи', 'handmade tableware')}</span></u>`;
+    } else {
+      P.pic.innerHTML = ph('h', 'full'); P.clean.innerHTML = ph('c', 'full'); P.obj.innerHTML = ph('f', 'full');
+      P.type.innerHTML = nm(n, inW, sty === 'loud' ? 190 : 226, { t: T0 }) + `<u class="t17 under" style="left:${em(sx0)}"><span class="t">${line3}</span></u>`;
+    }
+    P.ui.innerHTML = bar() + cta(two('дивитися серію', 'see the series'));
+    wire(P, [['x', 0, 0, PW, PH]], [['b', sx0, T0 + 6, 250, 84], ['b', sx0, T0 + 108, 316, 84], ['b', sx0, 338, 62, 10], ['b', sx0, 362, 70, 10], ['b', sx0, 386, 66, 10], ['t', sx0, T0 - 4, two('назва', 'name')], ['t', sx0, 424, two('одне речення', 'one line')]], [...head, ...foot(two('головна кнопка', 'main button')), ['v', 60, 560, CT, two('сюди дістає великий палець', 'easy to reach with a thumb')]]);
+  } else if (T === 1) {
+    const y = 180 + bg0, g = y + 44 + bg0;
+    P.pic.innerHTML = goods(g);
+    P.type.innerHTML = nm(n, inW, 68, { b: 180 }) + `<u class="t17 tabs" style="left:${em(sx0)};top:${em(y + 10)}"><span class="t">${two('усе', 'all')}</span><span class="t">${two('вази', 'vases')}</span><span class="t">${two('чашки', 'cups')}</span><span class="t">${two('миски', 'bowls')}</span></u>` + tags(g);
+    P.ui.innerHTML = bar() + cta(`${two('кошик', 'cart')} 2 · 2 650 ₴`);
+    wire(P, [0, 1, 2, 3].flatMap(i => [W(gx(i), gy(g, i), GW, GH, 1), ['x', gx(i), gy(g, i), GW, GW]]), [['b', sx0, T0, 240, 50], ...[0, 1, 2, 3].map(i => ['b', sx0 + i * 68, y + 16, 48, 11]), ...[0, 1, 2, 3].flatMap(i => [['b', gx(i) + ci, gy(g, i) + GW + ci + 7, 62, 11], ['b', gx(i) + ci, gy(g, i) + GW + ci + 29, 44, 10]]), ['t', sx0, T0 - 6, two('назва', 'name')]], [...head, ...foot(two('кошик завжди поруч', 'the cart stays close')), ['m', sx0 + GW, g + 100, cl0, '8'], ['m', 0, g + 100, sx0, '24']]);
+  } else {
+    const c = [30, 38, 33, 52, 47, 68, 61, 84], ch = 248, y0 = 180 + bg0, l0 = y0 + ch + bg0, ce = 64, X = i => sx0 + ci + i * (inW - 2 * ci) / 7, Y = v => y0 + ch - ci - v * 1.4, pts = c.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`), R = i => l0 + ly0 + i * (ce + cl0);
+    P.pic.innerHTML = `<i class="card" style="${bx(sx0, y0, inW, ch)}"></i><svg viewBox="0 0 ${PW} ${PH}" style="position:absolute;inset:0;width:100%;height:100%"><path d="M${pts.join('L')}L${X(7)} ${y0 + ch - ci}L${X(0)} ${y0 + ch - ci}Z" fill="var(--ac)" opacity=".16"/><path d="M${pts.join('L')}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(7)}" cy="${Y(84)}" r="5" fill="var(--ac)"/></svg><i class="card" style="${bx(sx0, l0, inW, 2 * ly0 + 4 * ce + 3 * cl0)}"></i>` + GOODS.map((g, i) => `<i class="card th" style="${bx(sx0 + cx0, R(i) + cy0, 44, 44)}">${ph(i, '', FULL)}</i>`).join('');
+    const st = [['зібрано', 'packed'], ['у дорозі', 'on the way'], ['нове', 'new'], ['зібрано', 'packed']];
+    P.type.innerHTML = nm(n, inW, 68, { b: 180 }) + tx(two('виторг за тиждень', 'revenue this week'), sx0 + ci, y0 + ci, 't15', 'opacity:.74') + tx('184 200 ₴', sx0 + ci, y0 + ci + 20, 't34') + GOODS.map((g, i) => tx(two(g[0], g[1]), sx0 + cx0 + 44 + cg, R(i) + cy0, 't17') + tx(`№ ${1042 - i}`, sx0 + cx0 + 44 + cg, R(i) + cy0 + 24, 't15', 'opacity:.74') + tr(two(...st[i]), sx0 + cx0, R(i) + 22)).join('');
+    P.ui.innerHTML = bar(USER) + cta(two('створити замовлення', 'new order'));
+    wire(P, [W(sx0, y0, inW, ch, 1), ['x', sx0, y0, inW, ch], W(sx0, l0, inW, 2 * ly0 + 4 * ce + 3 * cl0, 1)], [['b', sx0, T0, 240, 50], ['b', sx0 + ci, y0 + ci + 5, 124, 10], ['b', sx0 + ci, y0 + ci + 26, 150, 28], ...[0, 1, 2, 3].flatMap(i => [['b', sx0 + 70, R(i) + 17, 80, 11], ['b', sx0 + 70, R(i) + 39, 46, 9]]), ['t', sx0, T0 - 6, two('назва', 'name')]], [...head, ...[0, 1, 2, 3].map(i => W(sx0 + cx0, R(i) + cy0, 44, 44, 1)), ...foot(two('головна дія', 'main action')), ['m', 0, y0 + 120, sx0, '24']]);
+  }
+  /* друга сторінка: виїжджає знизу в сцені «рух» */
+  const dark = T === 2, m = P.more.firstElementChild;
+  m.style.cssText = `position:absolute;inset:0;background:${dark ? 'color-mix(in srgb,var(--fg) 7%,var(--bg))' : p.lt};color:${dark ? p.lt : p.dk}` + (dark ? '' : `;--fg:${p.dk};--bg:${p.lt}`);
+  const jug = [two('глек', 'jug'), '1 450', two('ліплений вручну, глазур двічі<br>обпалена. вміщує літр молока.', 'shaped by hand, glazed and<br>fired twice. holds a litre of milk.')];
+  m.innerHTML = T === 1 ? product(p, 3, ...jug) : bar(dark ? USER : BAG) + tx(dark ? two('склад', 'stock') : two('нова серія', 'new series'), sx0, T0, 't34') + goods(T0 + 40 + bg0) + tags(T0 + 40 + bg0) + cta(dark ? two('додати товар', 'add an item') : two('уся серія', 'the whole series'), dark ? '' : `background:${p.dk};color:${p.lt}`);
+  steps(P, q, p, v);
+  fitSet(P);
+}
+/* сторінки для кроків 1, 4 і 5: бриф, сервіси й відкритий сайт. це показ, справжніх компаній і чисел тут немає */
+const LN = (d, x, y, s = 24) => `<svg class="ln" viewBox="0 0 24 24" style="${bx(x, y, s, s)}"><path d="${d}"/></svg>`;
+function steps(P, q, p, v) {
+  const T = q.type, h = 96, nh = 72, skin = (e, bg, fg, ac) => { e.style.cssText = `position:absolute;inset:0;background:${bg};color:${fg};--bg:${bg};--fg:${fg};--ac:${ac}`; return e; }, y0 = T0 + 40 + bg0, Y = i => y0 + i * (h + cl0), row = (i, s) => `<i class="card" style="${bx(sx0, Y(i), inW, h)};--cr:1.6em">${s}</i>`;
+  const info = [['назва', 'name', esc(q.n)], ['справа', 'what you do', two('посуд ручної роботи', 'handmade tableware')], ['мета сайту', 'goal of the site', T === 2 ? two('вести замовлення', 'run the orders') : T ? two('продавати онлайн', 'sell online') : two('отримувати заявки', 'get requests')], ['характер', 'character', { calm: two('спокійний', 'calm'), loud: two('сміливий', 'bold'), book: two('ніжний', 'tender') }[p.f]], ['тип сайту', 'type of site', two(TYPES[T].uk, TYPES[T].en)]];
+  skin(P.info.firstChild, p.lt, p.dk, p.dk).innerHTML = bar(USER) + tx(two('про бренд', 'about the brand'), sx0, T0, 't34') + info.map((r, i) => row(i, tx(two(r[0], r[1]), ci, 24, 't15', 'opacity:.74') + `<u class="t17 val${i ? '' : ' own'}" style="left:${em(ci)};right:${em(ci)};top:${em(47)}"><span class="t">${r[2]}</span></u>`)).join('') + cta(two('далі', 'next'), `background:${p.dk};color:${p.lt}`);
+  P.vals = [...P.info.querySelectorAll('.val')];
+  const G = { d: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18', m: 'M4 6h16v12H4zM4 7l8 6l8-6', c: 'M3 6h18v12H3zM3 10h18M7 14.500h4', b: 'M4 8l8-4l8 4v8l-8 4l-8-4zM4 8l8 4l8-4M12 12v8', s: 'M5 20v-7M12 20V4M19 20v-11', a: 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4' };
+  const sv = [['d', 'домен', 'domain', 'на вашому акаунті', 'in your account'], ['m', 'заявки', 'requests', 'приходять вам на пошту', 'come to your email'], ['c', 'оплата', 'payments', 'карткою на сайті', 'by card on the site'], ['b', 'доставка', 'delivery', 'людина обирає спосіб', 'people pick the way'], ['s', 'статистика', 'statistics', 'видно, що дивляться', 'see what people view'], ['a', 'адмінка', 'admin panel', 'міняєте тексти й ціни самі', 'edit texts and prices yourself']];
+  skin(P.serv.firstChild, p.lt, p.dk, p.mid).innerHTML = bar(USER) + tx(two('підключення', 'connections'), sx0, T0, 't34') + sv.map((r, i) => row(i, LN(G[r[0]], ci, 36) + tx(two(r[1], r[2]), ci + 24 + 12, 24, 't17') + tx(two(r[3], r[4]), ci + 24 + 12, 49, 't15', 'opacity:.74') + `<i class="sw" style="${bx(inW - ci - 56, 32, 56, 32)}"><i></i><b></b></i>`)).join('') + cta(two('запустити сайт', 'launch the site'), `background:${p.dk};color:${p.lt}`);
+  P.sws = [...P.serv.querySelectorAll('.sw')].map(e => [e.firstChild, e.lastChild]);
+  /* крок 5: той самий сайт у браузері, під адресним рядком */
+  const no = [['нова заявка', 'a new request', 'з форми на вашому сайті', 'from the form on your site'], ['нове замовлення', 'a new order', 'з вашого магазину', 'from your store'], ['нове замовлення', 'a new order', 'уже у вашому кабінеті', 'already in your account']][T], CH = 112, off = CH - HB + 48;
+  skin(P.site.firstChild, v.bg, v.fg, v.ac).style.setProperty('--on', v.on);
+  P.site.firstChild.innerHTML = `<i style="${bx(0, off, PW, PH - off)};overflow:hidden"></i><i style="${bx(0, 0, PW, CH)};background:${p.lt};color:${p.dk};--fg:${p.dk};--bg:${p.lt}"><i class="card mid" style="${bx(sx0, 58, inW, 42)};--cr:1.4em">${LN('M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', ci, 11, 20)}<span class="t t17">${two('ваш домен', 'your domain')}</span></i></i><i style="${bx(0, CH - 3, PW, 3)};background:${p.mid};transform-origin:0 50%"></i><i class="card" style="${T === 0 && p.f === 'book' ? bx(sx0 + bg0, off + T0 + 480 - bg0 - nh, inW - 2 * bg0, nh) : bx(sx0, PH - sb - CTA - bg0 - nh, inW, nh)};--cr:2em;background:${p.lt};color:${p.dk};box-shadow:0 1em 3em rgba(0,0,0,.24)"><i style="${bx(ci, 16, 40, 40)};border-radius:50%;background:${p.mid};color:${p.lt}">${LN(G.m, 9, 9, 22)}</i>${tx(two(no[0], no[1]), ci + 52, 12, 't17') + tx(two(no[2], no[3]), ci + 52, 37, 't15', 'opacity:.74')}</i>`;
+  P.go = [0, 2, 3].map(i => P.site.firstChild.children[i]);
+}
+/* екран адмінки: поля сторінки, які власник міняє сам */
+const panel = p => { const h = 96, y = T0 + 40 + bg0, r = [['назва', 'name', esc(Q.n)], ['підпис', 'caption', two('посуд ручної роботи', 'handmade tableware')], ['ціна вази', 'vase price', '1 200 ₴'], ['кнопка', 'button', two('дивитися серію', 'see the series')], ['фото', 'photo', two('ваза на столі', 'a vase on a table')]];
+  return bar(USER) + tx(two('адмінка', 'admin'), sx0, T0, 't34') + r.map((x, i) => `<i class="card" style="${bx(sx0, y + i * (h + cl0), inW, h)}">${tx(two(x[0], x[1]), ci, 24, 't15', 'opacity:.74') + `<u class="t17 val" style="left:${em(ci)};right:${em(ci + 36)};top:${em(47)}"><span class="t">${x[2]}</span></u>` + LN('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4', inW - ci - 24, 36)}</i>`).join('') + cta(two('зберегти', 'save'), `background:${p.dk};color:${p.lt}`); };
+/* сусідні екрани в конструкторі: такі самі телефони, лише на комп'ютері */
+function sats() { if (!WIDE.matches) return; if (mixing) SAT.forEach((s, i) => { if (!satOn[i]) return; const e = s.el.firstElementChild, c = e.cloneNode(true); e.after(c); dissolve(c, 1, 0, () => c.remove()); }); Q = { n: shown(), ...A }; const p = PALS[A.pal], [a, b] = SAT.map(x => x.el.firstElementChild); a.style.cssText = b.style.cssText = `background:${p.lt};color:${p.dk};--fg:${p.dk};--bg:${p.lt}`; a.innerHTML = A.adm && !A.type ? panel(p) : product(p, 0, two('ваза', 'vase'), '1 200', two('чорна глина з білими цятками.<br>висота 28 см.', 'black clay with white specks.<br>28 cm tall.')); b.innerHTML = ph('h', 'full') + bar(BAG, `color:${p.fg}`) + cta(two('дивитися серію', 'see the series'), `background:${p.ac};color:${p.on}`); }
+/* у фіналі поруч із запрошенням до брифу стоїть готовий сайт людини */
+function wire(P, ...lay) {
+  /* структура трьома шарами: зображення, тексти, кнопки з розмірами */
+  const f = { r: ([x, y, w, h, q]) => `<rect class="${q ? 'f' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h > 900 ? 62 : h === 56 ? 28 : h < 50 ? 6 : 24}"/>`, x: ([x, y, w, h]) => `<path opacity=".22" d="M${x + (h > 900 ? 18 : 7)} ${y + (h > 900 ? 18 : 7)}L${x + w - (h > 900 ? 18 : 7)} ${y + h - (h > 900 ? 18 : 7)}M${x + w - (h > 900 ? 18 : 7)} ${y + (h > 900 ? 18 : 7)}L${x + (h > 900 ? 18 : 7)} ${y + h - (h > 900 ? 18 : 7)}"/>`,
+    b: ([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(8, h / 2)}" fill="#0E0805" fill-opacity="${h > 20 ? .86 : .34}" stroke="none"/>`, l: ([x, y, w]) => `<path d="M${x} ${y}h${w}" stroke-width="2"/>`, t: ([x, y, s]) => `<text x="${x}" y="${y}">${s}</text>`, c: ([x, y, s]) => `<text x="${x}" y="${y}" text-anchor="middle" style="fill:#0E0805;font-size:17px">${s}</text>`,
+    m: ([x, y, w, s]) => `<path class="n" d="M${x} ${y}h${w}M${x + .5} ${y - 5}v10M${x + w - .5} ${y - 5}v10"/><text class="n" x="${x ? x + w / 2 : x + w + 5}" y="${x ? y - 10 : y + 6}" text-anchor="${x ? 'middle' : 'start'}">${s}</text>`, v: ([x, y, y2, s]) => `<path class="n" d="M${x} ${y}V${y2}M${x - 5} ${y}h10M${x - 5} ${y2}h10"/><text class="n" x="${x + 10}" y="${(y + y2) / 2 + 4}">${s}</text>` };
+  lay.forEach((q, i) => P['wire' + i].innerHTML = '<svg viewBox="0 0 420 912">' + q.map(([k, ...a]) => f[k](a)).join('') + '</svg>');
+}
+/* назва в сайті: найбільша, яка влазить у відведене місце */
+function fitSet(P, u = U) {
+  const f0 = u * 10;
+  P.type.querySelectorAll('.nm').forEach(b => { b.style.fontSize = '100px'; b.style.width = ''; lines(b, +b.dataset.w, +b.dataset.h); optical(b, b.classList.contains('c')); const w = inkW(b), h = b.offsetHeight; if (!w) return;
+    let f = Math.min(b.dataset.w * f0 / w, b.dataset.h * f0 / h) * 100; f = settle(b, f, b.dataset.w * f0); const d = b.dataset, y = d.b ? d.b * f0 - h * f / 100 : d.t * f0; b.style.fontSize = f + 'px'; b.style.left = 2.4 * f0 + 'px'; b.style.top = y + 'px'; if (b.classList.contains('c')) b.style.width = 37.2 * f0 + 'px';
+    const u = b.parentNode.querySelector('.under'); if (u) u.style.top = y + h * f / 100 + 1.2 * f0 + 'px'; });
+  if (P.go) { P.go[0].innerHTML = ['pic', 'type', 'obj', 'ui'].map(k => `<i style="inset:0;overflow:hidden">${P[k].innerHTML}</i>`).join(''); P.info.querySelector('.own .t').textContent = Q && P.type.querySelector('.nm')?.dataset.n || ''; }
+}
+/* великі слова сцен. на телефоні все стоїть на одній осі, на комп'ютері слово й телефон поруч */
+const fitHero = b => WIDE.matches ? fit(b, VW * .54, VH - (228 + 80), 440) : fit(b, VW - 48, Math.min(VW * .4, VH * .19), 200);
+function fitWords() { all('.big:not(.mine)').forEach(b => { const s = $(b.parentNode.id.replace('b-', 'f-')).querySelector('.step'), sh = s ? s.offsetHeight : 0; if (s) { b.parentNode.classList.add('sb'); b.parentNode.style.setProperty('--steph', sh + 'px'); } return WIDE.matches ? fit(b, VW * (b.parentNode.id === 'b-born' ? .47 : .5), VH - Math.max(402, sh + 180), 440) : fit(b, VW - 48, VW * .3, 200); }); HERO.dataset.n = t('big'); fitHero(HERO); fork(); }
+/* «ш» для кожного кольору. усі намальовані однаково: світло згори ліворуч, три тони, товщина йде праворуч угору.
+   поле малюнка 795 × 700, рядок стоїть на y = 0, стовпчики там само, де в літери */
+const SHA = (() => {
+  const DX = 34, DY = -25;
+  /* брусок: перед, правий бік, верх */
+  const box = (x, y, w, h, [f, s, t], dx = DX, dy = DY) => `<path fill="${s}" d="M${x + w} ${y}l${dx} ${dy}v${h}l${-dx} ${-dy}z"/><path fill="${t}" d="M${x} ${y}l${dx} ${dy}h${w}l${-dx} ${-dy}z"/><path fill="${f}" d="M${x} ${y}h${w}v${h}h${-w}z"/>`;
+  /* кругла форма: та сама лінія, зсунута вглиб */
+  const deep = (d, a, side, n = 9) => { let r = ''; for (let i = n; i; i--) r += `<path d="${d}" ${a} transform="translate(${(DX * i / n).toFixed(1)} ${(DY * i / n).toFixed(1)})"/>`; return `<g ${side}>${r}</g>`; };
+  const ln = (d, w, c, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o < 1 ? ` opacity="${o}"` : ''}/>`;
+  /* виделка */
+  const FK = 'M44-150L51-552A50 50 0 0 1 151-552L160-190A74 74 0 0 0 308-190L315-552A50 50 0 0 1 415-552L422-190A74 74 0 0 0 570-190L579-552A50 50 0 0 1 679-552L686-150C686-56 636 0 552 0L472 0C440 0 420 18 422 52L431 176A66 66 0 0 1 299 176L308 52C310 18 290 0 258 0L178 0C94 0 44-56 44-150Z';
+  const fork = deep(FK, '', 'fill="#7C8791"') + `<path fill="#EEF2F5" d="${FK}"/>` + ln('M80-540L74-165C74-80 118-32 180-32', 16, '#fff') + ln('M345-540L340-215M609-540L602-215', 16, '#fff') + ln('M650-520L656-160C656-90 616-32 556-32', 14, '#C6CED6') + ln('M365 60L365 170', 22, '#fff');
+  /* картопля фрі */
+  const FC = ['#F9CF6B', '#D58E2C', '#FFEBB4'], fr = (x, h, r) => `<g transform="rotate(${r} ${x + 50} 0)">${box(x, -h, 100, h - 60, FC)}${ln(`M${x + 24}-${h - 90}v${h * .3}M${x + 62}-${h - 190}v${h * .2}`, 8, '#E9B044')}</g>`;
+  const fry = fr(48, 585, -3) + fr(322, 535, 1.500) + fr(588, 560, 3) + box(24, -98, 690, 98, FC) + ln('M90-62h180M400-36h210', 8, '#E9B044');
+  /* кубики конструктора: звичайні, без жодного напису */
+  const RD = ['#F0503A', '#B92E1D', '#FF8570'], BL = ['#2F74F0', '#1B4DB0', '#74A6FF'], YL = ['#FFC42E', '#D08F00', '#FFE08A'], GR = ['#22A75D', '#137340', '#66D394'];
+  const pin = (x, y, [f, s, t]) => `<path fill="${s}" d="M${x} ${y}v-20h46v20a23 8 0 0 1-46 0z"/><path fill="${f}" d="M${x} ${y}v-20h32v27a23 8 0 0 1-32-7z"/><ellipse fill="${t}" cx="${x + 23}" cy="${y - 20}" rx="23" ry="8"/>`;
+  const br = (x, y, w, h, c) => box(x, y, w, h, c) + `<path fill="${c[2]}" opacity=".55" d="M${x} ${y}h${w}v7h${-w}z"/>`, stud = (x, y, c) => pin(x + 17, y - 9, c) + pin(x + 80, y - 9, c);
+  const col = (x, a) => a.map((c, i) => br(x, -118 - 142 * (i + 1), 126, 142, c)).join('') + stud(x, -118 - 142 * a.length, a.at(-1));
+  const toy = br(28, -118, 684, 118, GR) + pin(208, -127, GR) + pin(272, -127, GR) + pin(466, -127, GR) + pin(530, -127, GR) + col(38, [YL, RD, BL]) + col(308, [BL, YL, RD]) + col(576, [RD, BL, YL]);
+  /* морозиво на паличках */
+  const PB = 'M96-520V-70H642V-520M369-520V-70', st = x => `<path fill="#B98142" d="M${x + 12}-40h52V150a26 26 0 0 1-52 0z"/><path fill="#EBC189" d="M${x}-40h52V156a26 26 0 0 1-52 0z"/>`;
+  const pop = st(204) + st(478) + deep(PB, '', 'fill="none" stroke="#8E0F2C" stroke-width="124" stroke-linecap="round" stroke-linejoin="round"') + ln(PB, 124, '#DB2348') + ln('M66-510V-330M339-510V-330M612-510V-330', 20, '#FF9DB0') + ln('M66-270v6M339-270v6M612-270v6', 20, '#FF9DB0') + ln('M70-60c0 20 10 28 28 28h150', 16, '#FF9DB0', .8);
+  /* кактус у горщику */
+  const CA = 'M100-500V-215Q100-78 236-78H502Q638-78 638-215V-500M369-520V-60';
+  const pot = `<path fill="#A9441F" d="M505 14l26-20-24 150-24 20z"/><path fill="#E0703C" d="M233 14h272l-24 150h-224z"/><path fill="#A9441F" d="M519-34l26-20v50l-26 20z"/><path fill="#F59A6B" d="M219-34l26-20h300l-26 20z"/><path fill="#EC8250" d="M219-34h300v50h-300z"/>`;
+  const thorn = [[100, -450], [100, -330], [369, -450], [369, -330], [369, -210], [638, -450], [638, -330], [236, -78], [502, -78]].map(([x, y]) => `M${x - 13} ${y - 11}l13 11l13-11M${x} ${y}v-17`).join('');
+  const bud = (x, y) => [0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - 26}" rx="17" ry="26" fill="#FF5C8A" transform="rotate(${a} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="14" fill="#FFD23F"/>`;
+  const cactus = deep(CA, '', 'fill="none" stroke="#0F5B33" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"') + ln(CA, 122, '#1F8F4E') + ln('M62-500V-215Q62-42 236-42M331-520V-125M600-500V-250', 12, '#5CC47F') + ln('M676-500V-215Q676-42 502-42M407-520V-125M138-500V-250', 12, '#14693B') + ln(thorn, 7, '#EAF7D8') + pot + bud(112, -572) + bud(650, -572);
+  /* крейдочки */
+  const cr = (x, h, [f, s, t]) => { const y = -h; return `<path fill="${f}" d="M${x + 34} ${y}h46l34 92h-114z"/><path fill="${s}" d="M${x + 62} ${y}h18l34 92h-34z"/><path fill="${f}" d="M${x} ${y + 92}h114V-60h-114z"/><path fill="${s}" d="M${x + 80} ${y + 92}h34V-60h-34z"/><path fill="${t}" d="M${x + 14} ${y + 104}h14V-60h-14z"/><path fill="#fff" opacity=".9" d="M${x} ${y + 150}h114v18h-114zM${x} ${y + 182}h114v8h-114z"/>`; };
+  const VI = ['#6A3AD8', '#4720A0', '#A98BF2'], PK = ['#FF4F87', '#C4245A', '#FF9CBC'], OR = ['#FF8A1F', '#C75E00', '#FFC07A'], TL = ['#12A594', '#0A6E62', '#5FD6C8'];
+  const wax = cr(46, 590, VI) + cr(314, 560, PK) + cr(582, 590, OR) + `<path fill="${TL[0]}" d="M28-114H700L752-82V-32L700 0H28z"/><path fill="${TL[1]}" d="M28-34H752L700 0H28z"/><path fill="${TL[2]}" d="M28-100H690v14H28z"/><path fill="#fff" opacity=".9" d="M480-114h18v114h-18zM512-114h8v114h-8z"/>`;
+  return { fork, fry, toy, pop, cactus, wax };
+})();
+/* «ш» у слові «швидкого» = малюнок палітри. міняється разом із кольором, м'яко. для читачів екрана й пошуку слово стоїть цілим у прихованому h1 */
+let forked = false;
+const shape = k => `<g transform="translate(26 0)">${SHA[k]}</g>`;
+function fork() {
+  const s = [...HERO.children].find(x => x.textContent.includes('ш')); if (!s) return; const c = getComputedStyle(HERO), k = PALS[A.pal].sh; cv.font = `${c.fontWeight} 100px ${c.fontFamily}`;
+  s.dataset.w = s.textContent; if (!SHA[k]) return;
+  s.innerHTML = esc(s.dataset.w).replace('ш', `<svg class="fork${forked ? '' : ' in'}" data-k="${k}" style="width:${(cv.measureText('ш').width / 100).toFixed(4)}em" viewBox="0 -700 795 700" preserveAspectRatio="none"><g>${shape(k)}</g></svg>`); forked = true;
+}
+/* кольори змінилися: новий малюнок проступає на місці старого */
+function reshape() {
+  const k = PALS[A.pal].sh, e = HERO.querySelector('.fork'); if (e && e.dataset.k === k) return; if (!e || !SHA[k]) { const s = [...HERO.children].find(x => x.dataset.w); if (s) { s.textContent = s.dataset.w; fork(); } return; }
+  e.dataset.k = k; e.classList.remove('in'); const n = document.createElementNS('http://www.w3.org/2000/svg', 'g'); n.innerHTML = shape(k); const old = [...e.children]; e.append(n);
+  if (calm.matches) { old.forEach(x => x.remove()); return; }
+  old.forEach(x => x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}).then(() => x.remove())); n.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 90, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' });
+}
+/* видимий край великих літер стоїть на лінії відступу. поля літери міряємо по намальованих пікселях, бо measureText у Safari їх не віддає */
+const pen = Object.assign(document.createElement('canvas'), { width: 260, height: 200 }).getContext('2d', { willReadFrequently: true }), INK = {};
+function bearing(c, ch) { /* [ліворуч, праворуч] у частках кегля */
+  const font = `${c.fontWeight} 100px ${c.fontFamily}`, k = font + ch + (document.fonts?.check?.(font, ch) ?? ''); if (INK[k]) return INK[k];
+  pen.clearRect(0, 0, 260, 200); pen.font = font; pen.fillText(ch, 60, 130); const w = pen.measureText(ch).width, d = pen.getImageData(0, 0, 260, 200).data; let l = 260, r = -1;
+  for (let x = 0; x < 260; x++) for (let y = 0; y < 200; y++) if (d[(y * 260 + x) * 4 + 3] > 110) { l = Math.min(l, x); r = Math.max(r, x); }
+  return INK[k] = r < 0 ? [0, 0] : [(l - 60) / 100, (60 + w - r - 1) / 100];
+}
+function optical(b, mid) { const c = getComputedStyle(b), ls = parseFloat(c.letterSpacing) / parseFloat(c.fontSize) || 0; for (const s of b.children) { const q = [...s.textContent.trim()]; if (!q.length) continue; const l = bearing(c, q[0])[0], r = bearing(c, q.at(-1))[1]; s._x = l + r + ls; s.style.marginLeft = mid ? 'auto' : (-l).toFixed(3) + 'em'; s.style.marginRight = mid ? 'auto' : ''; s.style.left = mid ? ((r + ls - l) / 2).toFixed(3) + 'em' : ''; } }
+/* ширина самих літер, без невидимих полів */
+const inkW = b => { const f = parseFloat(getComputedStyle(b).fontSize); return Math.max(...[...b.children].map(s => s.offsetWidth - (s._x || 0) * f)); };
+function fit(b, w, h, max) { b.style.fontSize = '100px'; if (b.dataset.n) lines(b, w, h); const k = [...b.children]; if (!k.length) return; optical(b, !WIDE.matches); k.forEach(s => s.style.width = 'max-content'); const cw = inkW(b), ch = k.reduce((a, s) => a + s.offsetHeight, 0); if (cw) settle(b, Math.min(w / cw * 100, h / ch * 100, max), w); }
+/* дрібний кегль того самого шрифту ширший, тому ширину звіряємо ще раз */
+function settle(b, f, w) { b.style.fontSize = f + 'px'; const q = inkW(b); if (q > w + .5) b.style.fontSize = (f *= w / q * .998) + 'px'; return f; }
+
+let priceN = 0, priceR = 0;
+function price() { /* ціна добігає до нового значення */
+  const T = TYPES[A.type], N = T.n + (A.adm && !A.type ? O.admN || 0 : 0), e = $('price'), f = v => '$' + String(Math.round(v)).replace(/\B(?=(\d{3})+$)/, L === 'en' ? ',' : ' '); cancelAnimationFrame(priceR);
+  e.className = T.n ? '' : 'w'; if (!T.n) { e.textContent = two(T.pUk, T.pEn); return; }
+  const a = priceN || N, t0 = performance.now(); priceN = N; if (a === N || calm.matches) { e.textContent = f(N); return; }
+  const go = n => { const q = cl((n - t0) / 500); e.textContent = f(mix(a, N, 1 - (1 - q) ** 3)); if (q < 1) priceR = requestAnimationFrame(go); }; go(t0);
+}
+/* кольори сторінки, слова й панель; усе тут дешеве, бо розкладку екрана вже зібрано */
+function colours() {
+  const p = PALS[A.pal], T = TYPES[A.type];
+  for (const k of ['bg', 'fg', 'ac', 'on', 'field', 'word', 'dk', 'lt', 'mid']) root.style.setProperty('--' + k, p[k]);
+  $('opt').classList.toggle('no', A.type !== 0); $('adm').checked = !!A.adm;
+  $('pre').textContent = A.adm && !A.type && !O.admN ? two('адмінка окремо', 'admin panel extra') : two(T.preUk, T.preEn); price(); $('inc').textContent = two(T.incUk, T.incEn);
+  all('#types input').forEach((e, i) => e.checked = i === A.type); all('#pals input').forEach((e, i) => e.checked = i === A.pal);
+  last1 = ''; save();
+}
+/* єдина воронка: написати нам можна лише наприкінці брифу, тож усі кнопки ведуть у нього, на те місце, де людина зупинилася */
+function ends() {
+  const s = BR.state().step;
+  $('byeT').textContent = s > 7 ? two('сподобалося? ваші три сайти чекають на вас вище.', 'like what you see? your three sites are waiting above.') : t('byeT');
+  all('.tobrief').forEach(e => e.textContent = s > 7 ? two('до моїх макетів', 'to my designs') : s ? two('продовжити бриф', 'continue the brief') : two('почати бриф', 'start the brief'));
+}
+const toBrief = (e, set) => { e.preventDefault(); stop(); BR.start(set); const y = at.brief.a + 1; goTo(y, Math.abs(scrollY - y) < VH * 2.4); };
+/* те, чого зараз не видно, оновлюється, коли рух закінчився */
+let lateDue = false;
+function late() {
+  lateDue = false; app.className = 'f-' + PALS[A.pal].f;
+  ends(); BR.fresh(); sats();
+}
+function controls() {
+  const seg = (id, list, f2) => { const f = $(id), keep = [...f.children].filter(e => e.tagName !== 'LABEL'); f.replaceChildren(...keep); list.forEach((x, i) => { const l = document.createElement('label'); l.innerHTML = `<input type="radio" name="${id}" id="${id}${i}" value="${i}"><span></span>`; f2 ? f2(l, x) : l.lastChild.textContent = two(x.uk, x.en); f.append(l); }); };
+  seg('types', TYPES);
+  seg('pals', PALS, (l, p) => { l.lastChild.style.cssText = `--c1:${p.field};--c2:${p.mid}`; l.firstChild.setAttribute('aria-label', two(p.uk, p.en)); });
+  seg('tees', TEES, (l, p) => { l.lastChild.style.cssText = `--c:${p.c}`; l.firstChild.setAttribute('aria-label', two(p.uk, p.en)); }); $('tees' + tee).checked = true;
+}
+/* знімки наступної палітри мають бути готові до оберту */
+const got = {}; const ready = i => got[i] ??= Promise.all(['h', 'c', 'f', 0, 1, 2, 3].map(n => { const m = new Image(); m.src = IMG(PALS[i].k + n); return m.decode().catch(() => {}); }));
+
+/* футболка на людині: нова плавно проявляється поверх старої */
+let tee = 0, teeU = false;
+function setTee(i, first) { if (i === tee && !first) return; tee = i; const [a, b] = man.children, r = $('tees' + i); if (r) r.checked = true;
+  if (first || calm.matches) { a.src = IMG('tee-' + TEES[i].k); b.hidden = true; return; }
+  const im = new Image(); im.src = IMG('tee-' + TEES[i].k); im.decode().catch(() => {}).then(() => { if (tee !== i) return; b.src = im.src; b.hidden = false; b.getAnimations().forEach(x => x.cancel());
+    b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' }).finished.then(() => { if (tee === i) { a.src = im.src; b.hidden = true; } }).catch(() => {}); }); }
+
+/* ---------- рух ---------- */
+/* ключ: x y (частки екрана від центру), s розмір, rx ry rz кути. перший на початку сцени, другий у кінці */
+const K = {
+  hero:  { d: [[.23, 0, 1, 4, -28, 0], [.23, 0, 1, 6, -8, 0]], m: [[0, 0, .8, 4, -24, 0], [0, 0, .8, 6, 4, 0]] },
+  how:   { d: [[.23, 0, .92, 5, -12, 0], [.23, 0, .92, 8, -34, 2]], m: [[0, 0, .6, 5, -14, 0], [0, 0, .6, 8, 20, -2]] },
+  frame: { d: [[-.23, 0, .92, 12, 30, -3], [-.23, 0, .92, 14, 38, -5]], m: [[0, 0, .7, 12, 28, -3], [0, 0, .7, 14, 34, -5]] },
+  look:  { d: [[.23, 0, .92, 14, -38, 5], [.23, 0, .96, 8, -26, 2]], m: [[0, 0, .7, 14, -36, 5], [0, 0, .78, 8, -24, 2]] },
+  move:  { d: [[-.23, 0, 1, 3, 26, 0], [-.23, 0, 1, 1, 12, 0]], m: [[0, 0, .8, 3, 22, 0], [0, 0, .8, 1, -10, 0]] },
+  serv:  { d: [[.23, 0, .94, 3, -26, 0], [.23, 0, .94, 1, -12, 0]], m: [[0, 0, .8, 3, -22, 0], [0, 0, .8, 1, 8, 0]] },
+  world: { d: [[-.23, 0, 1, 3, 24, 0], [-.23, 0, 1, 1, 12, 0]], m: [[0, 0, .8, 3, 20, 0], [0, 0, .8, 1, -10, 0]] },
+  lamp:  { d: [[.13, 0, .9, 3, 334, 0], 'lamp', 'lamp2', [.13, -.02, .9, 6, 376, 0]], m: [[0, -.1, .7, 3, 334, 0], 'lamp', 'lamp2', [0, -.1, .7, 6, 376, 0]] },
+  born:  { d: [[.31, 0, .96, 3, 690, 0], [.31, 0, .96, 4, 708, 0]], m: [[.16, 0, .8, 3, 694, 0], [.16, 0, .8, 4, 708, 0]] },
+  build: { d: [[-.19, .015, 1.04, 3, 384, 0]], m: [[0, 0, .9, 3, 382, 0]] },
+  works: { d: [[.24, .02, .98, 5, -46, 0], [.24, 0, .98, 4, -14, 0]], m: [[0, 0, .8, 5, -40, 0], [0, 0, .8, 4, -10, 0]] }
+};
+/* дві окремі частини: спершу бренд людини аж до заявки, потім роботи зі своїм телефоном */
+const PART1 = ['hero', 'how', 'frame', 'look', 'move', 'serv', 'world', 'build'], PART2 = ['works', 'lamp', 'born'], ORDER = [...PART1, ...PART2], ONAXIS = ['hero', 'how', 'frame', 'look', 'move', 'serv', 'world', 'works', 'lamp'];
+let VW = innerWidth, VH = innerHeight, keys = [], keys2 = [], at = {}, U = 1, lampR = null;
+/* заголовок першого екрана постійний; назва бренду живе лише в телефоні */
+const HERO = $('w-hero');
+const topIn = (e, p) => { let y = 0; while (e && e !== p) { y += e.offsetTop; e = e.offsetParent; } return y; };
+const zoneOf = (id, big, f, over) => { const q = topIn($('f-' + id).querySelector('.line,.step,.work,.say'), $(PART2.includes(id) ? 'pin2' : 'pin')) - 14, y0 = big ? big.offsetTop + big.offsetHeight * over : 72; return { y0, q, s: cl((q - y0) / (BH * U * f), .3, 1), y: (y0 + q) / 2 / VH - .5 }; };
+const heroZone = b => WIDE.matches ? null : zoneOf('hero', b, 1.03, 1.1);
+const setHero = z => { if (z) K.hero.m.forEach(k => { k[2] = z.s; k[1] = z.y; }); };
+/* розкладка читається лише тут: на старті, після зміни розміру чи мови */
+function measure() {
+  const w = WIDE.matches, W1 = k => K[k][w ? 'd' : 'm'];
+  at = {}; for (const id of [...ORDER, 'brief', 'bye']) { const e = $(id), q = e.parentNode; at[id] = { a: e.offsetTop + (q.id === 'app' ? 0 : q.offsetTop), h: e.offsetHeight }; at[id].b = at[id].a + Math.max(0, at[id].h - VH); }
+  const im = w ? { W: 1600, H: 1000, r: RECT.d } : { W: 900, H: 1800, r: RECT.m }, [ix, iy, iw, ih] = im.r;
+  const wt = topIn(document.querySelector('#f-lamp .work'), $('pin2')), k = Math.max(VW / im.W, VH / im.H, w ? 0 : (VH - wt + 46) / (im.H - iy - ih)), midx = (VW - im.W * k) / 2, ox = w ? Math.min(0, Math.max(VW - im.W * k, VW * .64 - (ix + iw / 2) * k)) : midx, mid = (VH - im.H * k) / 2;
+  const oy = w ? mid : Math.min(0, Math.max(VH - im.H * k, wt - 46 - (iy + ih) * k));
+  all('.room img').forEach(e => Object.assign(e.style, { left: ox.toFixed(1) + 'px', top: oy.toFixed(1) + 'px', width: (im.W * k).toFixed(1) + 'px', height: (im.H * k).toFixed(1) + 'px' }));
+  lampR = { x: (ox + (ix + iw / 2) * k) / VW - .5, y: (oy + (iy + ih / 2) * k) / VH - .5, sx: iw * k / (PW * U), h: ih / iw * PW };
+  if (!w) { /* телефон: сайт стає рівно між словом і текстом */
+    setHero(heroZone(HERO));
+    for (const [id, f, o] of [['how', 1.06, 1.04], ['frame', 1.16, .96], ['look', 1.16, .96], ['move', 1.04, 1.02], ['serv', 1.04, 1.07], ['world', 1.04, 1.02], ['works', 1.06, .92]]) { const z = zoneOf(id, id === 'world' ? { offsetTop: HERO.offsetTop, offsetHeight: VW * .3 } : document.querySelector(`#b-${id} .big`), f, o); W1(id).forEach(k => { k[2] = z.s; k[1] = z.y; }); }
+    const z = zoneOf('lamp', null, 1.05); for (const i of [0, 3]) { W1('lamp')[i][2] = z.s; W1('lamp')[i][1] = z.y; }
+    const b = zoneOf('born', document.querySelector('#b-born .big'), 1.0, .74); W1('born').forEach(k => { k[2] = b.s * .94; k[1] = b.y + .01; });
+    /* конструктор: телефон видно цілим, поруч із ним назва кроку, ціна й склад */
+    { const p = $('panel'), y0 = topIn(p.querySelector('.head'), $('build')), y1 = topIn(p.querySelector('.line'), $('build')) - 12, s = Math.min((y1 - y0) / (BH * U * 1.02), VW * .46 / (BW * U)), dw = BW * U * s; p.style.setProperty('--dw', dw.toFixed(1) + 'px'); Object.assign(W1('build')[0], [(24 + dw / 2) / VW - .5, (y0 + y1) / 2 / VH - .5, s]); }
+    const mh = (b.q - b.y0) / .86; Object.assign(man.style, { height: mh + 'px', bottom: VH - b.y0 - mh + 'px', left: VW * .4 - mh * .275 + 'px' });
+  } else { const mh = Math.min(VH * .92, VW * .66); Object.assign(man.style, { height: mh + 'px', bottom: '-2px', left: VW * .645 - mh * .275 + 'px' }); }
+  { const k = W1('build')[0], e = $('b-build').style; e.setProperty('--gx', (50 + k[0] * 100) + '%'); e.setProperty('--gy', (k[1] + .5) * VH + 'px'); e.setProperty('--gr', (w ? Math.max(VH * .6, VW * .4) : VW * .74) + 'px'); }
+  { const q = document.querySelector('.lev'), e = $('room2').style, x = q.getBoundingClientRect().left - $('pin2').getBoundingClientRect().left, y = topIn(q, $('pin2')); Object.assign(e, { left: -x + 'px', top: -y + 'px', width: VW + 'px', height: VH + 'px' }); e.setProperty('--cx', x + q.offsetWidth / 2 + 'px'); e.setProperty('--cy', y + q.offsetHeight / 2 + 'px'); }
+  $('stage').style.height = at.build.a - at.hero.a + VH + 'px';
+  build();
+}
+const RECT = /*RECT*/{ d: [891.802, 347.1087, 280.3959, 422.283], m: [345.8805, 707.4556, 208.2389, 313.6128] }/*RECT*/;
+/* шлях телефона крізь усі сцени: одна гладка крива без зламів на межах сцен */
+function build() {
+  keys = []; keys2 = []; const w = WIDE.matches;
+  const put = (s, id, v) => { v = v === 'lamp' || v === 'lamp2' ? [lampR.x, lampR.y, lampR.sx, 0, 360, 0] : [...v]; if (!w && v[4] !== 360 && ONAXIS.includes(id)) v[0] = -middle(v[1] * VH, rot(v[3], v[4], v[5], v[2]), U, VH) / VW; (PART2.includes(id) ? keys2 : keys).push({ s, id, v }); };
+  for (const id of ORDER) { const k = K[id][w ? 'd' : 'm'], o = at[id]; if (id === 'lamp') { put(o.a, id, k[0]); put(o.a + VH * (calm.matches ? .7 : .55), id, k[1]); put(o.b - VH * (calm.matches ? .4 : .2), id, k[2]); put(o.b + VH * .08, id, k[3]); } else if (k.length > 1) { put(o.a, id, k[0]); put(o.b, id, k[1]); } else put(o.a, id, k[0]); }
+  for (const l of [keys, keys2]) l.forEach((k, i) => { const p = l[i - 1], n = l[i + 1]; k.m = k.v.map((x, c) => { if (!p || !n) return 0; const h0 = Math.max(1, k.s - p.s), h1 = Math.max(1, n.s - k.s), d0 = (x - p.v[c]) / h0, d1 = (n.v[c] - x) / h1; return d0 * d1 <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1); }); });
+}
+function sample(s, keys) {
+  let i = 0; while (i < keys.length - 2 && s > keys[i + 1].s) i++;
+  const a = keys[i], b = keys[i + 1], H = Math.max(1, b.s - a.s), h = cl((s - a.s) / H), g = 1 - h, p = (1 + 2 * h) * g * g, q = h * g * g * H, r = h * h * (3 - 2 * h), t = -h * h * g * H;
+  return { v: a.v.map((x, c) => p * x + q * a.m[c] + r * b.v[c] + t * b.m[c]), id: h < .5 ? a.id : b.id };
+}
+let S = 0, SY = 0, now0 = 0, raf = 0, lift = 0, lastS = 0, drag = 0, dv = 0, held = false, px = 0, py = 0, tx0 = 0, ty0 = 0, user = false, lastLvl = -1, last1 = '', lastRay = 0, intro = 0, typing = false;
+/* оберт телефона: пружина без перельоту. новий дотик додає оберт, а не починає його спочатку */
+let spin = 0, spinV = 0, spinT = 0, hop = 0, swap = null, flood = null; const satOn = [0, 0];
+const opa = (e, o) => { o = o < .004 ? 0 : o > .996 ? 1 : +o.toFixed(3); if (e._o !== o) e.style.opacity = e._o = o; }, hide = (e, h) => { if (e.hidden !== h) e.hidden = h; };
+const col = id => { const p = PALS[A.pal]; return { hero: p.field, how: p.dk, frame: '#E6EBF0', look: p.dk, move: p.field, serv: p.dk, world: p.field, build: p.dk, works: '#F4F1EC', lamp: '#070a10', born: '#E0261B' }[id]; };
+const scenes = l => l.map((id, i) => ({ id, bk: $('b-' + id), fr: $('f-' + id), w: id === 'hero' ? $('w-wrap') : document.querySelector(`#b-${id} .big, #b-${id} .fest`), r: i ? 0 : 1 }));
+const field = (n, l) => ({ SC: scenes(l), g: $('g' + n), d: $('d' + n) }), P1 = field(1, PART1), P2 = field(2, PART2);
+const paintBg = (e, c) => { if (e._c !== c) e.style.backgroundColor = e._c = c; };
+const visible = (e, on) => { if (e._on !== on) { e._on = on; e.style.visibility = on ? 'visible' : 'hidden'; } };
+/* салют із конфеті: один раз розквітає, коли сцена відкривається, і завмирає готовою ілюстрацією. малюється, лише поки рухається */
+const FEST = (() => {
+  const c = $('fest'), g = c.getContext('2d'), END = 3.2, TAU = Math.PI * 2; let t = 0, on = false, key = '', L = null;
+  const out = (x, n = 3) => 1 - (1 - cl(x)) ** n, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), far = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+  function lay() { /* місця вибухів і папірців під цей екран */
+    const w = WIDE.matches, d = Math.min(devicePixelRatio || 1, 2), p = PALS[A.pal]; c.width = Math.round(VW * d); c.height = Math.round(VH * d);
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const C = ['#FFC928', '#FF5A1F', '#E0338A', '#2F6BFF', '#17A673', '#FFFFFF'].filter(x => far(x, p.field) > 120), ink = p.word, txt = topIn($('f-world').querySelector('.step'), $('pin')), k = K.world.m[0], ph = w ? 0 : (k[1] + .5) * VH - BH * U * k[2] / 2;
+    const B = w ? [{ x: .7, y: txt * .5 / VH, r: Math.min(txt * .335, VW * .15), n: 18, a: ink, b: C[0], d: 0 }, { x: .91, y: txt * .27 / VH, r: Math.min(txt * .17, VW * .075), n: 12, a: C[1], b: ink, d: .32 }, { x: .5, y: txt * .24 / VH, r: Math.min(txt * .13, VW * .055), n: 11, a: C[2], b: C[0], d: .55 }, { x: .905, y: txt * .8 / VH, r: Math.min(txt * .13, VW * .055), n: 10, a: C[3] || C[0], b: C[2], d: .74 }]
+      : [{ x: .5, y: (ph + 6) / VH, r: Math.min(ph - 62, VW * .33), n: 18, a: ink, b: C[0], d: 0 }, { x: .125, y: (ph + 104) / VH, r: VW * .105, n: 11, a: C[1], b: ink, d: .32 }, { x: .885, y: (ph + 52) / VH, r: VW * .1, n: 11, a: C[2], b: C[0], d: .5 }];
+    for (const b of B) { b.x *= VW; b.y *= VH; b.R = Array.from({ length: b.n }, (_, i) => [(i + .5 + (rnd() - .5) * .18) / b.n * TAU, i % 2 ? .72 : 1]); }
+    const N = w ? 64 : 40, F = [], u = w ? Math.min(VH / 840, VW / 1434) : VW / 393, x0 = w ? VW * .03 : 8, x1 = VW - x0, y0 = w ? 76 : 66, y1 = txt - (w ? 24 : 26);
+    for (let i = 0, z = 0; i < N && z < 2400; z++) { const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() ** 1.15 * (y1 - y0); if (B.some(b => Math.hypot(x - b.x, y - b.y) < b.r * 1.16) || F.some(f => Math.hypot(x - f.x, y - f.y) < 34 * u)) continue; const o = B.reduce((m, b) => Math.hypot(x - b.x, y - b.y) < Math.hypot(x - m.x, y - m.y) ? b : m);
+      F.push({ x, y, o, k: i % 5, c: i % 4 === 3 ? ink : C[i % C.length], a: rnd() * TAU, v: (rnd() - .5) * 9, q: .8 + rnd() * .5, h: 26 + rnd() * 60, d: rnd() * .25 }); i++; }
+    L = { d, B, F, u };
+  }
+  function burst(b, t) {
+    const e = out((t - b.d) / .85, 4), late = out((t - b.d - .15) / 1.1), W = b.r * .062; if (t <= b.d) return; g.lineCap = 'round';
+    for (const [a, l] of b.R) { const x = Math.cos(a), y = Math.sin(a), r1 = b.r * l * e, r0 = b.r * (.16 + .16 * l) * late; if (r1 - r0 < 1) continue; const h = W * (l < 1 ? .72 : 1);
+      /* промінь: тонкий біля центра, круглий на кінці */
+      g.fillStyle = l < 1 ? b.b : b.a; g.beginPath(); g.moveTo(b.x + x * r0, b.y + y * r0); g.lineTo(b.x + x * r1 - y * h, b.y + y * r1 + x * h); g.arc(b.x + x * r1, b.y + y * r1, h, a + Math.PI / 2, a - Math.PI / 2, true); g.closePath(); g.fill();
+      if (l < 1) { const q = out((t - b.d - .3) / .6); g.fillStyle = b.a; g.beginPath(); g.arc(b.x + x * b.r * .98 * q, b.y + y * b.r * .98 * q, W * .62 * q, 0, TAU); g.fill(); } }
+    const z = out((t - b.d) / .5); g.fillStyle = b.b; g.beginPath(); g.arc(b.x, b.y, b.r * .075 * z, 0, TAU); g.fill();
+  }
+  function bit(f, t, u) {
+    const p = (t - f.o.d - .08 - f.d) / 1.5; if (p <= 0) return; const e = out(p, 5), fall = out((t - f.o.d - .3 - f.d) / 2, 2), rest = 1 - fall;
+    const x = f.o.x + (f.x - f.o.x) * e, y = f.o.y + (f.y - f.h * u - f.o.y) * e + f.h * u * fall, a = f.a + f.v * rest, m = 7 * u * f.q; g.save(); g.translate(x, y); g.rotate(a); g.scale(1, Math.cos(rest * f.v * 1.6) * .999 || .01); g.fillStyle = g.strokeStyle = f.c;
+    if (f.k === 0) { g.beginPath(); g.arc(0, 0, m * .62, 0, TAU); g.fill(); }
+    else if (f.k === 1) { g.lineWidth = m * .62; g.lineCap = 'round'; g.beginPath(); g.moveTo(-m * 1.9, 0); g.bezierCurveTo(-m * 1.1, -m * 1.7, -m * .5, -m * 1.7, 0, 0); g.bezierCurveTo(m * .5, m * 1.7, m * 1.1, m * 1.7, m * 1.9, 0); g.stroke(); }
+    else if (f.k === 2) { g.beginPath(); g.moveTo(0, -m); g.lineTo(m, m * .8); g.lineTo(-m, m * .8); g.closePath(); g.fill(); }
+    else { g.beginPath(); g.moveTo(-m * 1.15, -m * .5); g.lineTo(m * 1.15, -m * .8); g.lineTo(m * 1.15, m * .5); g.lineTo(-m * 1.15, m * .8); g.closePath(); g.fill(); }
+    g.restore();
+  }
+  function paint() { g.setTransform(L.d, 0, 0, L.d, 0, 0); g.clearRect(0, 0, VW, VH); for (const f of L.F) bit(f, t, L.u); for (let i = L.B.length; i--;) burst(L.B[i], t); }
+  return { busy: false, tick(dt, r, next) {
+    const live = r > .5 && next < .9; if (!live) { this.busy = false; if (on && r < .3) { on = false; key = ''; } return; }
+    const k = VW + 'x' + VH + A.pal + L_(); if (!on) { on = true; t = calm.matches ? END : 0; } else if (key === k && t >= END) { this.busy = false; return; }
+    if (key !== k) { key = k; lay(); } else t = Math.min(END, t + dt); paint(); this.busy = t < END; } };
+})();
+const L_ = () => L;
+/* колір наступної сцени росте кругом з-за телефона; це одне коло, яке лише збільшується */
+let RB = 240;
+function fields(P, X, Y, io) {
+  const { SC } = P; let top = 0;
+  SC.forEach((c, i) => { const q = i ? cl((S - (at[c.id].a - VH * .66)) / (VH * .62)) : 1; c.r = q * q * (3 - 2 * q); if (c.r >= 1) top = i; });
+  const nx = SC[top + 1], r = nx ? nx.r : 0; let g = col(SC[top].id), d = null, k = 0;
+  P.hd = SC[top].id; if (r > 0) { d = col(nx.id); k = r; if (P === P1) flood = null; } else if (P === P1 && flood) { if (top) flood = null; else { d = g; g = flood.old; k = flood.k; } }
+  paintBg(P.g, g); if (d) { paintBg(P.d, d); const cx = VW / 2 + X, cy = VH / 2 + Y, R = Math.hypot(Math.max(cx, VW - cx), Math.max(cy, VH - cy)) * 1.03 * k; if (r > 0 && R > Math.hypot(cx - 68, cy - 38)) P.hd = nx.id; P.d.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0) scale(${(R / RB).toFixed(4)})`; P.d._z = 1; } else if (P.d._z !== 0) { P.d._z = 0; P.d.style.transform = 'scale(0)'; }
+  SC.forEach((c, i) => {
+    const on = c.r > 0 && i >= top, next = SC[i + 1]?.r || 0, z = i > top || k ? (i > top || !r ? 2 : 0) : 0; visible(c.bk, on); if (on && c.bk._z !== z) c.bk.style.zIndex = c.bk._z = z; if (on && c.bk.classList.contains('gfx')) opa(c.bk, ss(.45, 1, c.r));
+    if (c.w && on) { opa(c.w, (i ? ss(.4, .9, c.r) : io) * (1 - ss(.02, .42, next))); const t = `translate3d(${(tx0 * -10).toFixed(1)}px,${(i ? (1 - c.r) * 40 : (1 - io) * 60).toFixed(1)}px,0)`; if (c.w._t !== t) c.w.style.transform = c.w._t = t; }
+    if (c.fr) { const o = at[c.id], last = i === SC.length - 1, inn = i ? ss(o.a - VH * .24, o.a + VH * .06, S) : io, h = c.id === 'hero', out = last ? 1 : 1 - ss(o.b + VH * (h ? -.2 : 0), o.b + VH * (h ? .12 : .28), S), al = inn * out, vis = al > .02; if (c.fr._on !== vis) { visible(c.fr, vis); c.fr.classList.toggle('on', vis); } if (vis) { opa(c.fr, al); const t = `translate3d(0,${((1 - inn) * 44 - (1 - out) * 44).toFixed(1)}px,0)`; if (c.fr._t !== t) c.fr.style.transform = c.fr._t = t; } } });
+}
+const wake = () => { if (!raf) { now0 = 0; raf = requestAnimationFrame(frame); } };
+function frame(now) {
+  raf = 0; const dt = now0 ? Math.min(.05, (now - now0) / 1000) : 1 / 60; now0 = now; SY = scrollY; /* сторінку читаємо один раз, до будь-яких змін */
+  const goal = cl(typing ? Math.max(0, SY - VH * .6) : SY, 0, at.born.b + VH); S = calm.matches ? nearest(goal) : Math.abs(goal - S) < .3 ? goal : S + (goal - S) * (1 - Math.exp(-dt * 11));
+  intro = calm.matches ? 1 : Math.min(1, intro + dt / 1.3);
+  /* дрібні рівні кроки, щоб пружини йшли однаково і на 30, і на 120 кадрах */
+  for (let n = Math.max(1, Math.round(dt * 240)), h = dt / n; n--;) {
+    if (!held) { dv += (-drag * 26 - dv * 5.2) * h; drag += dv * h; }
+    spinV += ((spinT - spin) * 27 - spinV * 10.4) * h; spin += spinV * h;
+  }
+  if (!held && Math.abs(drag) < .02 && Math.abs(dv) < .05) drag = dv = 0;
+  if (Math.abs(spinT - spin) < .05 && Math.abs(spinV) < .6) spin = spinT = spinV = 0;
+  tx0 += (px - tx0) * (1 - Math.exp(-dt * 5)); ty0 += (py - ty0) * (1 - Math.exp(-dt * 5)); if (Math.abs(px - tx0) + Math.abs(py - ty0) < .002) { tx0 = px; ty0 = py; }
+  if (flood) { flood.p += dt / .8; const e = cl(flood.p); flood.k = 1 - (1 - e) ** 3; if (e >= 1) flood = null; }
+  const ray = Math.round(115 + tx0 * 40 + ty0 * 18 + (drag % 360) * .4); if (ray !== lastRay) { lastRay = ray; rays.forEach(x => x.style.setProperty('--ray', ray + 'deg')); }
+  const y = SY, a = y < at.brief.a + 40, br = y > at.brief.a - VH - 40 && y < at.brief.a + at.brief.h + 40, b = y > at.works.a - VH - 40 && y < at.bye.a + 40;
+  if (a) brand(now, dt); if (b) works(now);
+  BR.show(br); if (y > at.brief.a - VH * .45 && y < at.brief.a + VH * .5) BR.hello(); const bm = br && BR.tick(now, dt, tx0, ty0);
+  theme();
+  const moving = bm || FEST.busy || S !== goal || held || drag || dv || spinT || swap || flood || intro < 1 || lift || tx0 !== px || ty0 !== py || satOn.some(x => x > 0 && x < 1);
+  if (lateDue && !moving) late();
+  /* коли нічого не рухається, на телефоні не малюється нічого. на комп'ютері телефон ледь дихає */
+  if (moving || (!touch && !calm.matches && (a || b || br) && !document.hidden)) raf = requestAnimationFrame(frame);
+}
+const float = (now, free) => calm.matches || touch ? [0, 0, 0] : [Math.sin(now / 1700) * 1.5 * free, Math.sin(now / 1300) * 3 * free, Math.cos(now / 2100) * .8 * free];
+/* частина перша: телефон із сайтом людини */
+function brand(now, dt) {
+  const v = sample(S, keys).v, io = 1 - (1 - intro) ** 4, [sway, bob, nod] = float(now, 1), hk = spinT ? 1 + hop * Math.sin(Math.PI * cl(1 - (spinT - spin) / 360)) : 1;
+  const ry = v[4] + drag + tx0 * 8 + spin + sway - (1 - io) * 70, rx = v[3] - ty0 * 5 + nod, X = v[0] * VW, Y = v[1] * VH + bob + (1 - io) * VH * .5;
+  /* новий сайт з'являється, коли телефон стоїть тилом */
+  if (swap && Math.cos(ry * RAD) < -.05) { const f = swap; swap = null; f(); }
+  const R = rot(rx, ry, v[5], v[2] * hk); PH1.pose(X, Y, 0, R); fields(P1, X, Y, io);
+  FEST.tick(dt, P1.SC[6].r, P1.SC[7].r);
+  { const o = ss(.62, 1, P1.SC.at(-1).r), e = $('panel'); if (e._o !== o) { opa(e, o); e.style.pointerEvents = o > .5 ? '' : 'none'; } }
+  /* поки людина гортає «вигляд», шари відходять один від одного, а щойно зупиниться, лягають на місце */
+  { const w = ss(at.look.a - VH * .5, at.look.a, S) * (1 - ss(at.look.b, at.look.b + VH * .3, S)), sp = calm.matches ? 0 : cl(Math.abs(S - lastS) / Math.max(dt, .004) / VH * .8) * w; lastS = S; lift += (sp - lift) * (1 - Math.exp(-dt * (sp > lift ? 5 : 4))); if (lift < .002) lift = 0; }
+  layers(live(), R); opa($('bez1'), 1 - ss(.01, .12, lift)); gleam($('shine'), ry);
+  /* сусідні телефони в конструкторі: магазин має один, enterprise два */
+  const bs = ss(at.world.b + VH * .55, at.build.a, S) * (WIDE.matches ? 1 : 0);
+  SAT.forEach((s, i) => { const want = A.type === 2 || (A.type === 1 && !i) || (A.adm && !A.type && !i) ? 1 : 0; let k = satOn[i] + (want - satOn[i]) * (1 - Math.exp(-dt * 6)); if (Math.abs(want - k) < .004) k = want; satOn[i] = k; const on = bs * k; s.show(on > .01); if (on > .01) { const d = i ? -250 : A.adm && !A.type ? 390 : 270, p = [d * on, i ? -24 : 24, -130 - 30 * i], m = j => U * (R[j] * p[0] + R[j + 1] * p[1] + R[j + 2] * p[2]); s.pose(X + m(0), Y + m(3), m(6), mul(R, rot(0, (i ? 20 : -20) * on, 0, .86))); s.fade(ss(0, .5, on)); if (s.front) s.el.style.opacity = s.o; } });
+}
+/* шари екрана лежать в одній площині. коли вони розходяться, зсув у площині дає ту саму картину, що й відстань між ними */
+function layers(P, R) {
+  if (!at.look) return;
+  const f = at.frame, l = at.look, p = (S - l.a) / Math.max(1, l.b - l.a), mv = at.move, hw = at.how, sv = at.serv, wd = at.world, mq = S > sv.a ? 0 : ss(mv.a + VH * .04, mv.b - VH * .1, S);
+  const bare = ss(f.a - VH * .62, f.a - VH * .12, S), near = S > f.a - VH * .9 && S < l.b + VH * .1, o4 = [.06, .2, .4, .62].map(o => mix(1, ss(o - .14, o + .16, p), bare));
+  hide(P.paper, !near); opa(P.paper, bare > 0 ? 1 : 0); opa(P.tone, o4[0]); opa(P.pic, o4[1]); opa(P.type, o4[2] * (1 - ss(.1, .45, mq))); opa(P.obj, o4[2]); opa(P.ui, o4[3]);
+  [o4[1], o4[2], o4[3]].forEach((o, i) => { hide(P['wire' + i], !near); if (near) opa(P['wire' + i], bare * (1 - ss(0, .5, o)) * (i ? ss(f.a - VH * (.34 - .16 * i), f.a - VH * (.14 - .16 * i), S) : 1)); });
+  hide(P.clean, !near); opa(P.clean, ss(0, .2, lift));
+  /* у сцені «рух» сторінка гортається сама */
+slide(P, 'more', S > l.b - VH * .3 && S < sv.a + VH * .1, mq);
+  /* кроки 1, 4 і 5: своя сторінка заїжджає знизу так само, як у сцені «рух» */
+  const come = o => ss(o.a - VH * .5, o.a - VH * .05, S), part = (o, i, n) => calm.matches ? 1 : ss(i / n, (i + .7) / n, (S - o.a - VH * .02) / Math.max(1, (o.b - o.a) * .8));
+  if (slide(P, 'info', S > hw.a - VH * .6 && S < f.a - VH * .2, ss(hw.a - VH * .44, hw.a - VH * .02, S) * (1 - ss(f.a - VH * .6, f.a - VH * .3, S)))) P.vals.forEach((e, i) => opa(e, part(hw, i, P.vals.length)));
+  if (slide(P, 'serv', S > sv.a - VH * .6 && S < wd.a + VH * .1, S > wd.a ? 0 : come(sv))) P.sws.forEach(([on, knob], i) => { const k = part(sv, i, P.sws.length); opa(on, k); if (knob._k !== k) { knob._k = k; knob.style.transform = `translate3d(${(k * 2.4).toFixed(3)}em,0,0)`; } });
+  if (slide(P, 'site', S > wd.a - VH * .6 && S < at.build.a + VH * .2, come(wd) * (1 - ss(wd.b + VH * .5, wd.b + VH * .62, S)))) { const [ct, ln, no] = P.go, q = calm.matches ? 1 : (S - wd.a + VH * .04) / Math.max(1, wd.b - wd.a), k = ss(0, .36, q), n = ss(.5, .72, q); opa(ct, ss(.2, .42, q)); opa(no, ss(0, .4, n)); if (ln._k !== k + n) { ln._k = k + n; ln.style.transform = `scaleX(${k.toFixed(4)})`; opa(ln, 1 - ss(.36, .46, q)); no.style.transform = `translate3d(0,${((1 - n) * 5).toFixed(3)}em,0)`; } }
+  if (P._l !== lift) { P._l = lift; const e = lift * (WIDE.matches ? 74 : 60), D = R[0] * R[4] - R[1] * R[3], a = (R[2] * R[4] - R[5] * R[1]) / D, b = (R[0] * R[5] - R[3] * R[2]) / D; for (const [k, z] of [['pic', .8], ['clean', .8], ['type', 1.7], ['obj', 2.4], ['ui', 3.1]]) P[k].style.transform = lift ? `translate3d(${(a * z * e).toFixed(2)}px,${(b * z * e).toFixed(2)}px,0)` : ''; }
+}
+/* одна сторінка в телефоні: q = 0 стоїть під екраном, 1 = на весь екран */
+function slide(P, k, near, q) { hide(P[k], !near); const c = P.pq ??= {}; if (c[k] !== q) { c[k] = q; opa(P[k], q > 0 ? 1 : 0); P[k].firstChild.style.transform = `translate3d(0,${((1 - q) * 100).toFixed(2)}%,0)`; } return near; }
+const gleam = (e, ry) => opa(e, .3 + .7 * Math.abs(Math.sin((ry + 12) * RAD)));
+/* частина друга: роботи. телефон тут інший, із сайтами Vohnyk і Born to */
+function works(now) {
+  const { v, id } = sample(S, keys2), a = at.lamp, b = at.born, skin = id === 'born' ? 'born' : 'lamp';
+  const land = ss(a.a + VH * .34, a.a + VH * .56, S) * (1 - ss(a.b - VH * .22, a.b - VH * .06, S)), free = 1 - land, [sway, bob, nod] = float(now, free);
+  const ry = v[4] + (drag + tx0 * 8) * free + sway, rx = v[3] - ty0 * 5 * free + nod, X = v[0] * VW, Y = v[1] * VH + bob;
+  PH2.pose(X, Y, 0, rot(rx, ry, v[5], v[2])); fields(P2, X, Y, 1);
+  { const o = 1 - ss(a.a + VH * .32, a.a + VH * .5, S) * (1 - ss(a.b - VH * .18, a.b - VH * .04, S)); PH2.fade(o); opa($('bez2'), o); opa($('shine2'), o * (.3 + .7 * Math.abs(Math.sin((ry + 12) * RAD)))); }
+  opa($('s-lamp'), skin === 'lamp' ? 1 - ss(a.a + VH * .18, a.a + VH * .38, S) + ss(a.b - VH * .12, a.b + VH * .02, S) : 0); opa($('s-born'), skin === 'born' ? 1 : 0);
+  /* світло виходить з екрана й стає лампою: рамка гасне, а висота меншає до справжньої панелі */
+  { const e = $('glow'), t = `scaleY(${mix(1, lampR.h / PH, land).toFixed(4)})`; if (e._t !== t) e.style.transform = e._t = t; opa(e, skin === 'lamp' ? ss(a.a + VH * .16, a.a + VH * .4, S) * (1 - ss(a.b - VH * .14, a.b, S)) : 0); }
+  if (PH2.front) slab2.style.opacity = skin === 'lamp' ? 1 - ss(a.a + VH * .55, a.a + VH * .68, S) * (1 - ss(a.b - VH * .3, a.b - VH * .2, S)) : 1;
+  /* Born to: людина виходить поверх сайту й переодягається */
+  { const q = ss(b.a - VH * .34, b.a + VH * .12, S), vis = S > b.a - VH * .9; hide(man, !vis); if (vis) { opa(man, ss(0, .4, q)); man.style.transform = `translate3d(${(tx0 * 16 + (drag * .12)).toFixed(1)}px,${((1 - q) * 16).toFixed(2)}%,0) scale(${(1 + .03 * (1 - q)).toFixed(4)})`; if (!teeU) setTee(Math.min(2, Math.floor(cl((S - b.a) / (b.b - b.a), 0, .999) * 3))); } }
+  /* світло в кімнаті: спершу його вмикає гортання, далі повзунок */
+  if (S > a.a - VH && S < a.b + VH) { if (!user) $('lvl').value = Math.round(100 * ss(a.a + VH * .4, a.a + VH * .95, S) * .86 * (1 - ss(a.b - VH * .1, a.b + VH * .1, S))); lamp(+$('lvl').value / 100); }
+}
+const nearest = g => (g < (at.brief.a + at.works.a) / 2 ? keys : keys2).reduce((a, k) => Math.abs(k.s - g) < Math.abs(a - g) ? k.s : a, 1e9);
+function lamp(v) { if (v === lastLvl) return; lastLvl = v; const st = [0, .3, .65, 1]; for (const im of [$('room').children, $('room2').children]) for (let i = 1; i < im.length; i++) opa(im[i], cl((v - st[i - 1]) / (st[i] - st[i - 1]))); $('lvl').style.setProperty('--v', v * 100 + '%'); $('lvl').style.setProperty('--gl', Math.round(v * 26) + 'px'); }
+function room() { const w = WIDE.matches ? 'd' : 'm', r = $('room'); if (r.dataset.w === w) return; r.dataset.w = w; r.innerHTML = $('room2').innerHTML = [0, 1, 2, 3].map(i => `<img src="${IMG(w + i)}" alt="" decoding="async">`).join(''); lastLvl = -1; }
+/* лого одне на всю сторінку й висить на місці; змінюється лише його колір, коли під ним проходить межа поля */
+const HOME = document.querySelector('.home');
+function logo() { const y = SY + 38, p = PALS[A.pal], id = y >= at.bye.a ? 'bye' : y >= at.works.a ? P2.hd : y >= at.brief.a ? 'brief' : P1.hd, c = { bye: '#E6EBF0', brief: '#0E0805', frame: '#0E0805', works: '#0E0805', lamp: '#fff', born: '#fff', how: p.lt, look: p.lt, serv: p.lt, build: p.lt }[id] || p.word; if (HOME._c !== c) HOME.style.color = HOME._c = c; const aw = id === 'brief' && SY > at.brief.a + 14 && at.brief.h < VH * 1.2; if (HOME._a !== aw) { HOME._a = aw; HOME.classList.toggle('away', aw); } }
+/* колір рядка стану = поле сцени, що зараз угорі */
+function theme() { logo(); let id = 'hero'; const y = SY; if (y >= at.bye.a - 20) id = 'bye'; else if (y >= at.works.a - 20) { for (const c of P2.SC) if (c.r > .97) id = c.id; } else if (y >= at.brief.a - 20) id = 'brief'; else for (const c of P1.SC) if (c.r > .97) id = c.id; if (id === last1) return; last1 = id; const c = id === 'bye' ? '#0E0805' : id === 'brief' ? BR.col() : id === 'lamp' ? '#0c1420' : col(id); document.querySelector('meta[name=theme-color]').content = c; root.style.background = c; }
+
+/* ---------- дії ---------- */
+const wait = ms => new Promise(f => setTimeout(f, ms)), frames = n => new Promise(f => { const g = () => n-- ? requestAnimationFrame(g) : f(); g(); });
+const nameOf = o => String(o.name ?? '').trim() || t('ph');
+/* спершу все збирається на запасному комплекті, поки нічого не рухається, а в оберті комплекти лише міняються місцями */
+function prepare(o) {
+  const P = spare(), g = $('b-build').children[1 - gi]; g.style.setProperty('--mid', PALS[o.pal].mid); g.style.setProperty('--dk', PALS[o.pal].dk);
+  draw(P, { n: nameOf(o), type: o.type, pal: o.pal }); layers(P, rot(0, 0, 0, 1)); P.el.className += ' warm';
+}
+let gi = 0;
+function commit(o, fl) {
+  const was = PALS[A.pal].field; Object.assign(A, o);
+  live().el.classList.remove('live'); cur = 1 - cur; live().el.classList.remove('warm'); live().el.classList.add('live'); live()._l = -1;
+  const g = $('b-build').children; g[gi].classList.remove('live'); gi = 1 - gi; g[gi].classList.add('live');
+  if (fl && !calm.matches && was !== PALS[A.pal].field) flood = { old: was, p: 0, k: 0 };
+  colours(); reshape(); lateDue = true;
+}
+let job = 0;
+/* палітра в конструкторі: телефон стоїть на місці, новий колір проступає поверх старого */
+const MIX = 450; let mixing = false, mixT = 0;
+function dissolve(top, from, to, done) { const x = top.animate([{ opacity: from }, { opacity: to }], { duration: MIX, easing: 'ease-in-out', fill: 'forwards' }); x.finished.catch(() => {}).then(() => { done(); x.cancel(); }); }
+function mix2(n) {
+  const old = live().el; root.classList.add('mix'); clearTimeout(mixT); mixT = setTimeout(() => root.classList.remove('mix'), MIX + 60); mixing = true;
+  commit(n, false); const now = live().el, end = () => { old.classList.remove('under'); };
+  old.classList.add('under'); if (now.compareDocumentPosition(old) & 4) dissolve(old, 1, 0, end); else dissolve(now, 0, 1, end);
+  late(); mixing = false; wake();
+}
+async function change(o, { hold, fl = true, size = 0, fade = false } = {}) {
+  const id = ++job; await Promise.all([hold, Promise.race([ready(o.pal ?? A.pal), wait(900)])]);
+  while (id === job && (swap || Math.abs(spinV) > 40)) await frames(1);
+  if (id !== job) return false; const n = { ...A, ...o }; let r = redos; prepare(n);
+  if (calm.matches) { commit(n, false); wake(); return true; }
+  await frames(2); if (id !== job && !swap) return false;
+  /* сторінку тим часом могли перемалювати (розмір, мова, адмінка), тоді запасний екран збираємо ще раз */
+  while (r !== redos) { r = redos; prepare(n); await frames(1); if (id !== job && !swap) return false; }
+  if (fade) { SETS.forEach(s => s.el.getAnimations().forEach(x => x.finish())); mix2(n); return true; }
+  return new Promise(f => { hop = size; swap = () => { const same = nameOf(A) === nameOf(n); n.name = A.name; if (r !== redos) prepare(n); commit(n, fl); if (!same) rename(); f(true); }; /* назву могли дописати вже під час оберту */ spinT += 360; wake(); });
+}
+/* набирання: міняються лише літери, знімки лишаються на місці */
+function rename() {
+  const n = shown(), P = live(); P.type.querySelectorAll('.nm').forEach(b => b.dataset.n = n); fitSet(P); lateDue = true; save(); wake();
+}
+const goTo = (y, smooth = true) => { if (lateDue) late(); scrollTo({ top: y, behavior: smooth && !calm.matches ? 'smooth' : 'auto' }); wake(); };
+all('.name').forEach(e => { e.addEventListener('input', () => { stop(); hint(false); A.name = e.value; all('.name').forEach(x => { if (x !== e) x.value = e.value; }); rename(); }); e.addEventListener('focus', () => stop()); });
+/* стрілка біля назви нікуди не веде: ховає клавіатуру, вертає екран на місце й показує сайт під цей бренд. далі людина гортає сама */
+let blurT = -1e9, hands = 0;
+$('n1').addEventListener('focus', () => { typing = true; });
+all('.name').forEach(e => e.addEventListener('blur', () => { blurT = performance.now(); typing = false; turn(); wake(); }));
+for (const k of ['touchstart', 'wheel']) addEventListener(k, () => { hands++; }, { passive: true });
+const hint = on => $('ask').classList.toggle('done', on);
+/* клавіатура iPhone їде вниз близько 0,4 с і зсуває сторінку, тож рух починаємо, коли екран уже цілий */
+let full = 0; const vv = window.visualViewport, seen = () => { full = Math.max(full, vv ? vv.height : 0); }; seen(); addEventListener('orientationchange', () => { full = 0; setTimeout(seen, 600); });
+async function settled(y) {
+  const mine = hands, back = () => { if (hands === mine && Math.abs(scrollY - y()) > 1) goTo(y(), false); }; back();
+  if (matchMedia('(pointer:coarse)').matches && performance.now() - blurT < 500) { const t0 = performance.now(); do { await wait(60); back(); } while (performance.now() - t0 < 400 || (vv && vv.height < full - 60 && performance.now() - t0 < 1000)); }
+  setTimeout(back, 350);
+}
+/* назва сама вибирає вигляд; ще один дотик показує наступний */
+const lookOf = n => { let h = 19; for (const c of n.toLowerCase()) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % PALS.length; };
+let lastName = '';
+async function show(input, y, first) {
+  const n = A.name.trim(); if (!n) { input.focus(); return; }
+  stop(); input.blur(); const o = {};
+  if (first && !picked.type) o.type = 0;
+  if (first && !picked.pal) { let p = lastName === n ? (A.pal + 1) % PALS.length : lookOf(n); if (p === A.pal) p = (p + 1) % PALS.length; o.pal = p; } lastName = n;
+  if (await change(o, { hold: settled(y), fl: first, size: .05 }) && first) { await wait(900); if (A.name.trim() === n) hint(true); }
+}
+$('ask').addEventListener('submit', e => { e.preventDefault(); show($('n1'), () => 0, true); });
+$('panel').addEventListener('submit', e => { e.preventDefault(); show($('n2'), () => at.build.a, false); });
+all('.step a').forEach(e => e.addEventListener('click', x => { x.preventDefault(); stop(); goTo(at[e.dataset.to].a + VH * .08); }));
+all('.tobrief').forEach(x => x.addEventListener('click', e => toBrief(e)));
+/* вгору: коротке затемнення кольором першого екрана замість прокрутки всіх сцен назад. назва, кольори й відповіді лишаються */
+$('up').addEventListener('click', async () => {
+  const top = () => { goTo(0, false); S = 0; wake(); }; stop(); if (calm.matches) { top(); return; }
+  const v = document.createElement('div'); v.className = 'veil'; v.style.background = PALS[A.pal].field; document.body.append(v);
+  await v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'forwards' }).finished; top(); await frames(3);
+  await v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in-out', fill: 'forwards' }).finished; v.remove();
+});
+document.querySelector('.home').addEventListener('click', e => { e.preventDefault(); $('up').click(); });
+document.querySelector('.buy').addEventListener('click', e => toBrief(e, { type: A.type, pal: A.pal, adm: A.adm && !A.type }));
+document.addEventListener('change', e => { const n = e.target.name, k = { types: 'type', pals: 'pal' }[n]; if (k) { stop(); picked[k] = true; change({ [k]: +e.target.value }, { fl: false, fade: k === 'pal' }); } if (n === 'tees') { teeU = true; setTee(+e.target.value); } });
+$('lvl').addEventListener('input', () => { user = true; wake(); });
+let sx = 0, last = 0;
+for (const part of [$('story'), $('works-part')]) { part.addEventListener('selectstart', e => { if (!e.target.closest?.('input')) e.preventDefault(); });
+part.addEventListener('pointerdown', e => { if (e.target.closest('a,button,input,label,.panel') || calm.matches) return; held = true; sx = e.clientX; last = e.timeStamp; dv = 0; wake(); }); }
+addEventListener('pointermove', e => { if (held) { const d = (e.clientX - sx) * .55, q = Math.max(1, e.timeStamp - last); drag += d; dv = mix(dv, d / q * 1000, .4); sx = e.clientX; last = e.timeStamp; } if (e.pointerType === 'mouse') { px = e.clientX / VW * 2 - 1; py = e.clientY / VH * 2 - 1; } if (held || e.pointerType === 'mouse') wake(); }, { passive: true });
+for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { held = false; wake(); });
+addEventListener('scroll', wake, { passive: true }); document.addEventListener('visibilitychange', wake);
+
+/* перший екран живе сам: за таймером телефон обертається, міняються колір і дизайн, а напис лишається той самий.
+   без назви це «ваш бренд», із назвою той самий рух іде вже з нею. щойно людина гортає далі, лишається те, що є.
+   поки вона пише, тягне телефон або сама вибрала колір у конструкторі, таймер мовчить */
+const DEMO = [[0, 3], [1, 1], [0, 2], [0, 4], [0, 0]], EVERY = 3600; /* [тип, палітра] */
+let di = 0, timer = 0;
+function turn(ms = EVERY) { clearTimeout(timer); if (!calm.matches) timer = setTimeout(tick, ms); }
+function stop() { if (!swap) job++; turn(); }
+function tick() {
+  turn(); if (document.hidden || typing || held || swap || picked.pal || scrollY > VH * .08) return;
+  if (A.name.trim()) { change({ pal: (A.pal + 1) % PALS.length, type: picked.type ? A.type : 0 }); return; }
+  let d = DEMO[di++ % DEMO.length]; if (d[1] === A.pal) d = DEMO[di++ % DEMO.length]; change({ type: picked.type ? A.type : d[0], pal: d[1] });
+}
+
+function setLang(l) { L = l; root.lang = l; all('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); all('[data-p]').forEach(e => e.placeholder = t(e.dataset.p)); all('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a))); $('l-uk').setAttribute('aria-pressed', l === 'uk'); $('l-en').setAttribute('aria-pressed', l === 'en'); controls(); redo(); }
+$('l-uk').addEventListener('click', () => setLang('uk')); $('l-en').addEventListener('click', () => setLang('en'));
+/* нова версія сторінки не має стирати набране */
+function save() { window.claude?.hot?.snapshot?.(() => ({ ...A, L, picked, brief: BR.state() })); }
+/* повна розкладка: старт, розмір, мова, шрифти */
+let redos = 0;
+function redo() {
+  redos++;
+  VW = (root.clientWidth - AW); VH = $('pin').offsetHeight; const w = WIDE.matches; U = w ? Math.min(VH * .84 / BH, VW * .3 / BW) : Math.min(VH * .7 / BH, VW * .7 / BW); root.style.setProperty('--u', U + 'px'); RB = w ? 480 : 240; root.style.setProperty('--rb', RB + 'px');
+  PH1.size(U, w ? 1.1 : 1, VW, VH); PH2.size(U, 1, VW, VH); SAT.forEach(s => s.size(U, w ? .95 : .1, VW, VH));
+  prepare(A); commit(A, false); fitWords(); measure(); late(); lateDue = false; BR.resize(); for (const e of [...P1.SC, ...P2.SC]) for (const x of [e.w, e.fr]) if (x) x._t = ''; wake();
+}
+let w0 = 0, h0 = 0; const onSize = () => { const w = (root.clientWidth - AW), h = $('pin').offsetHeight; if (w === w0 && Math.abs(h - h0) < 2) return; w0 = w; h0 = h; room(); redo(); };
+/* друга стежка: бриф і три макети, див. brief.js */
+/* після клавіатури бриф вертається рівно на своє місце */
+if (window.KB) KB.done = k => { if (k === 'brief' && at.brief && Math.abs(scrollY - at.brief.a - 1) > 3 && Math.abs(scrollY - at.brief.a) < 140) goTo(at.brief.a + 1); };
+const BR = window.makeBrief({ O, $, cl, ss, esc, two, calm, WIDE, PALS, TYPES, IMG, Phone, rot, em, bx, tx, tr, nm, bar, cta, fitSet, BAG, USER, touch, wake, vh: () => VH, keep: () => { last1 = ''; save(); ends(); wake(); }, sized: () => { if (at.brief && Math.abs($('brief').offsetHeight - at.brief.h) > 1) measure(); }, align: () => { if (at.brief && Math.abs(scrollY - at.brief.a - 1) > 3) goTo(at.brief.a + 1); }, name: () => A.name.trim(), setName: n => { if (n === A.name.trim()) return; stop(); A.name = n; all('.name').forEach(e => e.value = n); rename(); }, setAdm: v => { if (v !== !!A.adm) { A.adm = v; colours(); lateDue = true; } }, setType: i => { if (i === A.type) return; stop(); picked.type = true; change({ type: i }, { fl: false }); } });
+$('alt').addEventListener('click', e => toBrief(e));
+$('adm').addEventListener('change', e => { stop(); A.adm = e.target.checked; colours(); late(); wake(); });
+/* адмінка: змінює слова, ціни й кольори в живих списках, а тут сторінка перемальовується під них */
+const SHOT = { 'o.picV': 'phone-vohnyk', 'o.picB': 'phone-shop' }, LNK = [['#f-lamp .go a', 'urlV'], ['#f-born .go a', 'urlB'], ['#f-born .go a:nth-child(2)', 'urlS']];
+function outfit() {
+  root.style.setProperty('--in1', O.in1); root.style.setProperty('--in2', O.in2); LNK.forEach(([q, k]) => { document.querySelector(q).href = O[k]; });
+  [['#s-lamp img', 'picV'], ['#s-born img', 'picB']].forEach(([q, k]) => { const e = document.querySelector(q), u = O[k] ? '/_blob/' + O[k] : IMG(SHOT['o.' + k]); if (e.getAttribute('src') !== u) e.src = u; });
+}
+const AD = window.makeAdmin?.({ UK, EN, TYPES, PALS, O, SHA, edit: BR.edit, pic: k => IMG(SHOT[k]), now: () => L, lang: l => { if (l !== L) setLang(l); }, render: () => { outfit(); setLang(L); ends(); },
+  setW: w => { if (AW === w) return; AW = w; root.style.setProperty('--aw', w + 'px'); onSize(); },
+  show: (id, i, adm) => { stop(); if (id === 'brief') { goTo(at.brief.a + 1); BR.peek(i); return; } if (id === 'sh') { goTo(0); picked.pal = true; change({ pal: i }, { fade: true }); return; } if (id === 'pal' || id === 'type') { goTo(at.build.a); if (adm) A.adm = true; picked[id] = true; change({ [id]: i }, id === 'pal' ? { fade: true } : { fl: false }); return; } if (id === 'bye') { goTo(at.bye.a); return; } goTo(id === 'hero' ? 0 : id === 'build' ? at.build.a : at[id].a + VH * (id === 'lamp' ? .5 : id === 'born' ? .4 : .08)); } });
+function boot(d) {
+  if (d && typeof d.pal === 'number') { Object.assign(A, { name: String(d.name || ''), type: d.type | 0, pal: d.pal | 0, adm: !!d.adm }); picked = { ...d.picked }; all('.name').forEach(e => e.value = A.name); if (d.L === 'en') L = 'en'; BR.load(d.brief); }
+  outfit(); room(); setLang(L); setTee(0, 1); AD?.boot(); w0 = (root.clientWidth - AW); h0 = VH; S = scrollY; addEventListener('resize', onSize);
+  /* сайт виходить на сцену, коли його знімки й шрифти вже готові */
+  const fonts = Promise.all(['700 40px Oswald', '500 40px "Playfair Display"', '600 40px Inter'].map(f => document.fonts?.load(f, 'абвabc').catch(() => {})));
+  let k0 = performance.now(); document.fonts?.addEventListener?.('loadingdone', () => { if (performance.now() - k0 > 60 && !spinT) { k0 = performance.now(); redo(); } });
+  Promise.race([Promise.all([ready(A.pal), fonts]), wait(2500)]).then(() => { redo(); PH1.show(true); PH2.show(true); turn(EVERY / 2); /* перший оберт удвічі раніше за наступні */ (async () => { await ready(DEMO[0][1]); for (let i = 0; i < 6; i++) await ready(i); for (const x of TEES) new Image().src = IMG('tee-' + x.k); })(); });
+}
+if (window.IMGS) all('#slab2 img').forEach(e => { const n = e.getAttribute('src')?.match(/([\w-]+)\.webp$/)?.[1]; if (n && IMGS[n]) e.src = IMGS[n]; });
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}

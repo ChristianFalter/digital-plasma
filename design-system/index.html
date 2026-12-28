@@ -361,9 +361,17 @@ for(let i=0;i<p.length-2;i+=2){const ax=p[i],ay=p[i+1],dx=p[i+2]-ax,dy=p[i+3]-ay
 
 function fitCam(m){spread(m,X[1]);let c=fitCam0(m);if(innerWidth<=860)return c;const H=m.nodes.filter(n=>n.col&&n.x0<X[2]);if(!H.length)return c;const need=Math.max(...H.map(ctAll))+24;
 const p=Math.max(X[1],Math.min(need/c.k,((W.clientWidth-64)/c.k-WN)/2));if(p>X[1]+.5){spread(m,p);c=fitCam0(m)}return c}
+/* Високий вміст: заголовки колонок не лягають під верхню панель. Категорія відкривається від заголовків; у фокусі зсуваємо вниз, якщо вибрана картка лишається на екрані, інакше вгору за край */
+function ctClear(m,k,ty,padT,mob,bot,f){const H=m.nodes.filter(n=>n.col).map(n=>(n.y+32)*k);if(!H.length)return ty;const hh=34,B=padT-(mob?20:28)+8;
+if(!f)return B+hh-Math.min(...H);
+const hit=t=>H.filter(b=>b+t>0&&b+t-hh<B);let d=ty,u=ty;
+for(let i=0;i<4&&hit(d).length;i++)d+=B+hh-Math.min(...hit(d).map(b=>b+d));
+if(f.y*k+d+Math.min(f.h*k,60)<=bot)return d;
+for(let i=0;i<4&&hit(u).length;i++)u-=Math.max(...hit(u).map(b=>b+u));
+return f.y*k+u>=B||(f.y+f.h)*k+u>=B+60?u:ty}
 function fitCam0(m){const r=W.getBoundingClientRect();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;m.nodes.forEach(n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+n.w);y1=Math.max(y1,n.y+n.h)});m.links.forEach(l=>{if(l.bypass)y0=Math.min(y0,l.top+30)});
 const bb=document.querySelector('.bar'),mob=innerWidth<=860,padT=bb?bb.getBoundingClientRect().bottom-r.top+(mob?20:28):124,pad=24;const ob=document.getElementById('ownbar'),padB=ob&&ob.childElementCount&&getComputedStyle(ob).display!=='none'?ob.offsetHeight:(mob?Math.max(pad,r.bottom-document.querySelector('.bar .search').getBoundingClientRect().top+16+(mode!=='overview'?52:0)):pad);const k=Math.min(1.4,(r.width-pad*2)/(x1-x0),(r.height-padT-padB-pad)/(y1-y0));
-if(k<.42&&mode!=='overview'){const kk=Math.min(.9,(r.width-pad*2)/(x1-x0));const f=m.nodes.find(n=>n.key===focusKey);const cy=f?f.y+f.h/2:(y0+y1)/2;const av=r.height-padT-padB;let ty;if((y1-y0)*kk<=av)ty=padT+av/2-(y0+y1)/2*kk;else{ty=padT+av/2-cy*kk;ty=Math.min(ty,padT-y0*kk);ty=Math.max(ty,r.height-padB-y1*kk)}return {k:kk,tx:r.width/2-(x0+x1)/2*kk,ty}}
+if(k<.42&&mode!=='overview'){const kk=Math.min(.9,(r.width-pad*2)/(x1-x0));const f=m.nodes.find(n=>n.key===focusKey);const cy=f?f.y+f.h/2:(y0+y1)/2;const av=r.height-padT-padB;let ty;if((y1-y0)*kk<=av)ty=padT+av/2-(y0+y1)/2*kk;else{ty=padT+av/2-cy*kk;ty=Math.min(ty,padT-y0*kk);ty=Math.max(ty,r.height-padB-y1*kk);ty=ctClear(m,kk,ty,padT,mob,r.height-padB,f)}return {k:kk,tx:r.width/2-(x0+x1)/2*kk,ty}}
 return {k,tx:r.width/2-(x0+x1)/2*k,ty:padT+(r.height-padT-padB)/2-(y0+y1)/2*k}}
 function snap(m,cam){const s={nodes:new Map(),links:new Map(),cam};m.nodes.forEach(n=>s.nodes.set(n.key,{...n,alpha:1}));m.links.forEach(l=>s.links.set(l.key,{...l,alpha:1}));return s}
 const lerp=(a,b,t)=>a+(b-a)*t;

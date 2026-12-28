@@ -146,18 +146,15 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 #head h1,.sheet h2{margin-left:calc(var(--title-inset-x) + var(--first-letter,0em));margin-right:var(--title-inset-x)}
 #apps h2,#apps p,#more>.note,.sheet>.note:has(+.row),.sheet>.row+.note{margin-inline:var(--cell-inset-x)}
 @media(min-width:900px){
-#bar{padding-inline:calc(max(var(--screen-inset-x),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x))) + var(--bar-logo)) max(calc(var(--screen-inset-x) + var(--sb,0px)),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x) + var(--sb,0px)))}
 body{grid-template-columns:minmax(0,1fr) 380px}
 h1{font-size:40px}
-:root{--body-content-bottom:32px;--bar-top:calc(var(--body-inset-y) + env(safe-area-inset-top,0px) + (44px - 48px)/2);--bar-logo:calc(225px + var(--body-gap))}
+:root{--body-content-bottom:32px;--bar-top:calc(var(--body-inset-y) + env(safe-area-inset-top,0px))}
 #scroll{scroll-padding-top:calc(var(--bar-top) + 48px + var(--body-gap))}
-#bar{top:0;right:380px;bottom:auto;flex-wrap:nowrap;justify-content:flex-start;padding-top:var(--bar-top);padding-bottom:0;background:none}
+#bar{position:sticky;top:var(--bar-top);bottom:auto;max-width:1000px;margin:var(--body-gap) auto 0;padding:0 var(--screen-inset-x);flex-wrap:nowrap;background:none}
 #field{flex:0 1 360px}
-site-header{position:sticky;top:0;z-index:4;pointer-events:none}
 .pk #lang{padding-bottom:var(--body-content-bottom)}
-/* список рівно під полем; коли поле вузьке, список росте ліворуч і не заходить на бічну панель */
-#res{top:calc(48px + var(--group-gap));right:0;bottom:auto;left:auto;width:360px}
-/* під рядком лого й панелі сторінка м'яко зникає: той самий фон, що в body, одна маска; з'являється разом із прокручуванням (--under), тому на початку сторінки її немає */
+#res{top:calc(48px + var(--group-gap));bottom:auto}
+/* під рядком сторінка м'яко зникає: той самий фон, що в body, одна маска; з'являється (--under), щойно рядок став угорі */
 #bar::before{content:'';position:fixed;z-index:-1;top:0;left:0;right:0;height:calc(var(--bar-top) + 48px + var(--screen-inset-bottom));background:var(--page-bg);opacity:var(--under,0);clip-path:inset(0 calc(380px + var(--sb,0px)) 0 0);--m:linear-gradient(#000 calc(100% - var(--screen-inset-bottom)),rgba(0,0,0,.74) calc(100% - 24px),rgba(0,0,0,.4) calc(100% - 16px),rgba(0,0,0,.14) calc(100% - 8px),transparent);-webkit-mask-image:var(--m);mask-image:var(--m)}
 #shade,#peek{display:none}
 .sheet{position:static;transform:none;visibility:visible;border-radius:0;max-height:none;height:100%;padding:var(--screen-inset-x);background:rgba(255,255,255,.035);box-shadow:none;border-left:.5px solid rgba(255,255,255,.12)}
@@ -177,12 +174,6 @@ site-header{position:sticky;top:0;z-index:4;pointer-events:none}
 </style>
 </head>
 <body>
-<nav id="bar">
-  <button id="peek" hidden></button>
-  <button class="ico" id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <button class="ico" id="home" aria-label="На початок" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
-  <div id="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Знайти поняття" aria-label="Знайти поняття" autocomplete="off"><div id="res" hidden></div></div>
-</nav>
 <main id="scroll">
   <site-header section="psychology"></site-header><script src="/header.js?v=11"></script>
   <header id="head"></header>
@@ -200,6 +191,12 @@ site-header{position:sticky;top:0;z-index:4;pointer-events:none}
 </main>
 <aside class="sheet" id="sheet" aria-live="polite"></aside>
 <button id="shade" aria-label="Закрити опис" tabindex="-1"></button>
+<nav id="bar">
+  <button id="peek" hidden></button>
+  <button class="ico" id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="ico" id="home" aria-label="На початок" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <div id="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Знайти поняття" aria-label="Знайти поняття" autocomplete="off"><div id="res" hidden></div></div>
+</nav>
 <script src="data.js?v=11ce4afe"></script>
 <script src="studies.js?v=38ba7cd1"></script>
 <script src="approaches.js?v=3fa45914"></script>
@@ -613,7 +610,10 @@ function show(v) {
   if (!deep) intro(); else if (wide.matches) { const ks = N[v.k].kids; if (ks && !branch(ks[0])) { sel = ks[0]; panel(sel); mark(); } else list(v.k); }
 }
 function intro() { queueMicrotask(() => edge($('sheet').querySelector('h2'), 600)); if (view.k === 'apps') { $('sheet').innerHTML = `<div class="top"><div><small>${L('Як читати')}</small><h2>${L('Підходи')}</h2></div></div>${P(META.appIntro)}`; return; } $('sheet').innerHTML = `<div class="top"><div><small>${L('Як читати карту')}</small><h2>${L('Хто на кого вплинув')}</h2></div></div>${P(META.intro.p)}<p>${L('Значок аркуша на картці означає, що всередині є посилання на дослідження.')}</p>`; }
-$('scroll').addEventListener('scroll', () => $('bar').style.setProperty('--under', Math.min(1, Math.max(0, $('scroll').scrollTop) / BODY).toFixed(2)), { passive: true });
+/* десктоп: панель стоїть у потоці сторінки перед шляхом; телефон: закріплена внизу, поза прокручуванням */
+const barDock = () => { const b = $('bar'); if (wide.matches) $('head').before(b); else document.body.append(b); barFade(); };
+const barFade = () => { const b = $('bar'), s = $('scroll'), past = s.scrollTop - ($('head').offsetTop - b.offsetHeight - parseFloat(getComputedStyle(b).top)); b.style.setProperty('--under', wide.matches ? Math.min(1, Math.max(0, past / BODY)).toFixed(2) : 0); };
+wide.addEventListener('change', barDock); $('scroll').addEventListener('scroll', barFade, { passive: true }); barDock();
 $('back').onclick = () => show(hist.pop() || { k: 'cross' });
 $('home').onclick = () => { hist = []; show({ k: 'cross' }); };
 $('shade').onclick = close;

@@ -24,17 +24,20 @@ void main(){q=p.xyz/64.;vec3 w=T+R*q*k.x;float s=(k.y-w.z)/k.y;gl_Position=vec4(
 /* студія навколо телефона: світле небо, темна смуга горизонту, підлога й два вузькі софтбокси. y дивиться вгору.
    титан відбиває її різко, матове скло розмиває */
 const SKY = `
-float box(float x,float a,float b,float s){return smoothstep(a-s,a+s,x)*(1.-smoothstep(b-s,b+s,x));}
-float studio(vec3 r){float h=r.y+.30*r.x+.10*r.z,a=mix(.40,.80,smoothstep(-.30,-.02,h));a=mix(a,.20,box(h,-.05,.05,.03));a=mix(a,.98,smoothstep(.08,.40,h)*(1.-.35*smoothstep(.55,.95,h)));
+float FW=0.;
+/* FW = на скільки відбиття змінюється за один піксель. що менший телефон, то ширше розмиваємо смуги, інакше на ребрі виходять зубчики */
+float box(float x,float a,float b,float s){float w=s+FW;return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x))*(b-a+s)/(b-a+s+FW*1.6);}
+float studio(vec3 r){float h=r.y+.30*r.x+.10*r.z,a=mix(.40,.80,smoothstep(-.30-FW,-.02+FW,h));a=mix(a,.20,box(h,-.05,.05,.03));a=mix(a,.98,smoothstep(.08-FW,.40+FW,h)*(1.-.35*smoothstep(.55-FW,.95+FW,h)));
 a+=.55*box(r.x-.25*r.y,.50,.68,.03)*step(-.4,r.z);a+=.60*box(r.x+.30*r.y,-.80,-.60,.03);a-=.30*box(r.x-.20*r.y,.76,.86,.04);a-=.26*box(r.x+.2*r.y,-.52,-.40,.05);return a;}
 float soft(vec3 r){return .62+.30*smoothstep(-.9,.95,r.y+.25*r.x)+.42*exp(-6.76*(r.x+.55*r.y+.12)*(r.x+.55*r.y+.12));}`;
-const FS = `precision highp float;varying vec3 N,W,q,e;varying float m;uniform vec4 k;uniform mat3 R;${SKY}
+const FS = `#extension GL_OES_standard_derivatives : enable
+precision highp float;varying vec3 N,W,q,e;varying float m;uniform vec4 k;uniform mat3 R;${SKY}
 float pill(vec2 p,float h,float r){p.x-=clamp(p.x,-h,h);return length(p)-r;}
 float near(float d,float w){return exp(-max(d,0.)/w);}
 void main(){
 if(m>2.5&&m<3.5){gl_FragColor=vec4(.016,.016,.018,1.);return;}
 vec3 v=normalize(vec3(-W.x,W.y-k.z,k.y-W.z)),n=normalize(N);if(m<.5&&abs(abs(q.x)-225.5)<.12)n=normalize(mix(R*vec3(sign(q.x),0.,clamp((q.z+17.2)*.0035,-.036,.036)),n,smoothstep(290.,385.,abs(q.y))));n.y=-n.y;if(dot(n,v)<0.)n=-n;
-vec3 r=reflect(-v,n),o;float f=pow(1.-clamp(dot(n,v),0.,1.),5.);
+vec3 r=reflect(-v,n),o;vec3 dr=fwidth(r);FW=clamp(dr.x+dr.y+dr.z,0.,1.5)*.75;float f=pow(1.-clamp(dot(n,v),0.,1.),5.);
 if(m<.5||(m>3.5&&m<4.5)){
  float a=studio(r),ao=1.;
  if(q.z>-33.5&&abs(q.x)>222.){vec2 s=vec2(q.y,q.z+17.2);float d=q.x>0.?pill(s-vec2(-119.4,0.),50.,8.5):min(min(pill(s-vec2(-168.5,0.),24.,8.),pill(s-vec2(-81.5,0.),24.,8.)),pill(s-vec2(-250.,0.),5.,8.));if(abs(q.x)<225.9)ao=1.-.42*near(d,1.8);}
@@ -75,12 +78,12 @@ let first = true;
 /* повертає draw(матриця, місце, ...) або null, якщо WebGL немає: тоді app.js малює простий корпус */
 window.AirPhone = (cv, sq, logo, wake) => {
   if (first) { first = false; if (sq) squircle(); }
-  const g = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, depth: true, stencil: false }); if (!g) return null;
+  const g = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, depth: true, stencil: false }); if (!g) return null; g.getExtension('OES_standard_derivatives');
   let A, B, ok = false;
   const prog = (v, f, names) => { const P = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); g.attachShader(P, x); } names.forEach((n, i) => g.bindAttribLocation(P, i, n)); g.linkProgram(P); return { P }; };
   /* результат збирання шейдерів питаємо лише перед першим кадром: до того браузер збирає їх у фоні й не гальмує сторінку */
   const finish = P => { if (!g.getProgramParameter(P.P, g.LINK_STATUS)) { if (g.isContextLost()) return true; console.warn(g.getProgramInfoLog(P.P)); return false; } P.u = {}; for (const n of 'RTckbs') P.u[n] = g.getUniformLocation(P.P, n); return true; };
-  function init() {
+  function init() { g.getExtension('OES_standard_derivatives');
     A = prog(VS, FS, ['p', 'n']); B = prog(VL, FL, ['p']);
     A.v = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, A.v); g.bufferData(g.ARRAY_BUFFER, VB, g.STATIC_DRAW); A.i = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, A.i); g.bufferData(g.ELEMENT_ARRAY_BUFFER, IB, g.STATIC_DRAW);
     B.v = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, B.v); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);

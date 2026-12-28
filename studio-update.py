@@ -41,10 +41,12 @@ B('''   тут усе лише показує, як це працюватиме:
 B('/* ---------- кроки ---------- */\n', '''/* ---------- надсилання ---------- */
 const ST = window.STUDIO, nml = (a, l) => a.map(i => l[i].uk || l[i][0]).join(', '), pv = () => ST.preview ? two('це перегляд: насправді нічого не надсилається.', 'this is a preview: nothing is really sent.') : '';
 /* усе, що людина відповіла, словами для таблиці заявок */
-const pack = () => ({ contact: mail.trim(), name: B.name.trim(), what: [CATS[B.what]?.uk, B.own.trim()].filter(Boolean).join(': '), mood: MOODS[B.mood]?.uk, color: PALS[B.pal ?? -1]?.uk, goals: nml(B.goals, GOALS), have: nml(B.have, HAVE), adm: ADM[B.adm]?.[0], money: MONEY[B.money]?.[0], look: B.unsure ? 'ще не знають' : LAYS[B.pick].uk, offer: `${TYPES[kind()].uk}${extra() ? ' з адмінкою' : ''}, ${TYPES[kind()].n ? '$' + (TYPES[kind()].n + (extra() ? O.admN || 0 : 0)) : 'ціна індивідуальна'}`,
+const pack = () => ({ contact: mail.trim(), name: B.name.trim(), what: [job()?.uk, B.own.trim()].filter(Boolean).join(': '), color: X.picked(), goals: nml(B.goals, GOALS), have: nml(B.have, HAVE), adm: ADM[B.adm]?.[0], money: MONEY[B.money]?.[0], look: `як у прикладу «${KIND[B.pick][0]}»`, offer: `${TYPES[kind()].uk}${extra() ? ' з адмінкою' : ''}, ${TYPES[kind()].n ? '$' + (TYPES[kind()].n + (extra() ? O.admN || 0 : 0)) : 'ціна індивідуальна'}`,
   say: S.say, about: S.about.trim(), items: S.cat < 0 ? '' : [0, 1, 2].map(j => [S.it[j].n, S.it[j].p, S.it[j].img && 'є фото'].filter(Boolean).join(', ')).filter(Boolean).join('; '), tel: S.tel.trim(), mail: S.mail.trim(), ig: S.ig.trim(), domain: [DOM[S.dom]?.[0], S.dom === 2 ? '' : site()].filter(Boolean).join(': '), lang: two('укр', 'eng') });
 const sig = () => JSON.stringify(pack());
 let busy = false;
+/* тип сайту або адмінку змінили в конструкторі вже після контакту: доповнюємо той самий рядок таблиці */
+const again1 = () => { const g = sig(); if (S.last && S.last !== g) ST.send('brief', { ...pack(), step: 'лишили контакт' }).then(() => { S.last = g; }, () => {}); };
 /* далі йдемо лише після відповіді, що заявка збережена */
 function ship(step, ok, small) {
   if (busy) return; busy = true; const at = B.step, b = $('b-next'), e = small || b, was = e.innerHTML; b.disabled = true; warn(''); e.textContent = two('надсилаємо…', 'sending…');
@@ -81,6 +83,7 @@ B("if (s === 11) { $('b-note').textContent = two('нічого не списан
 B("if (S.fix && s > 11 && s < 16) { S.fix = false; go(18, -1); }", "if (S.fix && s > 11 && s < 16) ship('замовили сайт', () => { S.fix = false; go(18, -1); });", 'назад із завершення')
 B("const n = { telegram: 'telegram', viber: 'viber', mail: two('лист до нас', 'an email to us') }[m.dataset.reach]; $('b-note').textContent = two(`це макет: на живому сайті тут відкриється ${n}.`, `this is a mockup: on the live site this opens ${n}.`); X.sized(); place(); return; }", "const u = ST.links[m.dataset.reach][2]; if (!u) { $('b-note').textContent = two('тут відкриється контакт студії.', 'the studio contact opens here.'); X.sized(); place(); } else if (u.startsWith('https:')) open(u, '_blank', 'noopener'); else location.href = u; return; }", 'кнопки контактів')
 B("S.say = null; } go(12); } else go(11); });", "S.say = null; } ST.send('brief', { ...pack(), step: 'збирають сайт самі' }).catch(() => {}); go(12); } else if (y === 'pay') go(11); else ship(y === 'proto' ? 'хочуть прототип' : 'хочуть поговорити', () => go(11), w.querySelector('small')); });", 'вибір, що далі')
+B("else { draw(0); paint(); } X.keep(B); return; }", "else { draw(0); paint(); } X.keep(B); again1(); return; }", 'конструктор після брифу')
 if 'макет:' in b or 'mockup' in b or 'макет,' in b: raise SystemExit('brief.js: лишилося «це макет». Знайдіть крок, який удає, і додайте його сюди.')
 
 # ---------- «внести правки» на живих прикладах ----------
@@ -90,15 +93,33 @@ if len(ex) != 1: raise SystemExit(f'ex/js: форма правок знайде�
 e = read(f'{src}/ex/js/{ex[0]}')
 def E(a, c, what, n=1):
     global e; e = swap(e, a, c, f'ex/js/{ex[0]}, {what}', n)
-E('.edits===!1?null:Pe(u,{', '.edits===!1||!STe?null:Pe(u,{send:STe,', 'кнопка правок')
-E('${_?"":', '${_&&!_.pv?"":', 'примітки', 2)
-m = re.search(r'_\?\.\((\{iter:S,.*?screen:D\})\),(document\.activeElement\.blur\(\),G\(w\),S\+\+,L=\{what:\[\],text:""\})\}', e)
+def F(rx, what):  # імена змінних у зібраному файлі щоразу інші, тому беремо їх із самого файлу
+    m = re.findall(rx, e)
+    if len(set(m)) != 1: raise SystemExit(f'ex/js/{ex[0]}, {what}: знайдено {len(set(m))} різних місць, а має бути одне')
+    return m[0]
+fn, box = F(r'\.edits===!1\?null:([\w$]+)\(([\w$]+),\{', 'кнопка правок')
+E(f'.edits===!1?null:{fn}({box},{{', f'.edits===!1||!STe?null:{fn}({box},{{send:STe,', 'кнопка правок')
+snd = F(r'([\w$]+)\?\.\(\{iter:', 'надсилання правок'); dlg = F(r'([\w$]+)\.querySelector\("\.es"\)\.focus', 'вікно правок'); bad = F(r'return ([\w$]+)\("#ee2","ek"', 'помилка в правках')
+E('${%s?"":' % snd, '${%s&&!%s.pv?"":' % (snd, snd), 'примітки', 2)
+m = re.search(re.escape(snd) + r'\?\.\((\{iter:.*?\})\),(document\.activeElement\.blur\(\),[\w$]+\([\w$]+\),[\w$]+\+\+,[\w$]+=\{what:\[\],text:""\})\}', e)
 if not m: raise SystemExit('ex/js: не знайшов надсилання правок')
-E(m[0], 'let b=l.querySelector("form .es"),t=b.textContent;b.disabled=!0,b.textContent="%s",_(%s).then(()=>{%s},()=>{b.disabled=!1,b.textContent=t,g("#ee2","ek","%s")})}' % (esc('надсилаємо…'), m[1], m[2], esc('не надіслалося, спробуйте ще раз')), 'надсилання правок')
+E(m[0], 'let b_=%s.querySelector("form .es"),t_=b_.textContent;b_.disabled=!0,b_.textContent="%s",%s(%s).then(()=>{%s},()=>{b_.disabled=!1,b_.textContent=t_,%s("#ee2","ek","%s")})}' % (dlg, esc('надсилаємо…'), snd, m[1], m[2], bad, esc('не надіслалося, спробуйте ще раз')), 'надсилання правок')
 e = 'var STe=(()=>{try{return parent!==window&&parent.STUDIO&&parent.STUDIO.edits}catch(x){}})();' + e
 
 # ---------- app.js: логотип веде нагору цієї ж сторінки ----------
 a = swap(read(f'{src}/app.js'), "document.querySelector('.buy').addEventListener", "document.querySelector('.home').addEventListener('click', e => { e.preventDefault(); $('up').click(); });\ndocument.querySelector('.buy').addEventListener", 'app.js, логотип')
+
+# колір, який людина сама вибрала в конструкторі, йде в заявку
+a = swap(a, "name: () => A.name.trim(), setName:", "name: () => A.name.trim(), picked: () => picked.pal ? PALS[A.pal].uk : '', setName:", 'app.js, колір у заявку')
+
+# ---------- «наші переваги»: лише ті контакти, які студія справді має ----------
+ways = [n for n in ('telegram', 'viber') if n in contact]
+def help_(lead, last, sep):
+    if preview and not contact: return None
+    if ways: return lead + ', '.join(ways) + (f' {sep} {last}' if 'mail' in contact else '') + '.'
+    return lead + contact['mail'] + '.'
+v6 = [("пишіть, коли зручно: telegram, viber або пошта.", help_('пишіть, коли зручно: ', 'пошта', 'або')), ("write whenever it suits you: telegram, viber or email.", help_('write whenever it suits you: ', 'email', 'or'))]
+if v6[1][1]: a = swap(a, v6[1][0], v6[1][1], 'app.js, підтримка')
 
 # ---------- зміни власника з адмінки артефакта ----------
 if admin:
@@ -106,12 +127,17 @@ if admin:
     left = [k for k in v if k != 'o.sh']
     if left: raise SystemExit('В адмінці є зміни, яких тут ще не вміємо вписувати: ' + ', '.join(left) + '. Хай «студія» внесе їх у свої файли.')
 
+# ---------- ex/meta.js: наперед вантажимо лише ті картинки, які справді є ----------
+em = read(f'{src}/ex/meta.js')
+for x in re.findall(r'"(img/[\w/-]+\.\w+)"', em):
+    if not os.path.exists(f'{src}/ex/{x}'): em = swap(em, f'"{x}",', '', f'ex/meta.js, {x}'); print('ex/meta.js: немає файлу', x + ', прибрано зі списку')
+
 # ---------- index.html ----------
 s = read(f'{src}/index.html')
 def I(x, c, what):
     global s; s = swap(s, x, c, 'index.html, ' + what)
 url, home = 'https://alcorithm.co/studio/', read('index.html')
-title, text = 'сайти швидкого приготування, студія alcorithm', 'Впишіть назву свого бренду, пройдіть короткий бриф і одразу побачите три різні сайти під ваш бренд.'
+title, text = 'сайти швидкого приготування, студія alcorithm', 'Назвіть свій бренд, оберіть справу й одразу погортайте готовий сайт зі своєю назвою.'
 icon = ''.join(l + '\n' for l in re.findall(r'<link rel="(?:icon|alternate icon|apple-touch-icon)"[^>]*>', home))
 if icon.count('\n') != 3: raise SystemExit('на головній немає трьох рядків іконки')
 cover = open('studio/thumb.png', 'rb').read()
@@ -136,7 +162,8 @@ if n != 1: raise SystemExit('index.html: опис для пошуку Claude')
 if not preview: I('<link rel="icon" href="icon.svg" type="image/svg+xml">\n', icon, 'іконка')
 I('<a class="home" href="https://alcorithm.co/" target="_blank" rel="noopener" aria-label="alcorithm">', '<a class="home" href="#hero" aria-label="alcorithm, на початок сторінки">', 'логотип')
 I('<script src="admin.js"></script>\n', '', 'адмінка')
-out = {'brief.js': b, 'app.js': a, f'ex/js/{ex[0]}': e, 'send.js': read('studio/send.js')}
+if v6[0][1]: I(v6[0][0], v6[0][1], 'підтримка')
+out = {'brief.js': b, 'app.js': a, f'ex/js/{ex[0]}': e, 'ex/meta.js': em, 'send.js': read('studio/send.js')}
 SKIP = {'index.html', 'admin.js', 'icon.svg'} if not preview else {'index.html', 'admin.js'}
 for d, _, fs in os.walk(src):
     for f in fs:

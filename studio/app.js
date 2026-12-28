@@ -22,10 +22,11 @@ const TYPES = [
   { uk: 'enterprise', en: 'enterprise', preUk: 'ціна', preEn: 'price', pUk: 'індивідуально', pEn: 'on request', incUk: 'кабінети, інтеграції та дизайн-система для кількох продуктів.', incEn: 'accounts, integrations and a design system for several products.', lUk: 'рішення enterprise', lEn: 'an enterprise solution' }
 ];
 const TEES = [{ k: 'black', c: '#22282a', uk: 'чорна', en: 'black' }, { k: 'mint', c: '#66cdbd', uk: 'м’ятна', en: 'mint' }, { k: 'white', c: '#eeeeec', uk: 'біла', en: 'white' }];
-const EN = { adm: 'admin panel', admT: ': edit texts and prices yourself', h1: 'instant websites, alcorithm studio', big: 'instant websites', askP: 'enter your brand name', ph: 'your brand', phIn: 'type your brand name', next: 'show my site', down: 'scroll on to see how it works', w0: 'how it works', h1a: 'about the brand', h1b: 'the name, then a brief if needed.', h2a: 'building the structure', h3a: 'we choose the visual style', h4a: 'we connect the services', h5a: 'we show it to the world', w5: 'services', w6: 'world', s4: 'domain, requests, payments, delivery, statistics and an admin panel. all in your own accounts.', s5: 'we open the site on your domain, and people can already write to you.', lang: 'language', cred: '3D model:', credB: ', modified',
-  w4: 'works', wT: 'two brands of our own: Vohnyk lamps and Born to clothes. both sites are live and you can open them.', byeT: 'like what you see? take the short brief and we will show you three sites for your brand.', w1: 'structure', w2: 'look', w3: 'motion', s1: 'to fit your needs: first we decide what people see first and where they tap. no colour yet.', s2: 'then we pick the colour, the photos and the type for your brand. every layer has its place.', s3: 'then we bring it to life: the page scrolls, the buttons answer a tap. drag the site sideways and it turns.',
+const EN = { adm: 'admin panel', admT: ': edit texts and prices yourself', h1: 'instant websites, alcorithm studio', big: 'instant websites', askP: '', ph: 'your brand', phIn: 'type your brand name', next: 'show my site', w0: 'how it works', h1a: 'about the brand', h1b: 'everything you told us in the brief: the name, the business, your wishes.', h2a: 'building the structure', h3a: 'we choose the visual style', h4a: 'we connect the services', h5a: 'we show it to the world', w5: 'services', w6: 'world', s4: 'domain, requests, payments, delivery, statistics and an admin panel. all in your own accounts.', s5: 'we open the site on your domain, and people can already write to you.', lang: 'language', cred: '3D model:', credB: ', modified',
+  w4: 'works', wT: 'two brands of our own: Vohnyk lamps and Born to clothes. both sites are live and you can open them.', byeT: 'like what you see? take the short brief and we will show you a site for your business.', w1: 'structure', w2: 'look', w3: 'motion', s1: 'to fit your needs: first we decide what people see first and where they tap. no colour yet.', s2: 'then we pick the colour, the photos and the type for your brand. every layer has its place.', s3: 'then we bring it to life: the page scrolls, the buttons answer a tap. drag the site sideways and it turns.',
   vT: 'our own lamp brand. on its site you can light the lamp before you buy it. try it here.', lev: 'brightness', bT: 'a clothing brand we co-own. people try a t-shirt on different body types on the site and buy it in the store.', see: 'view the site', up: 'back to top', shop: 'store', lgF: 't-shirt',
-  bH: 'build your site', nameA: 'brand name', lgT: 'type of site', lgP: 'colours', want: 'i want this', alt: 'or take a short brief', briefA: 'brief', edit: 'change answers', backA: 'back', rollA: 'scroll the site in the phone' };
+  w7: 'why us', v1: 'see the site before you pay', v1t: 'pick a finished one in the brief and scroll it with your own name on it.', v2: 'first edits are free', v2t: 'the first round of edits has no limit, after that it is $50 an hour.', v3: 'one price, no “from”', v3x: 'from', v3t: 'you see the figure in the builder and in the brief, before we even talk.', v4: 'domain and site in your accounts', v4t: 'everything is registered to you, and we never ask for passwords.', v5: 'posts for your social media', v5t: 'a video and three pictures are already in the price of the site. more is $50 an hour.', v6: 'quick support', v6t: 'write whenever it suits you: hello@alcorithm.co.', v6a: 'can we change the main photo?', v6b: 'yes, on it already.',
+  bH: 'build your site', nameA: 'brand name', lgT: 'type of site', lgP: 'colours', want: 'i want this', alt: 'start the brief', briefA: 'brief', edit: 'change answers', more: 'show others', backA: 'back', rollA: 'scroll the site in the phone' };
 const UK = { ph: 'ваш бренд', big: 'сайти швидкого приготування' };
 all('[data-t]').forEach(e => UK[e.dataset.t] = e.textContent); all('[data-p]').forEach(e => UK[e.dataset.p] = e.placeholder); all('[data-a]').forEach(e => UK[e.dataset.a] ??= e.getAttribute('aria-label'));
 /* скло: шари додаються сюди один раз */
@@ -51,7 +52,7 @@ const mul = (a, b) => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => a[i * 3] * b[j] 
    раніше кожна грань була окремим 3D-шаром, і iPhone щокадру сортував їх усі */
 class Phone {
   constructor(el) { this.el = el; this.sh = document.createElement('i'); this.sh.className = 'shade'; this.cv = document.createElement('canvas'); this.cv.className = 'case'; el.before(this.sh, this.cv); this.F = new Float32Array(OL.length * 2); this.B = new Float32Array(OL.length * 2); this.I = new Float32Array(OL.length * 2); this.o = 1; }
-  size(u, k, vw, vh) { this.u = u; this.vw = vw; this.vh = vh; const w = Math.ceil(BW * u * k * 1.34 + 24), h = Math.ceil(BH * u * k * 1.2 + 24), d = Math.min(devicePixelRatio || 1, 2); this.key = ''; if (this.w === w && this.h === h && this.d === d) return; Object.assign(this, { w, h, d }); this.cv.width = w * d; this.cv.height = h * d; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px'; }
+  size(u, k, vw, vh, dm = 2, ds = 1) { this.u = u; this.vw = vw; this.vh = vh; const w = Math.ceil(BW * u * k * 1.34 + 24), h = Math.ceil(BH * u * k * 1.2 + 24), d = Math.min((devicePixelRatio || 1) * ds, dm); this.key = ''; if (this.w === w && this.h === h && this.d === d) return; Object.assign(this, { w, h, d }); this.cv.width = w * d; this.cv.height = h * d; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px'; }
   /* корпус малює 3D-модель (air.js). без WebGL лишається простий намальований корпус */
   init() { if (this.gl === undefined) this.gl = window.AirPhone?.(this.cv, OL_SQ, LOGO_CV, () => { this.key = ''; wake(); }) || null; if (!this.gl && !this.g) this.flat(); }
   flat() { this.gl = null; this.g = this.cv.getContext('2d'); if (!this.g) { const c = this.cv.cloneNode(); this.cv.replaceWith(c); this.cv = c; this.g = c.getContext('2d'); } }
@@ -174,7 +175,7 @@ function draw(P, q) {
 const LN = (d, x, y, s = 24) => `<svg class="ln" viewBox="0 0 24 24" style="${bx(x, y, s, s)}"><path d="${d}"/></svg>`;
 function steps(P, q, p, v) {
   const T = q.type, h = 96, nh = 72, skin = (e, bg, fg, ac) => { e.style.cssText = `position:absolute;inset:0;background:${bg};color:${fg};--bg:${bg};--fg:${fg};--ac:${ac}`; return e; }, y0 = T0 + 40 + bg0, Y = i => y0 + i * (h + cl0), row = (i, s) => `<i class="card" style="${bx(sx0, Y(i), inW, h)};--cr:1.6em">${s}</i>`;
-  const info = [['назва', 'name', esc(q.n)], ['справа', 'what you do', two('посуд ручної роботи', 'handmade tableware')], ['мета сайту', 'goal of the site', T === 2 ? two('вести замовлення', 'run the orders') : T ? two('продавати онлайн', 'sell online') : two('отримувати заявки', 'get requests')], ['характер', 'character', { calm: two('спокійний', 'calm'), loud: two('сміливий', 'bold'), book: two('ніжний', 'tender') }[p.f]], ['тип сайту', 'type of site', two(TYPES[T].uk, TYPES[T].en)]];
+  const info = [['назва', 'name', esc(q.n)], ['справа', 'what you do', two('посуд ручної роботи', 'handmade tableware')], ['мета сайту', 'goal of the site', T === 2 ? two('вести замовлення', 'run the orders') : T ? two('продавати онлайн', 'sell online') : two('отримувати заявки', 'get requests')], ['що вже є', 'what you have', two('логотип і фото', 'a logo and photos')], ['тип сайту', 'type of site', two(TYPES[T].uk, TYPES[T].en)]];
   skin(P.info.firstChild, p.lt, p.dk, p.dk).innerHTML = bar(USER) + tx(two('про бренд', 'about the brand'), sx0, T0, 't34') + info.map((r, i) => row(i, tx(two(r[0], r[1]), ci, 24, 't15', 'opacity:.74') + `<u class="t17 val${i ? '' : ' own'}" style="left:${em(ci)};right:${em(ci)};top:${em(47)}"><span class="t">${r[2]}</span></u>`)).join('') + cta(two('далі', 'next'), `background:${p.dk};color:${p.lt}`);
   P.vals = [...P.info.querySelectorAll('.val')];
   const G = { d: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18', m: 'M4 6h16v12H4zM4 7l8 6l8-6', c: 'M3 6h18v12H3zM3 10h18M7 14.500h4', b: 'M4 8l8-4l8 4v8l-8 4l-8-4zM4 8l8 4l8-4M12 12v8', s: 'M5 20v-7M12 20V4M19 20v-11', a: 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4' };
@@ -291,15 +292,26 @@ function colours() {
   $('opt').classList.toggle('no', A.type !== 0); $('adm').checked = !!A.adm;
   $('pre').textContent = A.adm && !A.type && !O.admN ? two('адмінка окремо', 'admin panel extra') : two(T.preUk, T.preEn); price(); $('inc').textContent = two(T.incUk, T.incEn);
   all('#types input').forEach((e, i) => e.checked = i === A.type); all('#pals input').forEach((e, i) => e.checked = i === A.pal);
-  last1 = ''; save();
+  last1 = ''; PILE.fresh(); save();
 }
 /* єдина воронка: написати нам можна лише наприкінці брифу, тож усі кнопки ведуть у нього, на те місце, де людина зупинилася */
 function ends() {
   const s = BR.state().step;
-  $('byeT').textContent = s > 7 ? two('сподобалося? ваші три сайти чекають на вас вище.', 'like what you see? your three sites are waiting above.') : t('byeT');
-  all('.tobrief').forEach(e => e.textContent = s > 7 ? two('до моїх макетів', 'to my designs') : s ? two('продовжити бриф', 'continue the brief') : two('почати бриф', 'start the brief'));
+  $('byeT').textContent = s > 8 ? two('сподобалося? ваш сайт чекає на вас вище.', 'like what you see? your site is waiting above.') : t('byeT');
+  all('.tobrief').forEach(e => e.textContent = s > 8 ? two('до мого сайту', 'to my site') : s ? two('продовжити бриф', 'continue the brief') : two('почати бриф', 'start the brief'));
 }
-const toBrief = (e, set) => { e.preventDefault(); stop(); BR.start(set); const y = at.brief.a + 1; goTo(y, Math.abs(scrollY - y) < VH * 2.4); };
+const toBrief = (e, set) => { e.preventDefault(); stop(); BR.start(set); const y = () => at.brief.a + 1; if (Math.abs(scrollY - y()) < VH * 1.6) goTo(y()); else veil(BR.col(), y); };
+/* далекий перехід: коротке затемнення замість прокрутки всіх сцен */
+async function veil(c, y) {
+  const top = () => { goTo(y(), false); S = y(); wake(); }; stop(); if (calm.matches) { top(); return; }
+  const v = document.createElement('div'); v.className = 'veil'; v.style.background = c; document.body.append(v);
+  await v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'forwards' }).finished; top(); await frames(3);
+  await v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in-out', fill: 'forwards' }).finished; v.remove();
+}
+/* гортання спинилося за кілька пікселів від брифу: доводимо рівно, щоб зверху не лишалася смужка сусіднього екрана, а лічильник стояв на лінії лого */
+let snapT = 0, touching = false;
+function snap() { clearTimeout(snapT); snapT = setTimeout(() => { if (touching || !at.brief || document.documentElement.dataset.kb || document.querySelector('html.nos')) return; const d = scrollY - at.brief.a - 1; if (d < -2 && d > -VH * .16 || d > 2 && d < VH * .1 && at.brief.h < VH + 40) goTo(at.brief.a + 1); }, 170); }
+addEventListener('scroll', snap, { passive: true }); addEventListener('touchstart', () => { touching = true; clearTimeout(snapT); }, { passive: true }); for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { touching = e.touches.length > 0; snap(); }, { passive: true });
 /* те, чого зараз не видно, оновлюється, коли рух закінчився */
 let lateDue = false;
 function late() {
@@ -343,13 +355,13 @@ let VW = innerWidth, VH = innerHeight, keys = [], keys2 = [], at = {}, U = 1, la
 /* заголовок першого екрана постійний; назва бренду живе лише в телефоні */
 const HERO = $('w-hero');
 const topIn = (e, p) => { let y = 0; while (e && e !== p) { y += e.offsetTop; e = e.offsetParent; } return y; };
-const zoneOf = (id, big, f, over) => { const q = topIn($('f-' + id).querySelector('.line,.step,.work,.say'), $(PART2.includes(id) ? 'pin2' : 'pin')) - 14, y0 = big ? big.offsetTop + big.offsetHeight * over : 72; return { y0, q, s: cl((q - y0) / (BH * U * f), .3, 1), y: (y0 + q) / 2 / VH - .5 }; };
+const zoneOf = (id, big, f, over) => { const q = topIn($('f-' + id).querySelector('.ask,.line,.step,.work,.say'), $(PART2.includes(id) ? 'pin2' : 'pin')) - 14, y0 = big ? big.offsetTop + big.offsetHeight * over : 72; return { y0, q, s: cl((q - y0) / (BH * U * f), .3, 1), y: (y0 + q) / 2 / VH - .5 }; };
 const heroZone = b => WIDE.matches ? null : zoneOf('hero', b, 1.03, 1.1);
 const setHero = z => { if (z) K.hero.m.forEach(k => { k[2] = z.s; k[1] = z.y; }); };
 /* розкладка читається лише тут: на старті, після зміни розміру чи мови */
 function measure() {
   const w = WIDE.matches, W1 = k => K[k][w ? 'd' : 'm'];
-  at = {}; for (const id of [...ORDER, 'brief', 'bye']) { const e = $(id), q = e.parentNode; at[id] = { a: e.offsetTop + (q.id === 'app' ? 0 : q.offsetTop), h: e.offsetHeight }; at[id].b = at[id].a + Math.max(0, at[id].h - VH); }
+  at = {}; for (const id of [...ORDER, 'brief', 'plus', 'bye']) { const e = $(id), q = e.parentNode; at[id] = { a: e.offsetTop + (q.id === 'app' ? 0 : q.offsetTop), h: e.offsetHeight }; at[id].b = at[id].a + Math.max(0, at[id].h - VH); }
   const im = w ? { W: 1600, H: 1000, r: RECT.d } : { W: 900, H: 1800, r: RECT.m }, [ix, iy, iw, ih] = im.r;
   const wt = topIn(document.querySelector('#f-lamp .work'), $('pin2')), k = Math.max(VW / im.W, VH / im.H, w ? 0 : (VH - wt + 46) / (im.H - iy - ih)), midx = (VW - im.W * k) / 2, ox = w ? Math.min(0, Math.max(VW - im.W * k, VW * .64 - (ix + iw / 2) * k)) : midx, mid = (VH - im.H * k) / 2;
   const oy = w ? mid : Math.min(0, Math.max(VH - im.H * k, wt - 46 - (iy + ih) * k));
@@ -367,14 +379,14 @@ function measure() {
   { const k = W1('build')[0], e = $('b-build').style; e.setProperty('--gx', (50 + k[0] * 100) + '%'); e.setProperty('--gy', (k[1] + .5) * VH + 'px'); e.setProperty('--gr', (w ? Math.max(VH * .6, VW * .4) : VW * .74) + 'px'); }
   { const q = document.querySelector('.lev'), e = $('room2').style, x = q.getBoundingClientRect().left - $('pin2').getBoundingClientRect().left, y = topIn(q, $('pin2')); Object.assign(e, { left: -x + 'px', top: -y + 'px', width: VW + 'px', height: VH + 'px' }); e.setProperty('--cx', x + q.offsetWidth / 2 + 'px'); e.setProperty('--cy', y + q.offsetHeight / 2 + 'px'); }
   $('stage').style.height = at.build.a - at.hero.a + VH + 'px';
-  build();
+  build(); pile();
 }
 const RECT = /*RECT*/{ d: [891.802, 347.1087, 280.3959, 422.283], m: [345.8805, 707.4556, 208.2389, 313.6128] }/*RECT*/;
 /* шлях телефона крізь усі сцени: одна гладка крива без зламів на межах сцен */
 function build() {
   keys = []; keys2 = []; const w = WIDE.matches;
   const put = (s, id, v) => { v = v === 'lamp' || v === 'lamp2' ? [lampR.x, lampR.y, lampR.sx, 0, 360, 0] : [...v]; if (!w && v[4] !== 360 && ONAXIS.includes(id)) v[0] = -middle(v[1] * VH, rot(v[3], v[4], v[5], v[2]), U, VH) / VW; (PART2.includes(id) ? keys2 : keys).push({ s, id, v }); };
-  for (const id of ORDER) { const k = K[id][w ? 'd' : 'm'], o = at[id]; if (id === 'lamp') { put(o.a, id, k[0]); put(o.a + VH * (calm.matches ? .7 : .55), id, k[1]); put(o.b - VH * (calm.matches ? .4 : .2), id, k[2]); put(o.b + VH * .08, id, k[3]); } else if (k.length > 1) { put(o.a, id, k[0]); put(o.b, id, k[1]); } else put(o.a, id, k[0]); }
+  for (const id of ORDER) { const k = K[id][w ? 'd' : 'm'], o = at[id]; if (id === 'lamp') { put(o.a, id, k[0]); put(o.a + VH * (calm.matches ? .7 : .55), id, k[1]); put(o.b - VH * (calm.matches ? .4 : .2), id, k[2]); put(o.b + VH * .08, id, k[3]); } else if (id === 'hero') { put(o.a, id, k[0]); put(o.a + VH * .85, id, k[1]); } else if (k.length > 1) { if (id === 'how') put(o.a - VH, id, [...k[0].slice(0, 4), k[0][4] - 34, 0]); put(o.a, id, k[0]); put(o.b, id, k[1]); } else put(o.a, id, k[0]); }
   for (const l of [keys, keys2]) l.forEach((k, i) => { const p = l[i - 1], n = l[i + 1]; k.m = k.v.map((x, c) => { if (!p || !n) return 0; const h0 = Math.max(1, k.s - p.s), h1 = Math.max(1, n.s - k.s), d0 = (x - p.v[c]) / h0, d1 = (n.v[c] - x) / h1; return d0 * d1 <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1); }); });
 }
 function sample(s, keys) {
@@ -382,11 +394,11 @@ function sample(s, keys) {
   const a = keys[i], b = keys[i + 1], H = Math.max(1, b.s - a.s), h = cl((s - a.s) / H), g = 1 - h, p = (1 + 2 * h) * g * g, q = h * g * g * H, r = h * h * (3 - 2 * h), t = -h * h * g * H;
   return { v: a.v.map((x, c) => p * x + q * a.m[c] + r * b.v[c] + t * b.m[c]), id: h < .5 ? a.id : b.id };
 }
-let S = 0, SY = 0, now0 = 0, raf = 0, lift = 0, lastS = 0, drag = 0, dv = 0, held = false, px = 0, py = 0, tx0 = 0, ty0 = 0, user = false, lastLvl = -1, last1 = '', lastRay = 0, intro = 0, typing = false;
+let S = 0, SY = 0, now0 = 0, raf = 0, lift = 0, lastS = 0, drag = 0, dv = 0, held = false, px = 0, py = 0, tx0 = 0, ty0 = 0, user = false, lastLvl = -1, last1 = '', lastRay = 0, intro = 0;
 /* оберт телефона: пружина без перельоту. новий дотик додає оберт, а не починає його спочатку */
 let spin = 0, spinV = 0, spinT = 0, hop = 0, swap = null, flood = null; const satOn = [0, 0];
 const opa = (e, o) => { o = o < .004 ? 0 : o > .996 ? 1 : +o.toFixed(3); if (e._o !== o) e.style.opacity = e._o = o; }, hide = (e, h) => { if (e.hidden !== h) e.hidden = h; };
-const col = id => { const p = PALS[A.pal]; return { hero: p.field, how: p.dk, frame: '#E6EBF0', look: p.dk, move: p.field, serv: p.dk, world: p.field, build: p.dk, works: '#F4F1EC', lamp: '#070a10', born: '#E0261B' }[id]; };
+const col = id => { const p = PALS[A.pal]; return { hero: p.field, how: p.dk, frame: '#E6EBF0', look: p.dk, move: p.field, serv: p.dk, world: p.field, build: p.dk, plus: p.dk, works: '#F4F1EC', lamp: '#070a10', born: '#E0261B' }[id]; };
 const scenes = l => l.map((id, i) => ({ id, bk: $('b-' + id), fr: $('f-' + id), w: id === 'hero' ? $('w-wrap') : document.querySelector(`#b-${id} .big, #b-${id} .fest`), r: i ? 0 : 1 }));
 const field = (n, l) => ({ SC: scenes(l), g: $('g' + n), d: $('d' + n) }), P1 = field(1, PART1), P2 = field(2, PART2);
 const paintBg = (e, c) => { if (e._c !== c) e.style.backgroundColor = e._c = c; };
@@ -435,19 +447,39 @@ const L_ = () => L;
 let RB = 240;
 function fields(P, X, Y, io) {
   const { SC } = P; let top = 0;
-  SC.forEach((c, i) => { const q = i ? cl((S - (at[c.id].a - VH * .66)) / (VH * .62)) : 1; c.r = q * q * (3 - 2 * q); if (c.r >= 1) top = i; });
+  SC.forEach((c, i) => { const q = c.id === 'how' ? +(S > at.brief.a + 8) : i ? cl((S - (at[c.id].a - VH * .66)) / (VH * .62)) : 1; /* між першим екраном і кроками лежить бриф: сцени міняються під ним */ c.r = q * q * (3 - 2 * q); if (c.r >= 1) top = i; });
   const nx = SC[top + 1], r = nx ? nx.r : 0; let g = col(SC[top].id), d = null, k = 0;
   P.hd = SC[top].id; if (r > 0) { d = col(nx.id); k = r; if (P === P1) flood = null; } else if (P === P1 && flood) { if (top) flood = null; else { d = g; g = flood.old; k = flood.k; } }
   paintBg(P.g, g); if (d) { paintBg(P.d, d); const cx = VW / 2 + X, cy = VH / 2 + Y, R = Math.hypot(Math.max(cx, VW - cx), Math.max(cy, VH - cy)) * 1.03 * k; if (r > 0 && R > Math.hypot(cx - 68, cy - 38)) P.hd = nx.id; P.d.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0) scale(${(R / RB).toFixed(4)})`; P.d._z = 1; } else if (P.d._z !== 0) { P.d._z = 0; P.d.style.transform = 'scale(0)'; }
   SC.forEach((c, i) => {
     const on = c.r > 0 && i >= top, next = SC[i + 1]?.r || 0, z = i > top || k ? (i > top || !r ? 2 : 0) : 0; visible(c.bk, on); if (on && c.bk._z !== z) c.bk.style.zIndex = c.bk._z = z; if (on && c.bk.classList.contains('gfx')) opa(c.bk, ss(.45, 1, c.r));
     if (c.w && on) { opa(c.w, (i ? ss(.4, .9, c.r) : io) * (1 - ss(.02, .42, next))); const t = `translate3d(${(tx0 * -10).toFixed(1)}px,${(i ? (1 - c.r) * 40 : (1 - io) * 60).toFixed(1)}px,0)`; if (c.w._t !== t) c.w.style.transform = c.w._t = t; }
-    if (c.fr) { const o = at[c.id], last = i === SC.length - 1, inn = i ? ss(o.a - VH * .24, o.a + VH * .06, S) : io, h = c.id === 'hero', out = last ? 1 : 1 - ss(o.b + VH * (h ? -.2 : 0), o.b + VH * (h ? .12 : .28), S), al = inn * out, vis = al > .02; if (c.fr._on !== vis) { visible(c.fr, vis); c.fr.classList.toggle('on', vis); } if (vis) { opa(c.fr, al); const t = `translate3d(0,${((1 - inn) * 44 - (1 - out) * 44).toFixed(1)}px,0)`; if (c.fr._t !== t) c.fr.style.transform = c.fr._t = t; } } });
+    if (c.fr) { const o = at[c.id], last = i === SC.length - 1, inn = i ? ss(o.a - VH * .24, o.a + VH * .06, S) : io, h = c.id === 'hero', out = last ? 1 : 1 - ss(o.b + VH * (h ? .1 : 0), o.b + VH * (h ? .55 : .28), S), al = inn * out, vis = al > .02; if (c.fr._on !== vis) { visible(c.fr, vis); c.fr.classList.toggle('on', vis); } if (vis) { opa(c.fr, al); const t = `translate3d(0,${((1 - inn) * 44 - (1 - out) * 44).toFixed(1)}px,0)`; if (c.fr._t !== t) c.fr.style.transform = c.fr._t = t; } } });
 }
+/* переваги: картки лягають стосом, від кожної попередньої лишається корінець із назвою. їх тримає sticky, тут лише нахил, поки картка їде, і вмикання малюнка */
+const PILE = (() => {
+  const C = all('.pl'), odo = $('odo'); let G = [], seen = '';
+  C.forEach(e => { e._b = e.querySelector('.tab'); e._x = e.querySelector('.tx'); });
+  function digits() { const v = '$' + String(TYPES[0].n).replace(/\B(?=(\d{3})+$)/, L === 'en' ? ',' : ' '); if (odo._v === v) return; odo._v = v; odo.innerHTML = [...v].map((c, i) => /\d/.test(c) ? `<span class="dg" style="--n:${c};--d:${i}"><i>${[...'0123456789'].map(x => `<u>${x}</u>`).join('')}</i></span>` : `<span class="${c === ' ' ? 'sp' : ''}">${c === ' ' ? '' : c}</span>`).join(''); }
+  let k = ''; function pics() { const p = PALS[A.pal].k; if (k === p) return; const bg = (q, n) => { $('pile').querySelector(q).style.backgroundImage = `url(${IMG(n)})`; }; if (!k) { bg('.a1 .l', 'ex-barber0'); bg('.a1 .c', 'ex-home0'); bg('.a1 .r', 'ex-psy0'); } k = p; bg('.posts .v', p + 'h'); bg('.posts .q2', p + 'h'); }
+  /* назва людини в малюнках: кожне місце має свою ширину й найбільший кегль */
+  function word(e, n) { const box = e.closest('.art'), W = box.clientWidth, H = box.clientHeight, w = WIDE.matches, q = e.closest('.sel') ? [W * .8 - 40, Math.min(w ? 190 : 130, H * .74), 1] : e.closest('.c') ? [e.parentNode.clientWidth * .82, 34] : e.closest('.key') ? [Math.min(150, W * .36), 26] : [e.parentNode.clientWidth * .8, 44];
+    e.textContent = q[2] && n.split(/\s+/).length < 4 ? n.split(/\s+/).join('\n') : n; e.style.fontSize = '50px'; const k = e.offsetWidth || 1, h = e.offsetHeight; e.style.fontSize = Math.min(q[1], q[0] / k * 50, q[2] ? H * .74 / h * 50 : 99).toFixed(1) + 'px'; }
+  return {
+    fresh() { digits(); pics(); const n = shown(); if (seen !== n + VW) { seen = n + VW; all('.nmx').forEach(e => word(e, n)); } },
+    top: () => (G[0]?.t || 60) - 40,
+    fit() { seen = ''; let y = topIn($('pile'), $('plus')) + at.plus.a; G = C.map(e => { const t = parseFloat(getComputedStyle(e).top), g = { y, t, s: y - t }; y += e.offsetHeight; return g; }); this.fresh(); },
+    tick(on) { if (!on || !G.length) { if (this.on) { this.on = false; C.forEach(e => e.classList.remove('in')); } return; } this.on = true;
+      { const h = $('plusH'), o = ss(6, 74, at.plus.a + h.offsetTop - SY); opa(h, o); }
+      C.forEach((e, i) => { const g = G[i], p = cl(1 - (g.s - SY) / (VH - g.t)), n = G[i + 1], c = n ? cl(1 - (n.s - SY) / (VH - n.t)) : 0, r = calm.matches || !i ? 0 : (1 - p) ** 1.4 * (i % 2 ? 5 : -5), t = r ? `rotate(${r.toFixed(2)}deg)` : '';
+        if (e._t !== t) e.style.transform = e._t = t; const o = ss(.62, .9, c); opa(e._b, ss(.72, .96, c)); opa(e._x, 1 - o); const live = p > .5 && c < .97; if (e._in !== live || !this.was) { e._in = live; e.classList.toggle('in', live); } }); this.was = true; }
+  };
+})();
+const pile = () => PILE.fit();
 const wake = () => { if (!raf) { now0 = 0; raf = requestAnimationFrame(frame); } };
 function frame(now) {
   raf = 0; const dt = now0 ? Math.min(.05, (now - now0) / 1000) : 1 / 60; now0 = now; SY = scrollY; /* сторінку читаємо один раз, до будь-яких змін */
-  const goal = cl(typing ? Math.max(0, SY - VH * .6) : SY, 0, at.born.b + VH); S = calm.matches ? nearest(goal) : Math.abs(goal - S) < .3 ? goal : S + (goal - S) * (1 - Math.exp(-dt * 11));
+  const goal = cl(SY, 0, at.born.b + VH); S = calm.matches ? nearest(goal) : Math.abs(goal - S) < .3 ? goal : S + (goal - S) * (1 - Math.exp(-dt * 11));
   intro = calm.matches ? 1 : Math.min(1, intro + dt / 1.3);
   /* дрібні рівні кроки, щоб пружини йшли однаково і на 30, і на 120 кадрах */
   for (let n = Math.max(1, Math.round(dt * 240)), h = dt / n; n--;) {
@@ -459,8 +491,8 @@ function frame(now) {
   tx0 += (px - tx0) * (1 - Math.exp(-dt * 5)); ty0 += (py - ty0) * (1 - Math.exp(-dt * 5)); if (Math.abs(px - tx0) + Math.abs(py - ty0) < .002) { tx0 = px; ty0 = py; }
   if (flood) { flood.p += dt / .8; const e = cl(flood.p); flood.k = 1 - (1 - e) ** 3; if (e >= 1) flood = null; }
   const ray = Math.round(115 + tx0 * 40 + ty0 * 18 + (drag % 360) * .4); if (ray !== lastRay) { lastRay = ray; rays.forEach(x => x.style.setProperty('--ray', ray + 'deg')); }
-  const y = SY, a = y < at.brief.a + 40, br = y > at.brief.a - VH - 40 && y < at.brief.a + at.brief.h + 40, b = y > at.works.a - VH - 40 && y < at.bye.a + 40;
-  if (a) brand(now, dt); if (b) works(now);
+  const y = SY, a = y < at.brief.a + 40 || (y > at.how.a - VH - 40 && y < at.plus.a + 40), pl = y > at.plus.a - VH - 40 && y < at.works.a + 40, br = y > at.brief.a - VH - 40 && y < at.brief.a + at.brief.h + 40, b = y > at.works.a - VH - 40 && y < at.bye.a + 40;
+  if (a) brand(now, dt); if (b) works(now); PILE.tick(pl);
   BR.show(br); if (y > at.brief.a - VH * .45 && y < at.brief.a + VH * .5) BR.hello(); const bm = br && BR.tick(now, dt, tx0, ty0);
   theme();
   const moving = bm || FEST.busy || S !== goal || held || drag || dv || spinT || swap || flood || intro < 1 || lift || tx0 !== px || ty0 !== py || satOn.some(x => x > 0 && x < 1);
@@ -521,14 +553,14 @@ function works(now) {
   /* світло в кімнаті: спершу його вмикає гортання, далі повзунок */
   if (S > a.a - VH && S < a.b + VH) { if (!user) $('lvl').value = Math.round(100 * ss(a.a + VH * .4, a.a + VH * .95, S) * .86 * (1 - ss(a.b - VH * .1, a.b + VH * .1, S))); lamp(+$('lvl').value / 100); }
 }
-const nearest = g => (g < (at.brief.a + at.works.a) / 2 ? keys : keys2).reduce((a, k) => Math.abs(k.s - g) < Math.abs(a - g) ? k.s : a, 1e9);
+const nearest = g => (g < (at.build.a + at.works.a) / 2 ? keys : keys2).reduce((a, k) => Math.abs(k.s - g) < Math.abs(a - g) ? k.s : a, 1e9);
 function lamp(v) { if (v === lastLvl) return; lastLvl = v; const st = [0, .3, .65, 1]; for (const im of [$('room').children, $('room2').children]) for (let i = 1; i < im.length; i++) opa(im[i], cl((v - st[i - 1]) / (st[i] - st[i - 1]))); $('lvl').style.setProperty('--v', v * 100 + '%'); $('lvl').style.setProperty('--gl', Math.round(v * 26) + 'px'); }
 function room() { const w = WIDE.matches ? 'd' : 'm', r = $('room'); if (r.dataset.w === w) return; r.dataset.w = w; r.innerHTML = $('room2').innerHTML = [0, 1, 2, 3].map(i => `<img src="${IMG(w + i)}" alt="" decoding="async">`).join(''); lastLvl = -1; }
 /* лого одне на всю сторінку й висить на місці; змінюється лише його колір, коли під ним проходить межа поля */
 const HOME = document.querySelector('.home');
-function logo() { const y = SY + 38, p = PALS[A.pal], id = y >= at.bye.a ? 'bye' : y >= at.works.a ? P2.hd : y >= at.brief.a ? 'brief' : P1.hd, c = { bye: '#E6EBF0', brief: '#0E0805', frame: '#0E0805', works: '#0E0805', lamp: '#fff', born: '#fff', how: p.lt, look: p.lt, serv: p.lt, build: p.lt }[id] || p.word; if (HOME._c !== c) HOME.style.color = HOME._c = c; const aw = id === 'brief' && SY > at.brief.a + 14 && at.brief.h < VH * 1.2; if (HOME._a !== aw) { HOME._a = aw; HOME.classList.toggle('away', aw); } }
+function logo() { const y = SY + 38, p = PALS[A.pal], id = y >= at.bye.a ? 'bye' : y >= at.works.a ? P2.hd : y >= at.plus.a ? (SY > at.works.a - VH + PILE.top() ? 'brief' : 'plus') : y >= at.brief.a && y < at.how.a ? 'brief' : P1.hd, c = { bye: '#E6EBF0', brief: '#0E0805', frame: '#0E0805', works: '#0E0805', lamp: '#fff', born: '#fff', how: p.lt, look: p.lt, serv: p.lt, build: p.lt, plus: p.lt }[id] || p.word; if (HOME._c !== c) HOME.style.color = HOME._c = c; const aw = id === 'brief' && y < at.how.a && SY > at.brief.a + 14 && at.brief.h < VH * 1.2 && SY < at.how.a - 60; if (HOME._a !== aw) { HOME._a = aw; HOME.classList.toggle('away', aw); } }
 /* колір рядка стану = поле сцени, що зараз угорі */
-function theme() { logo(); let id = 'hero'; const y = SY; if (y >= at.bye.a - 20) id = 'bye'; else if (y >= at.works.a - 20) { for (const c of P2.SC) if (c.r > .97) id = c.id; } else if (y >= at.brief.a - 20) id = 'brief'; else for (const c of P1.SC) if (c.r > .97) id = c.id; if (id === last1) return; last1 = id; const c = id === 'bye' ? '#0E0805' : id === 'brief' ? BR.col() : id === 'lamp' ? '#0c1420' : col(id); document.querySelector('meta[name=theme-color]').content = c; root.style.background = c; }
+function theme() { logo(); let id = 'hero'; const y = SY; if (y >= at.bye.a - 20) id = 'bye'; else if (y >= at.works.a - 20) { for (const c of P2.SC) if (c.r > .97) id = c.id; } else if (y >= at.plus.a - 20) id = 'plus'; else if (y >= at.brief.a - 20 && y < at.how.a - 20) id = 'brief'; else for (const c of P1.SC) if (c.r > .97) id = c.id; if (id === last1) return; last1 = id; const c = id === 'bye' ? '#0E0805' : id === 'brief' ? BR.col() : id === 'lamp' ? '#0c1420' : col(id); document.querySelector('meta[name=theme-color]').content = c; root.style.background = c; }
 
 /* ---------- дії ---------- */
 const wait = ms => new Promise(f => setTimeout(f, ms)), frames = n => new Promise(f => { const g = () => n-- ? requestAnimationFrame(g) : f(); g(); });
@@ -569,16 +601,14 @@ async function change(o, { hold, fl = true, size = 0, fade = false } = {}) {
 }
 /* набирання: міняються лише літери, знімки лишаються на місці */
 function rename() {
-  const n = shown(), P = live(); P.type.querySelectorAll('.nm').forEach(b => b.dataset.n = n); fitSet(P); lateDue = true; save(); wake();
+  const n = shown(), P = live(); P.type.querySelectorAll('.nm').forEach(b => b.dataset.n = n); fitSet(P); lateDue = true; PILE.fresh(); save(); wake();
 }
 const goTo = (y, smooth = true) => { if (lateDue) late(); scrollTo({ top: y, behavior: smooth && !calm.matches ? 'smooth' : 'auto' }); wake(); };
-all('.name').forEach(e => { e.addEventListener('input', () => { stop(); hint(false); A.name = e.value; all('.name').forEach(x => { if (x !== e) x.value = e.value; }); rename(); }); e.addEventListener('focus', () => stop()); });
+all('.name').forEach(e => { e.addEventListener('input', () => { stop(); A.name = e.value; all('.name').forEach(x => { if (x !== e) x.value = e.value; }); rename(); }); e.addEventListener('focus', () => stop()); });
 /* стрілка біля назви нікуди не веде: ховає клавіатуру, вертає екран на місце й показує сайт під цей бренд. далі людина гортає сама */
 let blurT = -1e9, hands = 0;
-$('n1').addEventListener('focus', () => { typing = true; });
-all('.name').forEach(e => e.addEventListener('blur', () => { blurT = performance.now(); typing = false; turn(); wake(); }));
+all('.name').forEach(e => e.addEventListener('blur', () => { blurT = performance.now(); turn(); wake(); }));
 for (const k of ['touchstart', 'wheel']) addEventListener(k, () => { hands++; }, { passive: true });
-const hint = on => $('ask').classList.toggle('done', on);
 /* клавіатура iPhone їде вниз близько 0,4 с і зсуває сторінку, тож рух починаємо, коли екран уже цілий */
 let full = 0; const vv = window.visualViewport, seen = () => { full = Math.max(full, vv ? vv.height : 0); }; seen(); addEventListener('orientationchange', () => { full = 0; setTimeout(seen, 600); });
 async function settled(y) {
@@ -586,34 +616,22 @@ async function settled(y) {
   if (matchMedia('(pointer:coarse)').matches && performance.now() - blurT < 500) { const t0 = performance.now(); do { await wait(60); back(); } while (performance.now() - t0 < 400 || (vv && vv.height < full - 60 && performance.now() - t0 < 1000)); }
   setTimeout(back, 350);
 }
-/* назва сама вибирає вигляд; ще один дотик показує наступний */
-const lookOf = n => { let h = 19; for (const c of n.toLowerCase()) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % PALS.length; };
-let lastName = '';
-async function show(input, y, first) {
-  const n = A.name.trim(); if (!n) { input.focus(); return; }
-  stop(); input.blur(); const o = {};
-  if (first && !picked.type) o.type = 0;
-  if (first && !picked.pal) { let p = lastName === n ? (A.pal + 1) % PALS.length : lookOf(n); if (p === A.pal) p = (p + 1) % PALS.length; o.pal = p; } lastName = n;
-  if (await change(o, { hold: settled(y), fl: first, size: .05 }) && first) { await wait(900); if (A.name.trim() === n) hint(true); }
+async function show(input, y) {
+  if (!A.name.trim()) { input.focus(); return; }
+  stop(); input.blur(); await change({}, { hold: settled(y), fl: false, size: .05 });
 }
-$('ask').addEventListener('submit', e => { e.preventDefault(); show($('n1'), () => 0, true); });
-$('panel').addEventListener('submit', e => { e.preventDefault(); show($('n2'), () => at.build.a, false); });
+$('panel').addEventListener('submit', e => { e.preventDefault(); show($('n2'), () => at.build.a); });
 all('.step a').forEach(e => e.addEventListener('click', x => { x.preventDefault(); stop(); goTo(at[e.dataset.to].a + VH * .08); }));
 all('.tobrief').forEach(x => x.addEventListener('click', e => toBrief(e)));
 /* вгору: коротке затемнення кольором першого екрана замість прокрутки всіх сцен назад. назва, кольори й відповіді лишаються */
-$('up').addEventListener('click', async () => {
-  const top = () => { goTo(0, false); S = 0; wake(); }; stop(); if (calm.matches) { top(); return; }
-  const v = document.createElement('div'); v.className = 'veil'; v.style.background = PALS[A.pal].field; document.body.append(v);
-  await v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'forwards' }).finished; top(); await frames(3);
-  await v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in-out', fill: 'forwards' }).finished; v.remove();
-});
+$('up').addEventListener('click', () => veil(PALS[A.pal].field, () => 0));
 document.querySelector('.home').addEventListener('click', e => { e.preventDefault(); $('up').click(); });
 document.querySelector('.buy').addEventListener('click', e => toBrief(e, { type: A.type, pal: A.pal, adm: A.adm && !A.type }));
 document.addEventListener('change', e => { const n = e.target.name, k = { types: 'type', pals: 'pal' }[n]; if (k) { stop(); picked[k] = true; change({ [k]: +e.target.value }, { fl: false, fade: k === 'pal' }); } if (n === 'tees') { teeU = true; setTee(+e.target.value); } });
 $('lvl').addEventListener('input', () => { user = true; wake(); });
 let sx = 0, last = 0;
-for (const part of [$('story'), $('works-part')]) { part.addEventListener('selectstart', e => { if (!e.target.closest?.('input')) e.preventDefault(); });
-part.addEventListener('pointerdown', e => { if (e.target.closest('a,button,input,label,.panel') || calm.matches) return; held = true; sx = e.clientX; last = e.timeStamp; dv = 0; wake(); }); }
+for (const part of [$('story'), $('works-part')]) { part.addEventListener('selectstart', e => { if (!e.target.closest?.('input,#brief')) e.preventDefault(); });
+part.addEventListener('pointerdown', e => { if (e.target.closest('a,button,input,label,.panel,#brief') || calm.matches) return; held = true; sx = e.clientX; last = e.timeStamp; dv = 0; wake(); }); }
 addEventListener('pointermove', e => { if (held) { const d = (e.clientX - sx) * .55, q = Math.max(1, e.timeStamp - last); drag += d; dv = mix(dv, d / q * 1000, .4); sx = e.clientX; last = e.timeStamp; } if (e.pointerType === 'mouse') { px = e.clientX / VW * 2 - 1; py = e.clientY / VH * 2 - 1; } if (held || e.pointerType === 'mouse') wake(); }, { passive: true });
 for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { held = false; wake(); });
 addEventListener('scroll', wake, { passive: true }); document.addEventListener('visibilitychange', wake);
@@ -626,7 +644,7 @@ let di = 0, timer = 0;
 function turn(ms = EVERY) { clearTimeout(timer); if (!calm.matches) timer = setTimeout(tick, ms); }
 function stop() { if (!swap) job++; turn(); }
 function tick() {
-  turn(); if (document.hidden || typing || held || swap || picked.pal || scrollY > VH * .08) return;
+  turn(); if (document.hidden || held || swap || picked.pal || scrollY > VH * .08) return;
   if (A.name.trim()) { change({ pal: (A.pal + 1) % PALS.length, type: picked.type ? A.type : 0 }); return; }
   let d = DEMO[di++ % DEMO.length]; if (d[1] === A.pal) d = DEMO[di++ % DEMO.length]; change({ type: picked.type ? A.type : d[0], pal: d[1] });
 }
@@ -647,7 +665,7 @@ let w0 = 0, h0 = 0; const onSize = () => { const w = (root.clientWidth - AW), h 
 /* друга стежка: бриф і три макети, див. brief.js */
 /* після клавіатури бриф вертається рівно на своє місце */
 if (window.KB) KB.done = k => { if (k === 'brief' && at.brief && Math.abs(scrollY - at.brief.a - 1) > 3 && Math.abs(scrollY - at.brief.a) < 140) goTo(at.brief.a + 1); };
-const BR = window.makeBrief({ O, $, cl, ss, esc, two, calm, WIDE, PALS, TYPES, IMG, Phone, rot, em, bx, tx, tr, nm, bar, cta, fitSet, BAG, USER, touch, wake, vh: () => VH, keep: () => { last1 = ''; save(); ends(); wake(); }, sized: () => { if (at.brief && Math.abs($('brief').offsetHeight - at.brief.h) > 1) measure(); }, align: () => { if (at.brief && Math.abs(scrollY - at.brief.a - 1) > 3) goTo(at.brief.a + 1); }, name: () => A.name.trim(), setName: n => { if (n === A.name.trim()) return; stop(); A.name = n; all('.name').forEach(e => e.value = n); rename(); }, setAdm: v => { if (v !== !!A.adm) { A.adm = v; colours(); lateDue = true; } }, setType: i => { if (i === A.type) return; stop(); picked.type = true; change({ type: i }, { fl: false }); } });
+const BR = window.makeBrief({ O, $, cl, ss, esc, two, calm, WIDE, PALS, TYPES, IMG, Phone, rot, em, bx, tx, tr, nm, bar, cta, fitSet, BAG, USER, touch, wake, vh: () => VH, keep: () => { last1 = ''; save(); ends(); wake(); }, sized: () => { if (at.brief && Math.abs($('brief').offsetHeight - at.brief.h) > 1) measure(); }, align: () => { if (at.brief && Math.abs(scrollY - at.brief.a - 1) > 3) goTo(at.brief.a + 1); }, name: () => A.name.trim(), picked: () => picked.pal ? PALS[A.pal].uk : '', setName: n => { if (n === A.name.trim()) return; stop(); A.name = n; all('.name').forEach(e => e.value = n); rename(); }, setAdm: v => { if (v !== !!A.adm) { A.adm = v; colours(); lateDue = true; } }, setType: i => { if (i === A.type) return; stop(); picked.type = true; change({ type: i }, { fl: false }); } });
 $('alt').addEventListener('click', e => toBrief(e));
 $('adm').addEventListener('change', e => { stop(); A.adm = e.target.checked; colours(); late(); wake(); });
 /* адмінка: змінює слова, ціни й кольори в живих списках, а тут сторінка перемальовується під них */

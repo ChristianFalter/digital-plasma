@@ -41,8 +41,8 @@ B('''   тут усе лише показує, як це працюватиме:
 B('/* ---------- кроки ---------- */\n', '''/* ---------- надсилання ---------- */
 const ST = window.STUDIO, nml = (a, l) => a.map(i => l[i].uk || l[i][0]).join(', '), pv = () => ST.preview ? two('це перегляд: насправді нічого не надсилається.', 'this is a preview: nothing is really sent.') : '';
 /* усе, що людина відповіла, словами для таблиці заявок */
-const pack = () => ({ contact: mail.trim(), name: B.name.trim(), what: [job()?.uk, B.own.trim()].filter(Boolean).join(': '), color: X.picked(), goals: nml(B.goals, GOALS), have: nml(B.have, HAVE), adm: ADM[B.adm]?.[0], money: MONEY[B.money]?.[0], look: `як у прикладу «${KIND[B.pick][0]}»`, offer: `${TYPES[kind()].uk}${extra() ? ' з адмінкою' : ''}, ${TYPES[kind()].n ? '$' + (TYPES[kind()].n + (extra() ? O.admN || 0 : 0)) : 'ціна індивідуальна'}`,
-  say: S.say, about: S.about.trim(), items: S.cat < 0 ? '' : [0, 1, 2].map(j => [S.it[j].n, S.it[j].p, S.it[j].img && 'є фото'].filter(Boolean).join(', ')).filter(Boolean).join('; '), tel: S.tel.trim(), mail: S.mail.trim(), ig: S.ig.trim(), domain: [DOM[S.dom]?.[0], S.dom === 2 ? '' : site()].filter(Boolean).join(': '), lang: two('укр', 'eng') });
+const pack = () => ({ contact: mail.trim(), name: B.name.trim(), what: [job()?.uk, B.own.trim()].filter(Boolean).join(': '), color: X.picked(), goals: nml(B.goals, GOALS), have: nml(B.have, HAVE), adm: ADM[B.adm]?.[0], money: MONEY[B.money]?.[0], look: `як у прикладу «${KIND[B.pick][0]}»`, offer: TYPES[kind()].uk + (extra() ? ' з адмінкою' : ''), sum: TYPES[kind()].n ? TYPES[kind()].n + (extra() ? O.admN || 0 : 0) : '', base: KIND[B.pick][0],
+  say: S.say, about: S.about.trim(), items: S.cat < 0 ? '' : [0, 1, 2].filter(j => S.it[j].n || S.it[j].p || S.it[j].img).map(j => `${itn(j)} | ${itp(j)}`).join('\\n'), photo: (n => n ? `є ${n}, попросити оригінали` : '')(S.it.filter(g => g.img).length), tel: S.tel.trim(), mail: S.mail.trim(), ig: S.ig.trim(), domain: DOM[S.dom]?.[0], url: S.dom === 2 ? '' : site(), lang: two('укр', 'eng') });
 const sig = () => JSON.stringify(pack());
 let busy = false;
 /* тип сайту або адмінку змінили в конструкторі вже після контакту: доповнюємо той самий рядок таблиці */
@@ -69,21 +69,22 @@ B("""`<p class="note">${two('це макет: тут з’явиться ще й
 B("two('це макет: оплата тут не працює.', 'this is a mockup: payment doesn’t work here.')", "two('зараз нічого не списується: рахунок надішлемо на ваш контакт.', 'nothing is charged now: we will send the invoice to your contact.') + (pv() && ' ' + pv())", 'крок 17')
 B("""<p class="note">${two('це макет: насправді нічого не надіслано.', 'this is a mockup: nothing was really sent.')}</p>`""", """${pv() && `<p class="note">${pv()}</p>`}`""", 'крок 19, примітка')
 B("two('дякуємо, сайт ваш!', 'thank you, the site is yours!')", "two('дякуємо, замовлення в нас!', 'thank you, we have your order!')", 'крок 18, заголовок')
-B("two('ви додали все, що треба. далі перевіряємо сайт і вмикаємо його.', 'you have added everything. next we check the site and switch it on.')", "two('ви додали все, що треба. після оплати перевіряємо сайт і вмикаємо його.', 'you have added everything. after the payment we check the site and switch it on.')", 'крок 18, усе додано')
-B("two('це макет: нічого не списано.', 'this is a mockup: nothing was charged.')", "two('рахунок надішлемо на ваш контакт, зараз нічого не списано.', 'we will send the invoice to your contact, nothing was charged now.') + (S.it.some(g => g.img) ? ' ' + two('ваші фото попросимо надіслати окремо.', 'we will ask you to send your photos separately.') : '') + (pv() && ' ' + pv())", 'крок 18, примітка')
-B("""<div class="reach" role="group" aria-label="${two('написати нам', 'write to us')}">${[['telegram', 'telegram', 'plane'], ['viber', 'viber', 'chat'], ['mail', two('пошта', 'email'), 'mail']].map(x => `<button type="button" data-reach="${x[0]}">${ico(x[2])}${x[1]}</button>`).join('')}</div>""",
-  """<div class="reach" style="grid-template-columns:repeat(${ST.links.length},1fr)" role="group" aria-label="${two('написати нам', 'write to us')}">${ST.links.map((x, i) => `<button type="button" data-reach="${i}">${ico(x[1])}${x[0] === 'mail' ? two('пошта', 'email') : x[0]}</button>`).join('')}</div>""", 'контакти')
+B("two('ви додали все, що треба. далі ми перевіряємо сайт і пишемо вам.', 'you have added everything. next we check the site and write to you.')", "two('усе записано. далі ми перевіряємо сайт і пишемо вам.', 'it is all saved. next we check the site and write to you.')", 'крок 18, усе додано')
+B("two('це макет: нічого не списано.', 'this is a mockup: nothing was charged.')", "two('рахунок надішлемо на ваш контакт, зараз нічого не списано.', 'we will send the invoice to your contact, nothing was charged now.') + (ST.contact?.mail ? ' ' + two(`фото для сайту надішліть на ${ST.contact.mail}.`, `send photos for the site to ${ST.contact.mail}.`) : '') + (pv() && ' ' + pv())", 'крок 18, примітка')
 B("17: ['оплатити', 'pay'] }", "17: ['замовити', 'order'] }", 'кнопка 17')
 B("(B.way === 'pay' ? ['оплатити аванс', 'pay the deposit'] : null)", "(B.way === 'pay' && S.ord !== sig() ? ['замовити', 'order'] : null)", 'кнопка 11')
 B("two('оплатити старт', 'pay to start'), two(`вносите ${O.part}%, і ми починаємо`, `pay ${O.part}% and we begin`)", "two('замовити старт', 'order the start'), two(`рахунок на ${O.part}%, і ми починаємо`, `an invoice for ${O.part}%, and we begin`)", 'вибір, старт')
 B("B.sent = true; if (mail.trim() === S.to) go(10); else { S.to = mail.trim(); post.start(); } return; }", "if (S.last === sig()) { go(10); return; } ship('лишили контакт', () => { B.sent = true; const same = mail.trim() === S.to; S.to = mail.trim(); S.last = sig(); if (same) go(10); else post.start(); }); return; }", 'надіслати контакт')
-B("if (n) go(n[1]); else { S.fix = false; go(18); } return; }", "if (n) go(n[1]); else ship('замовили сайт', () => { S.fix = false; go(18); }); return; }", 'завершені кроки')
-B("if (s === 17) { go(18); spinAll(); return; }", "if (s === 17) { ship('замовили сайт', () => { go(18); spinAll(); }); return; }", 'замовлення сайту')
+B("if (s === 17) { B.left = todo(); B.ok = []; S.open = null; go(18); spinAll(); return; }", "if (s === 17) { ship('замовили сайт', () => { B.left = todo().filter(k => k !== 'photo'); B.ok = []; S.open = null; go(18); spinAll(); }); return; }", 'замовлення сайту')
+# доповнення після замовлення: дописуємо в той самий рядок таблиці, галочка лише після підтвердження. фото сайт не приймає, тому рядка з ними немає, а примітка каже, куди їх надіслати
+B("if (!B.ok.includes(k)) B.ok.push(k); if (k === 'name') X.setName(B.name.trim()); sec.dispatchEvent(new CustomEvent('brief-more', { bubbles: true, detail: { what: k, value: MORE[k].d() } })); unfold(null); paint(); X.keep(B); q.querySelector(`[data-more=\"${k}\"]`)?.focus({ preventScroll: true }); }",
+  "if (busy) return; busy = true; const at = B.step, v = MORE[k].d(), m = q.querySelector('.mb'), e = m.querySelector('.sv'), er = m.querySelector('.er'); m.inert = true; er.hidden = true; e.disabled = true; e.textContent = two('надсилаємо…', 'sending…');\n  ST.send('more', { what: k, value: k === 'url' && S.dom === 2 ? { dom: 2, url: '' } : v }).then(() => true, () => false).then(y => { busy = false; if (B.step !== at) return; if (!y) { if (!m.isConnected) draw(0); const m1 = q.querySelector('.mb'), e1 = m1.querySelector('.sv'), er1 = m1.querySelector('.er'); m1.inert = false; e1.disabled = false; e1.textContent = two('зберегти', 'save'); er1.textContent = two('не збереглося. спробуйте ще раз або напишіть нам: ', 'it was not saved. try again or write to us: ') + ST.links[0][3]; er1.hidden = false; X.sized(); place(); return; }\n    if (!B.ok.includes(k)) B.ok.push(k); if (k === 'name') X.setName(B.name.trim()); unfold(null); paint(); X.keep(B); q.querySelector(`[data-more=\"${k}\"]`)?.focus({ preventScroll: true }); }); }", 'доповнення, збереження')
+B("${two('зберегти', 'save')}</button></div>`", "${two('зберегти', 'save')}</button><p class=\"note er\" role=\"alert\" hidden></p></div>`", 'доповнення, помилка')
+B("if (z) { const k = z.dataset.more;", "if (z) { if (busy) return; const k = z.dataset.more;", 'доповнення, рядки під час надсилання')
 B("if (s === 11) { $('b-note').textContent = two('нічого не списано. тут відкриється сторінка оплати, коли сайт запрацює.', 'nothing was charged. the payment page will open here once the site is live.'); place(); return; }", "if (s === 11) { ship('замовили старт', () => { S.ord = sig(); draw(0); place(); }); return; }", 'замовлення старту')
-B("if (S.fix && s > 11 && s < 16) { S.fix = false; go(18, -1); }", "if (S.fix && s > 11 && s < 16) ship('замовили сайт', () => { S.fix = false; go(18, -1); });", 'назад із завершення')
-B("const n = { telegram: 'telegram', viber: 'viber', mail: two('лист до нас', 'an email to us') }[m.dataset.reach]; $('b-note').textContent = two(`це макет: на живому сайті тут відкриється ${n}.`, `this is a mockup: on the live site this opens ${n}.`); X.sized(); place(); return; }", "const u = ST.links[m.dataset.reach][2]; if (!u) { $('b-note').textContent = two('тут відкриється контакт студії.', 'the studio contact opens here.'); X.sized(); place(); } else if (u.startsWith('https:')) open(u, '_blank', 'noopener'); else location.href = u; return; }", 'кнопки контактів')
 B("S.say = null; } go(12); } else go(11); });", "S.say = null; } ST.send('brief', { ...pack(), step: 'збирають сайт самі' }).catch(() => {}); go(12); } else if (y === 'pay') go(11); else ship(y === 'proto' ? 'хочуть прототип' : 'хочуть поговорити', () => go(11), w.querySelector('small')); });", 'вибір, що далі')
 B("else { draw(0); paint(); } X.keep(B); return; }", "else { draw(0); paint(); } X.keep(B); again1(); return; }", 'конструктор після брифу')
+B("state: () => B, load: d => { if (!d) return;", "state: () => B, kept: () => ({ mail, S: { ...S, open: null, it: S.it.map(g => ({ n: g.n, p: g.p })) } }), load: (d, x) => { if (!d) return; if (x) { Object.assign(S, x.S); mail = x.mail; }", 'стан після перезавантаження')
 if 'макет:' in b or 'mockup' in b or 'макет,' in b: raise SystemExit('brief.js: лишилося «це макет». Знайдіть крок, який удає, і додайте його сюди.')
 
 # ---------- «внести правки» на живих прикладах ----------
@@ -112,14 +113,10 @@ a = swap(read(f'{src}/app.js'), "document.querySelector('.buy').addEventListener
 # колір, який людина сама вибрала в конструкторі, йде в заявку
 a = swap(a, "name: () => A.name.trim(), setName:", "name: () => A.name.trim(), picked: () => picked.pal ? PALS[A.pal].uk : '', setName:", 'app.js, колір у заявку')
 
-# ---------- «наші переваги»: лише ті контакти, які студія справді має ----------
-ways = [n for n in ('telegram', 'viber') if n in contact]
-def help_(lead, last, sep):
-    if preview and not contact: return None
-    if ways: return lead + ', '.join(ways) + (f' {sep} {last}' if 'mail' in contact else '') + '.'
-    return lead + contact['mail'] + '.'
-v6 = [("пишіть, коли зручно: telegram, viber або пошта.", help_('пишіть, коли зручно: ', 'пошта', 'або')), ("write whenever it suits you: telegram, viber or email.", help_('write whenever it suits you: ', 'email', 'or'))]
-if v6[1][1]: a = swap(a, v6[1][0], v6[1][1], 'app.js, підтримка')
+# після замовлення екран «дякуємо» й код заявки переживають перезавантаження: лише в цій вкладці браузера
+a = swap(a, "function save() { window.claude?.hot?.snapshot?.(() => ({ ...A, L, picked, brief: BR.state() })); }", "function save() { const b = BR.state(); if (b.step === 18) window.STUDIO.keep({ ...A, L, picked, brief: b, more: BR.kept() }); }", 'app.js, зберегти стан')
+a = swap(a, "BR.load(d.brief); }", "BR.load(d.brief, d.more); }", 'app.js, повернути стан')
+a = swap(a, "window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);", "boot(window.STUDIO.kept);", 'app.js, старт')
 
 # ---------- зміни власника з адмінки артефакта ----------
 if admin:
@@ -162,7 +159,6 @@ if n != 1: raise SystemExit('index.html: опис для пошуку Claude')
 if not preview: I('<link rel="icon" href="icon.svg" type="image/svg+xml">\n', icon, 'іконка')
 I('<a class="home" href="https://alcorithm.co/" target="_blank" rel="noopener" aria-label="alcorithm">', '<a class="home" href="#hero" aria-label="alcorithm, на початок сторінки">', 'логотип')
 I('<script src="admin.js"></script>\n', '', 'адмінка')
-if v6[0][1]: I(v6[0][0], v6[0][1], 'підтримка')
 out = {'brief.js': b, 'app.js': a, f'ex/js/{ex[0]}': e, 'ex/meta.js': em, 'send.js': read('studio/send.js')}
 SKIP = {'index.html', 'admin.js', 'icon.svg'} if not preview else {'index.html', 'admin.js'}
 for d, _, fs in os.walk(src):

@@ -27,14 +27,14 @@
 --glass:rgba(255,255,255,.045);--lit:rgba(255,255,255,.13);--edge:inset 0 0 0 .5px rgba(255,255,255,.12);
 --base:#f0dcc4;--lvl:#6fe0c0;--pri:#ffab3d;--sec:#8db2ff;--type:#ff8f9c;
 /* відступи, назви з дизайн-системи: Screen (край екрана), Body (між блоками), Card, Cell, group (між картками однієї групи) */
---screen-inset-x:24px;--site-header-width:1000px;--title-inset-x:0px;--screen-inset-bottom:32px;--body-gap:12px;--body-inset-y:16px;--body-content-bottom:92px;--group-gap:8px;
+--page-bg:radial-gradient(80% 360px at 50% 0,#3a2312,rgba(14,8,5,0) 70%),var(--bg);--screen-inset-x:24px;--site-header-width:1000px;--title-inset-x:0px;--screen-inset-bottom:32px;--body-gap:12px;--body-inset-y:16px;--body-content-bottom:92px;--group-gap:8px;
 --card-inset-x:16px;--card-inset-y:16px;--card-list-gap:8px;--card-list-inset-y:4px;--cell-inset-x:16px;--cell-inset-y:10px;--cell-gap:10px;
 --node-inset-x:16px;--node-inset-r:16px}
 /* матове скло: те саме, що в адмінці Вогника */
 #seg,.ex,.ico,#q,#res,#peek,.sheet,.chips button,.next button{background:var(--glass);box-shadow:var(--edge);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(80% 360px at 50% 0,#3a2312,rgba(14,8,5,0) 70%),var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+body{margin:0;background:var(--page-bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -119,10 +119,17 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 #head h1,.sheet h2{margin-left:calc(var(--title-inset-x) + var(--first-letter,0em));margin-right:var(--title-inset-x)}
 #more>.note,.sheet>.note:has(+.row),.sheet>.row+.note{margin-inline:var(--cell-inset-x)}
 @media(min-width:900px){
-#bar{padding-inline:max(var(--screen-inset-x),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x))) max(calc(var(--screen-inset-x) + var(--sb,0px)),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x) + var(--sb,0px)))}
+#bar{padding-inline:calc(max(var(--screen-inset-x),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x))) + var(--bar-logo)) max(calc(var(--screen-inset-x) + var(--sb,0px)),calc((100% - 1380px - var(--sb,0px))/2 + var(--screen-inset-x) + var(--sb,0px)))}
 body{grid-template-columns:minmax(0,1fr) 380px}
 h1{font-size:40px}
-#bar{right:380px}#field{max-width:360px}
+:root{--body-content-bottom:32px;--bar-top:calc(var(--body-inset-y) + env(safe-area-inset-top,0px) + (44px - 48px)/2);--bar-logo:calc(225px + var(--body-gap))}
+#scroll{scroll-padding-top:calc(var(--bar-top) + 48px + var(--body-gap))}
+#bar{top:0;right:380px;bottom:auto;flex-wrap:nowrap;justify-content:flex-end;padding-top:var(--bar-top);padding-bottom:0;background:none}
+#field{flex:0 1 360px}
+.pk #lang{padding-bottom:var(--body-content-bottom)}
+#res{top:calc(48px + var(--group-gap));right:0;bottom:auto;left:auto;width:360px}
+/* під панеллю сторінка м'яко зникає: той самий фон, що в body, одна маска; з'являється разом із прокручуванням (--under), тому на початку сторінки її немає */
+#bar::before{content:'';position:fixed;z-index:-1;top:0;left:0;right:0;height:calc(var(--bar-top) + 48px + var(--screen-inset-bottom));background:var(--page-bg);opacity:var(--under,0);clip-path:inset(0 calc(380px + var(--sb,0px)) 0 0);--m:linear-gradient(#000 calc(100% - var(--screen-inset-bottom)),rgba(0,0,0,.74) calc(100% - 24px),rgba(0,0,0,.4) calc(100% - 16px),rgba(0,0,0,.14) calc(100% - 8px),transparent);-webkit-mask-image:var(--m);mask-image:var(--m)}
 #shade,#peek{display:none}
 .sheet{position:static;transform:none;visibility:visible;border-radius:0;max-height:none;height:100%;padding:var(--screen-inset-x);background:rgba(255,255,255,.035);box-shadow:none;border-left:.5px solid rgba(255,255,255,.12)}
 .sheet .ico{display:none}
@@ -141,6 +148,12 @@ h1{font-size:40px}
 </style>
 </head>
 <body>
+<nav id="bar">
+  <button id="peek" hidden></button>
+  <button class="ico" id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="ico" id="home" aria-label="На початок" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <div id="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Знайти в карті Роджерса" aria-label="Знайти в карті Роджерса" autocomplete="off"><div id="res" hidden></div></div>
+</nav>
 <main id="scroll">
   <site-header section="psychology"></site-header><script src="/header.js?v=11"></script>
   <header id="head"></header>
@@ -155,12 +168,6 @@ h1{font-size:40px}
 </main>
 <aside class="sheet" id="sheet" aria-live="polite"></aside>
 <button id="shade" aria-label="Закрити опис" tabindex="-1"></button>
-<nav id="bar">
-  <button id="peek" hidden></button>
-  <button class="ico" id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <button class="ico" id="home" aria-label="На початок" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
-  <div id="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Знайти в карті Роджерса" aria-label="Знайти в карті Роджерса" autocomplete="off"><div id="res" hidden></div></div>
-</nav>
 <script src="data.js?v=41bbfefd"></script>
 <script src="studies.js?v=b732e54f"></script>
 <script src="en.js?v=ad6a742a"></script>
@@ -490,6 +497,7 @@ function show(v) {
   ask(); if (!deep) intro(); else if (wide.matches) { const ks = N[v.k].kids; if (ks && !branch(ks[0])) { sel = ks[0]; panel(sel); mark(); } else list(v.k); }
 }
 function intro() { queueMicrotask(() => edge($('sheet').querySelector('h2'), 600)); $('sheet').innerHTML = `<div class="top"><div><small>${L('Як читати карту')}</small><h2>${META.name}, ${META.years}</h2></div></div>${P(META.intro.p)}<p>${L('Значок аркуша на картці означає, що всередині є посилання на дослідження.')}</p>`; }
+$('scroll').addEventListener('scroll', () => $('bar').style.setProperty('--under', Math.min(1, Math.max(0, $('scroll').scrollTop) / 44).toFixed(2)), { passive: true });
 $('back').onclick = () => show(hist.pop() || { k: 'root' });
 $('home').onclick = () => { hist = []; show({ k: 'root' }); };
 $('shade').onclick = close;

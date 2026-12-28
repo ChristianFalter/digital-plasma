@@ -359,7 +359,9 @@ function linkAt(x,y){if(!GL||!shown)return null;const c=shown.cam,wx=(x-c.tx)/c.
 GL.links.forEach(o=>{const l=o.l;if(l.alpha<=.6)return;const b=o.bb;if(wx<b[0]-pad||wx>b[2]+pad||wy<b[1]-pad||wy>b[3]+pad)return;const lim=Math.max(l.w/2+2/c.k,pad),p=o.pts;
 for(let i=0;i<p.length-2;i+=2){const ax=p[i],ay=p[i+1],dx=p[i+2]-ax,dy=p[i+3]-ay,L2=dx*dx+dy*dy||1;let t=((wx-ax)*dx+(wy-ay)*dy)/L2;t=t<0?0:t>1?1:t;const d=Math.hypot(wx-ax-t*dx,wy-ay-t*dy);if(d<lim&&d-l.w/2<bd){bd=d-l.w/2;best=l.key}}});return best}
 
-function fitCam(m){const r=W.getBoundingClientRect();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;m.nodes.forEach(n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+n.w);y1=Math.max(y1,n.y+n.h)});m.links.forEach(l=>{if(l.bypass)y0=Math.min(y0,l.top+30)});
+function fitCam(m){spread(m,X[1]);let c=fitCam0(m);if(innerWidth<=860)return c;const H=m.nodes.filter(n=>n.col&&n.x0<X[2]);if(!H.length)return c;const need=Math.max(...H.map(ctAll))+24;
+const p=Math.max(X[1],Math.min(need/c.k,((W.clientWidth-64)/c.k-WN)/2));if(p>X[1]+.5){spread(m,p);c=fitCam0(m)}return c}
+function fitCam0(m){const r=W.getBoundingClientRect();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;m.nodes.forEach(n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+n.w);y1=Math.max(y1,n.y+n.h)});m.links.forEach(l=>{if(l.bypass)y0=Math.min(y0,l.top+30)});
 const bb=document.querySelector('.bar'),mob=innerWidth<=860,padT=bb?bb.getBoundingClientRect().bottom-r.top+(mob?20:28):124,pad=24;const ob=document.getElementById('ownbar'),padB=ob&&ob.childElementCount&&getComputedStyle(ob).display!=='none'?ob.offsetHeight:(mob?Math.max(pad,r.bottom-document.querySelector('.bar .search').getBoundingClientRect().top+16+(mode!=='overview'?52:0)):pad);const k=Math.min(1.4,(r.width-pad*2)/(x1-x0),(r.height-padT-padB-pad)/(y1-y0));
 if(k<.42&&mode!=='overview'){const kk=Math.min(.9,(r.width-pad*2)/(x1-x0));const f=m.nodes.find(n=>n.key===focusKey);const cy=f?f.y+f.h/2:(y0+y1)/2;const av=r.height-padT-padB;let ty;if((y1-y0)*kk<=av)ty=padT+av/2-(y0+y1)/2*kk;else{ty=padT+av/2-cy*kk;ty=Math.min(ty,padT-y0*kk);ty=Math.max(ty,r.height-padB-y1*kk)}return {k:kk,tx:r.width/2-(x0+x1)/2*kk,ty}}
 return {k,tx:r.width/2-(x0+x1)/2*k,ty:padT+(r.height-padT-padB)/2-(y0+y1)/2*k}}
@@ -401,7 +403,10 @@ function cnt(v,x,cy,sz,anchor){const th=TH[theme],[h,pl]=CSZ[sz],t=String(v),w=M
 return `<rect x="${x0}" y="${cy-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${one?th.smk:'#fae100'}"/><text x="${x0+w/2}" y="${cy+4}" text-anchor="middle" font-size="12" font-weight="600" fill="${one?th.smkInk:'#14191e'}">${t}</text>`}
 /* Заголовки колонок: на екрані завжди як «design system» у хедері сайту (Inter SemiBold 20.69), незалежно від масштабу карти; менші лише коли не вміщаються в колонку */
 const CTF=20.69,ctW=t=>tw(t,`600 ${CTF}px Inter,system-ui,sans-serif`);
-function ctScale(){const k=shown.cam.k,room=Math.max(12,(W.clientWidth-(X[2]+WN)*k)/2-12);let v=1/k;shown.nodes.forEach(n=>{if(n.col)v=Math.min(v,(n.x<X[2]?X[1]-10/k:WN+room/k)/(ctW(n.label)+8+Math.max(24,tw(String(n.count),'600 12px Inter,system-ui,sans-serif')+12)))});return Math.max(v,.01)}
+const ctAll=n=>ctW(n.label)+8+Math.max(24,tw(String(n.count),'600 12px Inter,system-ui,sans-serif')+12);
+function ctScale(){const k=shown.cam.k,H=[...shown.nodes.values()].filter(n=>n.col).sort((a,b)=>a.x-b.x);let v=1/k;H.forEach((n,i)=>{const nx=H[i+1],end=n.x+n.w,room=Math.max(12,(W.clientWidth-(end-H[0].x)*k)/2-12);v=Math.min(v,(nx?nx.x-n.x-10/k:n.w+room/k)/ctAll(n))});return Math.max(v,.01)}
+/* Комп'ютер: колонки розсуваються рівно настільки, щоб на старті заголовки вміщались у розмірі хедера (проміжок 24 між ними); до 860 крок звичайний */
+function spread(m,p){const d=n=>Math.round(n/X[1]);m.nodes.forEach(n=>{if(n.x0==null)n.x0=n.x;n.x=n.x0+d(n.x0)*(p-X[1])});m.links.forEach(l=>{if(l.a0==null){l.a0=l.x1;l.b0=l.x2}l.x1=l.a0+d(l.a0-WN)*(p-X[1]);l.x2=l.b0+d(l.b0)*(p-X[1])});m.p=p}
 function ctFit(){const v=ctScale();svg.querySelectorAll('g[data-ct]').forEach(g=>g.setAttribute('transform',`translate(${g.dataset.ct}) scale(${v})`))}
 function draw(){const th=TH[theme],s=shown,c=s.cam,ctS=ctScale();let L='',H='',N='';
 const adj=new Set();if(hover&&!selLink)s.links.forEach(l=>{if(l.a===hover||l.b===hover){adj.add(l.a);adj.add(l.b)}});
@@ -517,8 +522,10 @@ function camTo(t,dur){const a={...shown.cam},t0=performance.now();camAnim=(camAn
 (function f(){if(id!==camAnim)return;const k=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-k,3);const c=shown.cam;c.k=a.k+(t.k-a.k)*e;c.tx=a.tx+(t.tx-a.tx)*e;c.ty=a.ty+(t.ty-a.ty)*e;camOnly();if(k<1)requestAnimationFrame(f)})()}
 let camAnim=0;
 document.getElementById('bFit').onclick=()=>{if(!model||tweening)return;{toOverview();return}camTo(fitCam(model),matchMedia('(prefers-reduced-motion: reduce)').matches?1:280)};
-const ro=new ResizeObserver(()=>{glSize();if(model&&!tweening){shown.cam=fitCam(model);camCommit()}glRender()});glSize();ro.observe(W);
-const m0=overview(),c0=fitCam(m0);shown=snap(m0,{k:c0.k*.85,tx:c0.tx+40,ty:c0.ty});model=m0;go(m0,c0,800);crumbs();panel();
+const ro=new ResizeObserver(()=>{glSize();if(model&&!tweening){const p=model.p,c=fitCam(model);if(Math.abs(p-model.p)>.5){shown=snap(model,c);draw()}else{shown.cam=c;camCommit()}}glRender()});glSize();ro.observe(W);
+const m0=overview(),c0=fitCam(m0);shown=snap(m0,{k:c0.k*.85,tx:c0.tx+40,ty:c0.ty});model=m0;const c1={...c0};go(m0,c0,800);
+if(document.fonts&&document.fonts.load)document.fonts.load('600 20px Inter','Кк').then(()=>{const f=()=>{if(tweening)return setTimeout(f,100);const c=shown.cam;if(model===m0&&c.k===c1.k&&c.tx===c1.tx&&c.ty===c1.ty){shown=snap(m0,fitCam(m0));draw()}};f()},()=>{});
+crumbs();panel();
 /* ===== Експорт для розробників ===== */
 const EX=(()=>{
 const isCol=v=>v.ty==='C',kb=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');

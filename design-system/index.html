@@ -11,7 +11,7 @@
 <link rel="alternate icon" href="/favicon.ico?v=3" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#05070d;--panel:#0b0e16;--line:rgba(255,255,255,.09);--ink:#E8E8EA;--mute:#8E8E93;--chip:#161a24;--inv:#F2F2F7;--invink:#1C1C1E}
 body.day{--bg:#F4F4F6;--panel:#FFFFFF;--line:#E3E3E6;--ink:#1C1C1E;--mute:#8A8A8E;--chip:#F4F4F6;--inv:#1C1C1E;--invink:#FFFFFF}
@@ -388,7 +388,7 @@ const OV=240;let camB=null,camT=0;
 const gT=c=>`translate(${c.tx+OV},${c.ty+OV}) scale(${c.k})`;
 function camCommit(){clearTimeout(camT);if(!shown)return;const c=shown.cam;camB={...c};if(camG)camG.setAttribute('transform',gT(c));svg.style.transform=''}
 function camOnly(){const c=shown.cam;if(!camG||!camB){camCommit();return}
-glFrame();const s=c.k/camB.k;svg.style.transform=`translate(${c.tx+OV-s*(OV+camB.tx)}px,${c.ty+OV-s*(OV+camB.ty)}px) scale(${s})`;
+ctFit();glFrame();const s=c.k/camB.k;svg.style.transform=`translate(${c.tx+OV-s*(OV+camB.tx)}px,${c.ty+OV-s*(OV+camB.ty)}px) scale(${s})`;
 clearTimeout(camT);camT=setTimeout(camCommit,140);updFit()}
 let hovRaf=0;function applyHover(){const s=shown;const adj=new Set();if(hover&&!selLink)s.links.forEach(l=>{if(l.a===hover||l.b===hover){adj.add(l.a);adj.add(l.b)}});
 if(GL){glColors();glFrame()}
@@ -399,7 +399,11 @@ const _mc=document.createElement('canvas').getContext('2d');const tw=(t,f)=>{_mc
 const CSZ={L:[24,6],M:[20,4],S:[16,3]};
 function cnt(v,x,cy,sz,anchor){const th=TH[theme],[h,pl]=CSZ[sz],t=String(v),w=Math.max(h,tw(t,'600 12px Inter,system-ui,sans-serif')+pl*2),x0=anchor==='end'?x-w:x,one=true;
 return `<rect x="${x0}" y="${cy-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${one?th.smk:'#fae100'}"/><text x="${x0+w/2}" y="${cy+4}" text-anchor="middle" font-size="12" font-weight="600" fill="${one?th.smkInk:'#14191e'}">${t}</text>`}
-function draw(){const th=TH[theme],s=shown,c=s.cam;let L='',H='',N='';
+/* Заголовки колонок: на екрані завжди як «design system» у хедері сайту (Inter SemiBold 20.69), незалежно від масштабу карти; менші лише коли не вміщаються в колонку */
+const CTF=20.69,ctW=t=>tw(t,`600 ${CTF}px Inter,system-ui,sans-serif`);
+function ctScale(){const k=shown.cam.k,room=Math.max(12,(W.clientWidth-(X[2]+WN)*k)/2-12);let v=1/k;shown.nodes.forEach(n=>{if(n.col)v=Math.min(v,(n.x<X[2]?X[1]-10/k:WN+room/k)/(ctW(n.label)+8+Math.max(24,tw(String(n.count),'600 12px Inter,system-ui,sans-serif')+12)))});return Math.max(v,.01)}
+function ctFit(){const v=ctScale();svg.querySelectorAll('g[data-ct]').forEach(g=>g.setAttribute('transform',`translate(${g.dataset.ct}) scale(${v})`))}
+function draw(){const th=TH[theme],s=shown,c=s.cam,ctS=ctScale();let L='',H='',N='';
 const adj=new Set();if(hover&&!selLink)s.links.forEach(l=>{if(l.a===hover||l.b===hover){adj.add(l.a);adj.add(l.b)}});
 let selNodes=null;if(selLink){const l=s.links.get(selLink);if(l)selNodes=new Set([l.a,l.b])}
 if(GL){glBuild(s);glColors();glRender()}else s.links.forEach(l=>{let a=l.alpha*(mode==='focus'?th.focusA:th.base);
@@ -408,7 +412,7 @@ if(l.bypass&&!selLink)a*=.8;if(l.nest&&l.key!==selLink)a*=.3;
 const d=path(l);L+=`<path data-lk="${l.key}" data-a="${a.toFixed(3)}" d="${d}" fill="none" stroke="${l.kind==='c'?th.warm:th.cool}" stroke-opacity="${a.toFixed(3)}" stroke-width="${l.w.toFixed(2)}"${l.bypass?' stroke-dasharray="7 5"':''}/>`;
 if(l.alpha>.6)H+=`<path data-l="${l.key}" d="${d}" fill="none" stroke="rgba(0,0,0,0)" stroke-width="${Math.max(12,l.w+6)}" style="cursor:pointer"/>`});
 s.nodes.forEach(n=>{if(n.type==='img'){const f=n.cid.replace(':','-');N+=`<g opacity="${n.alpha}" style="pointer-events:none"><rect x="${n.x-8}" y="${n.y-8}" width="${n.w+16}" height="${n.h+16}" rx="14" fill="none" stroke="${th.stroke}" stroke-dasharray="4 4"/><image href="img/${f}-${theme==='night'?'n':'d'}.webp" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}"/><text x="${n.x-8}" y="${n.y+n.h+28}" font-size="11" fill="${th.mute}">за замовчуванням · ${n.w}×${n.h}</text></g>`;return}
-if(n.hdr){const dim=selLink?.5:1;if(n.col)N+=`<g opacity="${n.alpha}"><text x="${n.x}" y="${n.y+19}" font-size="20" font-weight="500" fill="${th.ink}">${esc(n.label)}</text>${cnt(n.count,n.x+tw(n.label,'500 20px Inter,system-ui,sans-serif')+8,n.y+12,'L','start')}</g><line x1="${n.x}" x2="${n.x+n.w}" y1="${n.y+32}" y2="${n.y+32}" stroke="${th.stroke}" opacity="${n.alpha}"/>`;
+if(n.hdr){const dim=selLink?.5:1;if(n.col)N+=`<g data-ct="${n.x},${n.y+32}" transform="translate(${n.x},${n.y+32}) scale(${ctS})" opacity="${n.alpha}"><text x="0" y="-13" font-size="${CTF}" font-weight="600" fill="${th.ink}">${esc(n.label)}</text>${cnt(n.count,ctW(n.label)+8,-20,'L','start')}</g><line x1="${n.x}" x2="${n.x+n.w}" y1="${n.y+32}" y2="${n.y+32}" stroke="${th.stroke}" opacity="${n.alpha}"/>`;
 else if(n.half)N+=`<text x="${n.x}" y="${n.y+12}" font-size="12" font-weight="500" fill="${n.label==='Колір'?th.warm:th.cool}" opacity="${n.alpha*dim}">${esc(n.label)}</text>`;
 else if(n.grp)N+=`<text x="${n.x+2}" y="${n.y+11}" font-size="11" fill="${th.mute}" opacity="${n.alpha*dim}">${esc(n.label)}</text>`;
 else N+=`<text x="${n.x}" y="${n.y+12}" font-size="12" font-weight="500" fill="${th.mute}" opacity="${n.alpha*dim}">${esc(n.label)}</text>`;return}

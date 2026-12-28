@@ -13,7 +13,9 @@ const CATS = [
   { k: 'food', uk: 'їжа', en: 'food', tg: ['смаки, до яких повертаються', 'flavours worth coming back to'], it: [['кава', 'coffee', '380'], ['мед', 'honey', '260'], ['сироп', 'syrup', '240']] },
   { k: 'gem', uk: 'прикраси', en: 'jewellery', tg: ['прикраси, які не хочеться знімати', 'jewellery you never take off'], it: [['каблучка', 'ring', '2 400'], ['сережки', 'earrings', '1 800'], ['підвіска', 'pendant', '2 100']] },
   { k: 'home', uk: 'для дому', en: 'for home', tg: ['речі, з якими вдома затишно', 'things that make a home'], it: [['ваза', 'vase', '1 200'], ['чашка', 'cup', '480'], ['свічка', 'candle', '560']] },
-  { k: 'serv', uk: 'послуги', en: 'services', tg: ['від першої розмови до результату', 'from the first talk to the result'], it: [['консультація', 'advice', ''], ['проєкт', 'project', ''], ['супровід', 'support', '']] }
+  { k: 'serv', uk: 'послуги', en: 'services', tg: ['від першої розмови до результату', 'from the first talk to the result'], it: [['консультація', 'advice', ''], ['проєкт', 'project', ''], ['супровід', 'support', '']] },
+  /* страви мають справжні знімки img/dish0..2, а не сірі предмети */
+  { k: 'dish', uk: 'страви', en: 'dishes', ph: true, tg: ['страви, по які повертаються', 'dishes worth coming back for'], it: [['борщ', 'borsch', '240'], ['гарбуз', 'pumpkin', '190'], ['пиріг', 'pie', '160']] }
 ];
 const GOALS = [
   { k: 'buy', uk: 'купити онлайн', en: 'buy online', c: ['купити', 'buy now'], h: ['популярне', 'popular'] }, { k: 'lead', uk: 'залишити заявку', en: 'send a request', c: ['залишити заявку', 'send a request'], h: ['розкажіть про задачу', 'tell us what you need'] },
@@ -31,14 +33,14 @@ const B = { step: 0, name: '', what: -1, own: '', job: -1, goal: -1, goals: [], 
 /* дій на сайті може бути кілька: goals стоять у порядку вибору, головна кнопка бере першу. «купити» будь-де в наборі = магазин */
 const buy = () => B.goals.includes(0), goals = a => { B.goals = a; B.goal = a.length ? a[0] : -1; };
 /* людина описала своє словами й не вибрала картку: замість чужих товарів стоять порожні рамки під її фото */
-/* справи: перші три мають свій готовий сайт і стоять картками з його картинкою. решта бере найближчий, і сторінка каже про це прямо.
+/* справи: own мають свій готовий сайт і стоять картками з його картинкою. решта бере найближчий, і сторінка каже про це прямо.
    t = який шаблон, cat = чиї товари показувати, own = сайт саме про цю справу, g = «готового сайту для … ще немає».
    з'явився новий шаблон: додати його в ex/build.mjs і поставити тут t та own */
 const JOBS = [
   { uk: 'барбершоп', en: 'barbershop', gUk: 'барбершопу', gEn: 'a barbershop', t: 0, cat: 5, own: true },
   { uk: 'психолог', en: 'therapist', gUk: 'психолога', gEn: 'a therapist', t: 2, cat: 5, own: true },
   { uk: 'для дому', en: 'for home', gUk: 'речей для дому', gEn: 'things for home', t: 1, cat: 4, own: true },
-  { uk: 'ресторан', en: 'restaurant', gUk: 'ресторану', gEn: 'a restaurant', t: 0, cat: 5, own: false },
+  { uk: 'ресторан', en: 'restaurant', gUk: 'ресторану', gEn: 'a restaurant', t: 3, cat: 6, own: true },
   { uk: 'салон краси', en: 'beauty salon', gUk: 'салону краси', gEn: 'a beauty salon', t: 0, cat: 5, own: false },
   { uk: 'послуги', en: 'services', gUk: 'таких послуг', gEn: 'these services', t: 2, cat: 5, own: false },
   { uk: 'одяг', en: 'clothes', gUk: 'одягу', gEn: 'clothes', t: 1, cat: 0, own: false },
@@ -47,22 +49,22 @@ const JOBS = [
   { uk: 'їжа', en: 'food', gUk: 'їжі', gEn: 'food', t: 1, cat: 2, own: false }
 ];
 const job = () => JOBS[B.job];
-const OWN = { k: 'own', tg: ['', ''], it: [1, 2, 3].map(j => [`позиція ${j}`, `item ${j}`, '']) }, C = i => i === CATS.length ? OWN : CATS[i], cat = () => B.what >= 0 ? B.what : B.own.trim() ? CATS.length : -1;
+const OWN = { k: 'own', tg: ['', ''], it: [1, 2, 3].map(j => [`позиція ${j}`, `item ${j}`, '']) }, C = i => i === CATS.length ? OWN : CATS[i], EAT = /ресторан|кафе|кав.?ярн|кофейн|піцер|суші|бістро|бургер|пекарн|їдальн|кейтерин|restaurant|caf[eé]|coffee|pizz|sushi|bistro|burger|bakery|catering/i, cat = () => B.what >= 0 ? B.what : B.own.trim() ? (EAT.test(B.own) ? 6 : CATS.length) : -1;
 document.head.append(Object.assign(document.createElement('style'), { textContent: [0, 1, 2].map(j => `.o-own${j}{--sh:none;--im:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="18" y="18" width="64" height="64" rx="13" fill="#e9e9e9"/><path d="M18 69l${[17, 22, 14][j]}-${[18, 24, 15][j]} 14 14 ${[12, 9, 15][j]}-12 21 19V69a13 13 0 0 1-13 13H31a13 13 0 0 1-13-13z" fill="#a9a9a9"/><circle cx="${[62, 34, 60][j]}" cy="36" r="7" fill="#fff"/></svg>`)}")}`).join('') }));
 /* «сайт сьогодні»: власні тексти, товари, контакти й адреса. живуть лише в пам'яті сторінки, у збережений стан не йдуть */
 const S = { say: null, about: '', it: [{}, {}, {}], cat: -1, tel: '', mail: '', ig: '', dom: -1, url: '', seen: false, to: '' };
 const itn = j => S.it[j].n ?? t2(C(cat()).it[j]), itp = j => S.it[j].p ?? (buy() ? C(cat()).it[j][2] : ''), cur = p => /^[\d\s.,]+$/.test(p) ? p + ' ₴' : p, say = () => S.say ?? (B.own.trim() || t2(C(cat()).tg));
 /* на першому екрані сайту стоїть своє фото людини, щойно воно є */
 const hj = i => { const j = B.step ? S.it.findIndex(g => g.img) : -1; return j < 0 ? i : j; };
-/* готові сайти з templates/: ex/meta.js має їхні назви, слова й кольори, img/ex-* їхні екрани. порядок: 0 барбершоп, 1 глек, 2 психолог */
-const EX = window.EXM, KIND = [['барбершоп', 'a barbershop', 'барбершопу'], ['магазин кераміки', 'a pottery shop', 'магазину кераміки'], ['психолог', 'a therapist', 'психолога']], TONE = [[['#26332d', '#f4ead8'], ['#5f3c23', '#f4ead8'], ['#ffffff', '#18221e']], [['#1f4a3c', '#fff3e6'], ['#f2c14b', '#24100a'], ['#e9b7c4', '#24100a']], [['#2f1f45', '#fbf7ff'], ['#d8431d', '#ffffff'], ['#fbf7ff', '#2f1f45']]];
-/* найближчий із трьох: товари → магазин, розмова й порада → психолог, решта послуг → запис до майстра */
-const TALK = /псих|терап|консульт|коуч|юрист|адвокат|бухг|нотар|курс|навч|викла|репет|тренер|лікар|law|therap|coach|consult|tutor|course/i, near = () => { if (job()) return job().t; const c = cat(), w = B.own.toLowerCase(); return c >= 0 && c < 5 ? 1 : TALK.test(w) ? 2 : c === CATS.length && buy() ? 1 : 0; };
-const exact = () => job() ? job().own && job().t === B.pick : B.pick === 1 ? B.what === 4 : B.pick ? /псих|терап/i.test(B.own) : /барбер|стриж|перукар/i.test(B.own);
+/* готові сайти з templates/: ex/meta.js має їхні назви, слова й кольори, img/ex-* їхні екрани. порядок: 0 барбершоп, 1 глек, 2 психолог, 3 ресторан */
+const EX = window.EXM, KIND = [['барбершоп', 'a barbershop', 'барбершопу'], ['магазин кераміки', 'a pottery shop', 'магазину кераміки'], ['психолог', 'a therapist', 'психолога'], ['ресторан', 'a restaurant', 'ресторану']], TONE = [[['#26332d', '#f4ead8'], ['#5f3c23', '#f4ead8'], ['#ffffff', '#18221e']], [['#1f4a3c', '#fff3e6'], ['#f2c14b', '#24100a'], ['#e9b7c4', '#24100a']], [['#2f1f45', '#fbf7ff'], ['#d8431d', '#ffffff'], ['#fbf7ff', '#2f1f45']], [['#3b0e0a', '#ffe9d6'], ['#ffc79c', '#3b0e0a'], ['#ffe9d6', '#3b0e0a']]];
+/* найближчий: заклад із їжею → ресторан, товари → магазин, розмова й порада → психолог, решта послуг → запис до майстра */
+const TALK = /псих|терап|консульт|коуч|юрист|адвокат|бухг|нотар|курс|навч|викла|репет|тренер|лікар|law|therap|coach|consult|tutor|course/i, near = () => { if (job()) return job().t; const c = cat(), w = B.own.toLowerCase(); return c >= 0 && c < 5 ? 1 : c === 6 ? 3 : TALK.test(w) ? 2 : c === CATS.length && buy() ? 1 : 0; };
+const exact = () => job() ? job().own && job().t === B.pick : B.pick === 1 ? B.what === 4 : B.pick === 3 ? EAT.test(B.own) : B.pick ? /псих|терап/i.test(B.own) : /барбер|стриж|перукар/i.test(B.own);
 const ours = () => two('сцену й картинки під вашу справу зробимо ми.', 'we make the scene and the pictures for your business.');
 const N = 7, sec = $('brief'), form = $('bform'), q = $('bq'), nav = $('bnav'), zone = $('bzone'), stage = $('trio'), cnt = $('bcount'), t2 = a => two(a[0], a[1]);
 /* знімки товарів: сірі, колір бренду накладає CSS. вони вшиті в goods.css (робить build.py), бо маску із зовнішнього файлу браузер може не дати */
-document.head.append(window.IMGS ? Object.assign(document.createElement('style'), { textContent: CATS.flatMap(c => [0, 1, 2].map(i => `.o-${c.k}${i}{--im:url("${IMG(c.k + i)}");--sh:url("${IMG(c.k + i + 's')}")}`)).join('') }) : Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'goods.css?v=e304ecd9' }));
+document.head.append(window.IMGS ? Object.assign(document.createElement('style'), { textContent: CATS.filter(c => !c.ph).flatMap(c => [0, 1, 2].map(i => `.o-${c.k}${i}{--im:url("${IMG(c.k + i)}");--sh:url("${IMG(c.k + i + 's')}")}`)).join('') }) : Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'goods.css?v=e304ecd9' }));
 const ob = (c, i, x, y, w, t) => B.step && S.it[i]?.img ? `<i class="foto v${i}" data-v="${S.it[i].v}" style="${bx(x + w * .06, y + w * .06, w * .88, w * .88)}"></i>` : `<i class="ob o-${C(c).k}${i}" style="${bx(x, y, w, w)};--c:${t}"><i class="os"></i><i class="oc"></i></i>`;
 
 /* ---------- що радимо ---------- */
@@ -79,21 +81,23 @@ const deal = () => { const k = kind(), T = TYPES[k]; return two(T.uk, T.en) + (e
 const wb = (x, y, w, h, o = .14) => `<i style="${bx(x, y, w, h)};border-radius:${em(Math.min(12, h / 2))};background:color-mix(in srgb,var(--fg) ${o * 100}%,transparent)"></i>`;
 const wrap = (s, x, y, w, c, st = '') => `<u class="wr ${c}" style="left:${em(x)};top:${em(y)};width:${em(w)};${st}"><span class="t">${s}</span></u>`;
 /* екран готового сайту: знімок шаблону, а назва бренду й перша фраза живі. e = міра: 1em телефона = 10, сайт знято на ширині 400 */
-const px = v => (v * .105).toFixed(2) + 'em', H1 = [106, 52.6, 65];
+const px = v => (v * .105).toFixed(2) + 'em', H1 = [106, 52.6, 65, 89.6];
+/* знімок страви, поки людина не поставила свого */
+const dish = j => C(cat()).ph ? `background-image:url(${IMG('dish' + j)})` : '';
 function shown(i) {
   const m = EX[i], c = m.css, nmy = B.step ? B.name.trim() : B.name.trim() || X.name(), hc = c.hc || c.paper, own = B.step ? (S.say ?? B.own).trim() : '', pic = j => `background:${c.wall} url(${IMG('ex-' + m.k + j)}) 50%/100% 100%`;
   const hd = (col, sh) => `<b class="exn" style="color:${col};font-size:${px(20 * (c.fsl || 1))}">${nmy ? '' : `<svg viewBox="0 0 24 24" fill="currentColor">${m.mark}</svg>`}<span>${esc(nmy || m.name)}</span></b>`;
   const hero = `<div class="exh" style="color:${hc}"><b style="font-size:${px(H1[i])}">${esc(m.h).replace(/\n/g, '<br>')}</b><p ${own ? 'class="own"' : ''}>${esc(own || (nmy && i === 2 ? 'психологічна практика.' : m.p))}</p></div>`;
   const sc = (j, st, x) => `<div class="sc ex ex-${m.k}" style="top:${j * 91.2}em;${st};--fd:${c.fd.replace(/"/g, "'")};--fw:${c.fw};--ls:${c.ls};--lh:${c.lh};--bf:${c.fb || 'Onest'}">${x}</div>`;
-  const ask = hd(c.paper), mt = hd(i ? hc : '#fff'), T3 = TONE[i];
-  const goods = () => hd(c.on) + `<b class="exg" style="font-size:${px(28 * (c.fs3 || 1))}">${what()}</b><div class="exc">${[0, 1, 2].map(j => `<div style="--k:${T3[j][0]};color:${T3[j][1]}">${S.it[j].img ? `<i class="foto v${j}" data-v="${S.it[j].v}"></i>` : `<i class="ob o-${C(cat()).k}${j}" style="--c:${T3[j][1]}"><i class="oc"></i></i>`}<b>${esc(itn(j))}</b><span>${itp(j) ? esc(cur(itp(j))) : ''}</span></div>`).join('')}<p>${[S.tel, S.mail, S.ig].filter(x => x.trim()).map(esc).join('<br>')}</p></div>`;
+  const ask = hd(c.paper), mt = hd(i % 3 ? hc : '#fff'), T3 = TONE[i];
+  const goods = () => hd(c.on) + `<b class="exg" style="font-size:${px(28 * (c.fs3 || 1))}">${what()}</b><div class="exc">${[0, 1, 2].map(j => `<div style="--k:${T3[j][0]};color:${T3[j][1]}">${S.it[j].img ? `<i class="foto v${j}" data-v="${S.it[j].v}"></i>` : dish(j) ? `<i class="foto" style="${dish(j)}"></i>` : `<i class="ob o-${C(cat()).k}${j}" style="--c:${T3[j][1]}"><i class="oc"></i></i>`}<b>${esc(itn(j))}</b><span>${itp(j) ? esc(cur(itp(j))) : ''}</span></div>`).join('')}<p>${[S.tel, S.mail, S.ig].filter(x => x.trim()).map(esc).join('<br>')}</p></div>`;
   return `<div class="pg">${sc(0, pic(0), hd(hc) + hero)}${!B.step ? '' : B.step > 11 && B.step < 19 ? sc(1, 'background:' + c.ac + ';color:' + c.on, goods()) : sc(1, pic(1), mt)}${!B.step ? '' : B.step === 11 ? `<div class="sc" style="--bg:${c.deep};--fg:${c.paper};top:182.4em">${closed()}</div>` : sc(2, pic(2), ask)}</div>`;
 }
-const what = () => cat() === 5 ? two('послуги', 'services') : cat() === CATS.length ? two('каталог', 'catalogue') : two('товари', 'products');
+const what = () => cat() === 6 ? two('меню', 'menu') : cat() === 5 ? two('послуги', 'services') : cat() === CATS.length ? two('каталог', 'catalogue') : two('товари', 'products');
 /* екрани прикладів вантажимо не з відкриттям сторінки, а коли бриф уже близько або сторінка вже спокійна */
 let warm = false; const heat = () => { if (!warm) { warm = true; if (ready) paint(true); } }; addEventListener('load', () => setTimeout(heat, 3500));
-/* сам живий приклад тягнемо в кеш наперед, щойно зрозуміло, який із трьох підходить. решту не чіпаємо */
-const got = {}; function fetch1(i) { const m = EX[i]; if (got[i] || window.EXU) return; got[i] = true; for (const u of m.pre) fetch('ex/' + u, { priority: 'low' }).catch(() => {}); }
+/* сам живий приклад тягнемо в кеш наперед, щойно зрозуміло, який підходить. решту не чіпаємо */
+const got = {}; function fetch1(i) { const m = EX[i]; if (got[i] || window.EXU) return; got[i] = true; for (const u of [...m.pre, ...(m[innerWidth >= innerHeight ? 'l' : 'p2'] || [])]) fetch('ex/' + u, { priority: 'low' }).catch(() => {}); }
 const face = i => warm ? shown(i) : '<div class="pg"></div>';
 /* решта сторінки закрита: у прототипі її видно лише обрисами */
 const closed = () => [0, 1, 2].map(j => `<i style="${bx(24, 24 + j * 296, 372, 280)};border-radius:2.4em;background:color-mix(in srgb,var(--fg) 8%,transparent)"></i>` + (j ? wb(48, 226 + j * 296, 190, 14, .12) + wb(48, 252 + j * 296, 120, 12, .12) : '')).join('')
@@ -102,15 +106,19 @@ const closed = () => [0, 1, 2].map(j => `<i style="${bx(24, 24 + j * 296, 372, 2
 /* ---------- три телефони ---------- */
 const T = [0, 1, 2].map(i => { const e = document.createElement('div'); e.className = 'slab tr'; e.innerHTML = '<div class="ly scr"></div><div class="bez"></div><div class="ly shine"></div>'; stage.append(e); const p = new Phone(e); p.init(); return { p, e, scr: e.firstChild, v: null, g: [0, 0, 1, 0, 0, 0, 1], kick: 0, kv: 0, spin: 0, sv: 0, st: 0, wait: 0, h: '' }; });
 const live = Object.assign(document.createElement('button'), { id: 'b-live', type: 'button', hidden: true }); stage.append(live); live.addEventListener('click', () => look1());
+/* телефонів завжди три, хоч скільки буде шаблонів: SL = який шаблон у якому телефоні, F = телефон попереду.
+   поруч стоять сусідні шаблони; той, що йде за спину, міняє екран дорогою */
+let SL = [0, 1, 2], F = 0; const NX = EX.length;
+const seat = () => { if (!B.step) return; const k = SL.indexOf(B.pick); if (k >= 0) F = k; SL[F] = B.pick; SL[(F + 1) % 3] = (B.pick + 1) % NX; SL[(F + 2) % 3] = (B.pick + NX - 1) % NX; };
 let U3 = .4, W3 = 1, H3 = 1, Z = null, part = 0, tilt = 0, on = false, ready = false;
 function paint(first) {
-  T.forEach((t, i) => { const h = face(i); if (h === t.h && !first) return; t.h = h; const old = t.scr.querySelectorAll('.pg'); t.scr.insertAdjacentHTML('beforeend', h); const e = t.scr.lastElementChild; e.style.transform = `translate3d(0,${i === B.pick ? -part * 91.2 : 0}em,0)`; fitSet({ type: e }, U3); e.querySelectorAll('.t34.hd').forEach(() => {});
+  seat(); T.forEach((t, i) => { const h = face(SL[i]); if (h === t.h && !first) return; t.h = h; const old = t.scr.querySelectorAll('.pg'); t.scr.insertAdjacentHTML('beforeend', h); const e = t.scr.lastElementChild; e.style.transform = `translate3d(0,${i === F ? -part * 91.2 : 0}em,0)`; fitSet({ type: e }, U3); e.querySelectorAll('.t34.hd').forEach(() => {});
     if (first || calm.matches || !old.length) { old.forEach(x => x.remove()); return; }
     /* нова версія екрана проявляється поверх старої, телефон ледь киває */
     old.forEach((x, j) => { if (j < old.length - 1) x.remove(); }); t.kv += 90; const o = old[old.length - 1]; e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: i * 70, fill: 'backwards', easing: 'ease-out' }).finished.then(() => o.remove()).catch(() => o.remove()); });
   X.wake();
 }
-function scrollTo3(n) { const up = n < part; part = n; T.forEach((t, i) => { const e = t.scr.lastElementChild; if (e) { e.style.transition = up ? 'transform 1.25s cubic-bezier(.6,0,.2,1)' : ''; e.style.transform = `translate3d(0,${i === B.pick ? -n * 91.2 : 0}em,0)`; } }); }
+function scrollTo3(n) { const up = n < part; part = n; T.forEach((t, i) => { const e = t.scr.lastElementChild; if (e) { e.style.transition = up ? 'transform 1.25s cubic-bezier(.6,0,.2,1)' : ''; e.style.transform = `translate3d(0,${i === F ? -n * 91.2 : 0}em,0)`; } }); }
 /* сайт в обраному телефоні гортає себе сам: свайп, пауза, свайп, спокійно вгору і знову. рухає його CSS, тож між свайпами нічого не рахується.
    зупиняється, коли блок не на екрані або людина торкнулася телефона */
 const reel = () => B.step > 2 && B.step < 9 ? [0, 1, 2] : B.step === 11 && B.way === 'proto' ? [0, 1, 1.62] : B.step === 16 || B.step === 18 ? [0, 1, 2] : null;
@@ -128,16 +136,17 @@ function place() {
 }
 /* куди має стати кожен телефон: [x, y, розмір, rx, ry, rz, видимість] */
 function aim() {
+  seat();
   if (B.step === 19) { post.aim(); return; }
   const { w, h, x, y } = Z, solo = B.step > N + 1 || B.step > 2 && B.step < 8, wide = WIDE.matches, tiny = h < 96;
-  T.forEach((t, i) => { const d = (i - B.pick + 4) % 3 - 1;
+  T.forEach((t, i) => { const d = (i - F + 4) % 3 - 1;
     if (!B.step) { const s = Math.min(h * (wide ? .86 : .97) / (BH * U3), w * (wide ? .36 : .56) / (BW * U3), .96), side = i - 1; t.g = [x + side * Math.min(w * (wide ? .31 : .36), BW * U3 * s * .92), y + (side ? h * .03 : 0), s * (side ? .82 : 1), 5, side ? side * -26 : -10, side * 5, 1]; t.z = side ? 1 : 3; }
     else { const try1 = B.step === 8 || B.step === 11 && B.way === 'proto', s = Math.min(h * (wide ? .96 : .98) / (BH * U3), w * (wide ? .42 : .7) / (BW * U3), wide ? 1 : try1 ? 1.24 : 1.02) * (try1 ? wide ? .97 : .92 : 1), near = d === 0; t.g = [x + d * (wide ? Math.min(w * .31, BW * U3 * s * 1.02) : Math.max(w * .4, BW * U3 * s * .86)) * (solo ? 1.5 : 1), y - (try1 ? h * (wide ? .012 : .04) : 0), near ? s : s * .8, near ? 3 : 5, near ? (solo ? -14 : -7) : d * -30, 0, solo && (!near || h < 64) || h < 72 ? 0 : 1]; t.z = near ? 3 : 1; }
     if (t._z !== t.z) { t._z = t.z; for (const e of [t.e, t.p.sh, t.p.cv]) e.style.zIndex = t.z; } });
-  live.hidden = !(B.step === 8 || B.step === 11 && B.way === 'proto') || h < 200; if (!live.hidden) { live.textContent = two('поклацати сайт', 'try the site'); const g = T[B.pick].g; live.style.left = W3 / 2 + g[0] + 'px'; live.style.top = H3 / 2 + g[1] + BH * U3 * g[2] / 2 + (WIDE.matches ? 6 : 0) + 'px'; }
+  live.hidden = !(B.step === 8 || B.step === 11 && B.way === 'proto') || h < 200; if (!live.hidden) { live.textContent = two('поклацати сайт', 'try the site'); const g = T[F].g; live.style.left = W3 / 2 + g[0] + 'px'; live.style.top = H3 / 2 + g[1] + BH * U3 * g[2] / 2 + (WIDE.matches ? 6 : 0) + 'px'; }
   if (!T[0].v || calm.matches) T.forEach(t => { t.v = [...t.g]; }); X.wake();
 }
-function spinAll() { if (!calm.matches) T.forEach((t, i) => { t.wait = .05 + ((i - B.pick + 4) % 3) * .12; t.st += 360; }); }
+function spinAll() { if (!calm.matches) T.forEach((t, i) => { t.wait = .05 + ((i - F + 4) % 3) * .12; t.st += 360; }); }
 /* лист: телефон з обраним сайтом сідає в конверт, конверт закривається й летить. рухаються лише transform і прозорість.
    задня стінка стоїть за телефоном, кишеня й клапан перед ним */
 const post = (() => {
@@ -147,7 +156,7 @@ const post = (() => {
   function aim() {
     if (!a || !Z) return; H = Math.min(Z.h * .46, 200, Z.w * .68 / 1.45); xc = Z.x; yc = Z.y + H * .46;
     [a, b].forEach(e => Object.assign(e.style, { width: H * 1.45 + 'px', height: H + 'px', left: W3 / 2 + xc - H * .725 + 'px', top: H3 / 2 + yc - H / 2 + 'px' }));
-    const s = H * .84 / (BH * U3); T.forEach((t, i) => { const me = i === B.pick; t.g = [xc, ph ? yc - H * .02 : yc - H * .92, s, 0, ph ? 0 : -10, 0, me && ph < 2 ? 1 : 0]; t.z = me ? 3 : 1; if (t._z !== t.z) { t._z = t.z; for (const e of [t.e, t.p.sh, t.p.cv]) e.style.zIndex = t.z; } }); X.wake();
+    const s = H * .84 / (BH * U3); T.forEach((t, i) => { const me = i === F; t.g = [xc, ph ? yc - H * .02 : yc - H * .92, s, 0, ph ? 0 : -10, 0, me && ph < 2 ? 1 : 0]; t.z = me ? 3 : 1; if (t._z !== t.z) { t._z = t.z; for (const e of [t.e, t.p.sh, t.p.cv]) e.style.zIndex = t.z; } }); X.wake();
   }
   function end() { T0.forEach(clearTimeout); T0 = []; a?.remove(); b?.remove(); a = b = null; ph = 0; }
   function start() {
@@ -164,7 +173,7 @@ const post = (() => {
     at(1480, () => { an(seal, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); });
     at(1620, () => { ph = 2; aim(); T.forEach(t => { t.v[6] = 0; }); X.wake(); });
     at(1980, () => both([{ transform: 'none', easing: 'cubic-bezier(.4,0,.6,1)' }, { transform: `translate3d(${-H * .12}px,${H * .1}px,0) rotate(-6deg)`, offset: .32, easing: 'cubic-bezier(.55,0,.85,.6)' }, { transform: `translate3d(${W3 * .5 - xc + H}px,${-H3 * .62}px,0) rotate(16deg) scale(.6)` }], { duration: 860 }));
-    at(2860, () => { go(10); if (!calm.matches) T.forEach((t, i) => { if (i === B.pick) { t.v[6] = 0; } }); });
+    at(2860, () => { go(10); if (!calm.matches) T.forEach((t, i) => { if (i === F) { t.v[6] = 0; } }); });
   }
   return { start, end, aim, on: () => !!a };
 })();
@@ -283,7 +292,7 @@ const unfold = k => { const z = `[data-more="${k || S.open}"]`, y = () => q.quer
 function saveMore() { const k = S.open; if (!k || !MORE[k].ok()) return; if (busy) return; busy = true; const at = B.step, v = MORE[k].d(), m = q.querySelector('.mb'), e = m.querySelector('.sv'), er = m.querySelector('.er'); m.inert = true; er.hidden = true; e.disabled = true; e.textContent = two('надсилаємо…', 'sending…');
   ST.send('more', { what: k, value: k === 'url' && S.dom === 2 ? { dom: 2, url: '' } : v }).then(() => true, () => false).then(y => { busy = false; if (B.step !== at) return; if (!y) { if (!m.isConnected) draw(0); const m1 = q.querySelector('.mb'), e1 = m1.querySelector('.sv'), er1 = m1.querySelector('.er'); m1.inert = false; e1.disabled = false; e1.textContent = two('зберегти', 'save'); er1.textContent = two('не збереглося. спробуйте ще раз або напишіть нам: ', 'it was not saved. try again or write to us: ') + ST.links[0][3]; er1.hidden = false; X.sized(); place(); return; }
     if (!B.ok.includes(k)) B.ok.push(k); if (k === 'name') X.setName(B.name.trim()); unfold(null); paint(); X.keep(B); q.querySelector(`[data-more="${k}"]`)?.focus({ preventScroll: true }); }); }
-const thumb = j => (S.it[j].img ? `<i class="fo" style="background-image:url(${S.it[j].img})"></i>` : `<i class="ob o-${C(cat()).k}${j}"><i class="os"></i><i class="oc"></i></i>`) + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
+const thumb = j => (S.it[j].img || dish(j) ? `<i class="fo" style="${S.it[j].img ? `background-image:url(${S.it[j].img})` : dish(j)}"></i>` : `<i class="ob o-${C(cat()).k}${j}"><i class="os"></i><i class="oc"></i></i>`) + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
 const again = () => `<div class="ways"><button type="button" class="way lite" data-way="look">${ico('phone')}<b>${two('ще раз поклацати сайт', 'click through the site again')}</b><svg class="ic" aria-hidden="true"><use href="#arr"/></svg></button></div>`;
 /* що людина пропустила: зробимо разом після замовлення */
 const todo = () => Object.keys(MORE).filter(k => MORE[k].need());
@@ -295,7 +304,7 @@ const SITE = window.makeSite({ two, IMG });
 const pic64 = u => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = u; });
 async function bake(j) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 480; c.height = 600;
-  try { if (S.it[j].img) { const im = await pic64(S.it[j].img); g.drawImage(im, im.width * .01, 0, im.width * .98, im.height, 0, 192, 480, 480); }
+  try { const ph = S.it[j].img || C(cat()).ph && IMG('dish' + j); if (ph) { const im = await pic64(ph); g.drawImage(im, im.width * .01, 0, im.width * .98, im.height, 0, 192, 480, 480); }
     else { const e = document.createElement('i'); e.className = `ob o-${C(cat()).k}${j}`; stage.append(e); const u = getComputedStyle(e).getPropertyValue('--im').trim().replace(/^url\((["']?)(.*)\1\)$/, '$2').replace(/\\"/g, '"'); e.remove(); const im = await pic64(u), b = document.createElement('canvas'), h = b.getContext('2d'), q = 420; b.width = b.height = q; h.drawImage(im, 0, 0, q, q); h.globalCompositeOperation = 'multiply'; h.fillStyle = TONE[B.pick][j][1]; h.fillRect(0, 0, q, q); h.globalCompositeOperation = 'destination-in'; h.drawImage(im, 0, 0, q, q); g.drawImage(b, 30, 160); }
     return c.toDataURL('image/webp', .86); } catch (_) { return 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; }
 }
@@ -372,7 +381,7 @@ function next() {
 form.addEventListener('submit', e => { e.preventDefault(); next(); });
 $('b-back').addEventListener('click', () => { const s = B.step; go(s === 12 ? 10 : s === 9 ? 7 : s === 4 ? 8 : s - 1, -1); });
 /* «показати інші»: наступний шаблон виходить наперед */
-$('b-more').addEventListener('click', () => { pick((B.pick + 1) % 3); });
+$('b-more').addEventListener('click', () => { pick((B.pick + 1) % NX); });
 $('b-edit').addEventListener('click', () => go(B.step > 11 ? 12 : 0, -1));
 /* кнопка є лише для тих, хто вимкнув рух у системі: сам сайт у них не гортається */
 const roll = () => { clearTimeout(reelT); nextPart(); };
@@ -395,11 +404,12 @@ q.addEventListener('input', e => { const i = e.target, v = +i.value; if (i.type 
   else if (i.name === 'have') { const none = HAVE.length - 1; B.have = i.checked ? (v === none ? [none] : [...B.have.filter(x => x !== none), v]) : B.have.filter(x => x !== v); q.querySelectorAll('input').forEach((x, j) => x.checked = B.have.includes(j)); }
   else if (i.name) { B[i.name] = v; delete pre[i.name]; if (i.name === 'job') { B.what = JOBS[v].cat; S.it = [{}, {}, {}]; S.say = null; if (B.own.trim()) was = B.own; B.own = ''; $('b-own').value = ''; ownLook(); B.pick = near(); fetch1(B.pick); paint(); aim(); } }
   X.keep(B); });
-function pick(i) { scrollTo3(0); B.pick = i; fetch1(i); const [h, p] = tpl(); q.querySelector('h2').textContent = h; $('b-why').textContent = p; X.sized(); place(); X.keep(B); play(2100); }
+let laterT = 0;
+function pick(i) { scrollTo3(0); B.pick = i; clearTimeout(laterT); laterT = setTimeout(paint, 80); /* екран дальнього телефона міняємо вже на ходу */ fetch1(i); const [h, p] = tpl(); q.querySelector('h2').textContent = h; $('b-why').textContent = p; X.sized(); place(); X.keep(B); play(2100); }
 /* телефони можна гортати пальцем убік, а дотик до середнього гортає сам сайт */
 stage.addEventListener('pointerdown', e => { if (!reel() || e.target === live) return; clearTimeout(reelT); hold = { x: e.clientX, d: 0 }; X.wake(); });
 addEventListener('pointermove', e => { if (hold) { hold.d = e.clientX - hold.x; X.wake(); } }, { passive: true });
-addEventListener('pointerup', e => { if (!hold) return; const d = hold.d; hold = null; X.wake(); if (B.step !== 8) { if (Math.abs(d) < 8) roll(); else play(); return; } if (Math.abs(d) > 36) pick((B.pick + (d < 0 ? 1 : 2)) % 3); else if (Math.abs(d) < 8) { const c = Z.x + W3 / 2 + sec.getBoundingClientRect().left, w = BW * U3 * T[B.pick].g[2] / 2; if (e.clientX > c + w) pick((B.pick + 1) % 3); else if (e.clientX < c - w) pick((B.pick + 2) % 3); else roll(); } else play(); });
+addEventListener('pointerup', e => { if (!hold) return; const d = hold.d; hold = null; X.wake(); if (B.step !== 8) { if (Math.abs(d) < 8) roll(); else play(); return; } if (Math.abs(d) > 36) pick((B.pick + (d < 0 ? 1 : NX - 1)) % NX); else if (Math.abs(d) < 8) { const c = Z.x + W3 / 2 + sec.getBoundingClientRect().left, w = BW * U3 * T[F].g[2] / 2; if (e.clientX > c + w) pick((B.pick + 1) % NX); else if (e.clientX < c - w) pick((B.pick + NX - 1) % NX); else roll(); } else play(); });
 for (const k of ['pointercancel', 'blur']) addEventListener(k, () => { if (hold) play(2300); hold = null; X.wake(); });
 
 let said = false;

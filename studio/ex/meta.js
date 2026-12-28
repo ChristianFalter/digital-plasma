@@ -31,11 +31,11 @@ window.EXM = [
    "barber.html",
    "core.css",
    "js/barber.js",
-   "js/c-TL73GUEA.js",
-   "js/c-6MDP6OUM.js",
+   "js/c-UWI74HZ7.js",
+   "js/c-5BT6ALGO.js",
+   "js/c-IM3OHOQC.js",
    "js/c-VHNSBD2M.js",
    "img/barber/plate.webp",
-   
    "img/barber/a00.webp",
    "img/barber/masks.webp"
   ]
@@ -65,11 +65,11 @@ window.EXM = [
    "home.html",
    "core.css",
    "js/home.js",
-   "js/c-TL73GUEA.js",
-   "js/c-65Y3BBQJ.js",
-   "js/c-6MDP6OUM.js",
+   "js/c-5BT6ALGO.js",
+   "js/c-DPJ2DYJS.js",
+   "js/c-IM3OHOQC.js",
    "js/c-VHNSBD2M.js",
-   "js/c-2J5ZQYXZ.js",
+   "js/c-3LFDSFIW.js",
    "js/c-PYO6QAZ4.js"
   ]
  },
@@ -101,11 +101,62 @@ window.EXM = [
    "psy.html",
    "core.css",
    "js/psy.js",
-   "js/c-TL73GUEA.js",
-   "js/c-6MDP6OUM.js",
+   "js/c-5BT6ALGO.js",
+   "js/c-IM3OHOQC.js",
    "js/c-VHNSBD2M.js",
    "js/c-SN6M7JM5.js",
    "js/c-PYO6QAZ4.js"
+  ]
+ },
+ {
+  "k": "rest",
+  "kind": "ресторан",
+  "name": "Піч каже",
+  "mark": "<path d=\"M1.5 22V12a10.5 10.5 0 0 1 21 0v10h-5V12.6a5.5 5.5 0 0 0-11 0V22z\"/><path d=\"M12 21.5c-2.7 0-3.8-2-2.8-4 .5.8 1 1 1.1 1-.3-1.7.6-3.2 2.1-4-.2 1.5.6 2 1.2 2.9.4-.4.5-.8.5-1.1 1.3 1.3 1.7 5.2-2.1 5.2z\"/>",
+  "h": "просто\nз печі",
+  "p": "ресторан на дровах",
+  "css": {
+   "fd": "Vollkorn",
+   "fb": "Onest",
+   "fw": 900,
+   "ls": "-.035em",
+   "lh": 0.84,
+   "fs": 1.12,
+   "fs3": 1.1,
+   "h": "clamp(56px,min(20vw,11.4svh),108px)",
+   "hd": "clamp(84px,8.8vw,152px)",
+   "ink": "#3b0e0a",
+   "paper": "#ffe9d6",
+   "card": "#ffe9d6",
+   "hc": "#ffc79c",
+   "wall": "#5a1c10",
+   "ac": "#ff6a2b",
+   "on": "#3b0e0a",
+   "deep": "#1c0503",
+   "dusk": "#240705"
+  },
+  "pre": [
+   "rest.html",
+   "core.css",
+   "js/rest.js",
+   "js/c-UWI74HZ7.js",
+   "js/c-5BT6ALGO.js",
+   "js/c-IM3OHOQC.js",
+   "js/c-VHNSBD2M.js"
+  ],
+  "p2": [
+   "img/rest/p.webp",
+   "img/rest/pc.webp",
+   "img/rest/pf.webp",
+   "img/rest/pa0.webp",
+   "img/rest/pa4.webp"
+  ],
+  "l": [
+   "img/rest/l.webp",
+   "img/rest/lc.webp",
+   "img/rest/lf.webp",
+   "img/rest/la0.webp",
+   "img/rest/la4.webp"
   ]
  }
 ];

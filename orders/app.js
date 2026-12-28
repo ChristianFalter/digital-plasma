@@ -171,7 +171,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && to
 if (!CFG.fake) {
   /* у чужій рамці сторінка не працює: інакше кліки по ній можна підмінити */
   if (top !== self) return gate('відкрийте сторінку напряму.', { bad: true });
-  const s = Object.assign(document.createElement('script'), { src: 'https://accounts.google.com/gsi/client', async: true, onload: () => { if (!$('gate').hidden && $('gother').hidden) button(); }, onerror: () => { if (!$('gate').hidden) $('gp').textContent = 'вхід Google не завантажився. перевірте інтернет і оновіть сторінку.'; } }); document.head.append(s);
+  const s = Object.assign(document.createElement('script'), { src: 'https://accounts.google.com/gsi/client?hl=uk', async: true, onload: () => { if (!$('gate').hidden && $('gother').hidden) button(); }, onerror: () => { if (!$('gate').hidden) $('gp').textContent = 'вхід Google не завантажився. перевірте інтернет і оновіть сторінку.'; } }); document.head.append(s);
 }
 try { const k = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (k?.t && k.e - now() > 60) { tok = k.t; exp = k.e; } } catch (_) {}
 tok ? load() : gate();

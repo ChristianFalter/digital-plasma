@@ -99,6 +99,8 @@ h1{font-size:64px;line-height:64px}
 .gate{--r:24px;width:min(360px,100% - 48px);margin:14vh auto 0;padding:32px 24px;display:grid;justify-items:center;gap:12px;text-align:center;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .gate svg{height:16px;width:88.700px;fill:currentColor;stroke:none}.gate h1{margin-top:12px;font-size:32px;line-height:36px;letter-spacing:-.035em}
 .gate p{color:var(--c2);text-wrap:balance}.gate p.bad{color:#FF9C6B}#gbtn{min-height:44px;margin-top:8px}
+/* кнопку Google малює Google: правила для наших іконок і логотипа на неї не діють */
+#gbtn svg{display:block;width:100%;height:100%;fill:initial;stroke:none}
 .gate .cta,.none .cta{margin-top:8px;width:auto;padding:0 32px}
 .none{display:grid;justify-items:center;gap:12px;text-wrap:balance}.none b{color:var(--c1);font-size:20px;line-height:24px;font-weight:600;letter-spacing:-.02em}
 .sk{--r:24px;height:138px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);animation:sk 1.2s ease-in-out infinite alternate}.sk+.sk{animation-delay:.15s}@keyframes sk{to{opacity:.45}}

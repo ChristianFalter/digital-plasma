@@ -14,8 +14,9 @@ const CATS = [
   { k: 'gem', uk: 'прикраси', en: 'jewellery', tg: ['прикраси, які не хочеться знімати', 'jewellery you never take off'], it: [['каблучка', 'ring', '2 400'], ['сережки', 'earrings', '1 800'], ['підвіска', 'pendant', '2 100']] },
   { k: 'home', uk: 'для дому', en: 'for home', tg: ['речі, з якими вдома затишно', 'things that make a home'], it: [['ваза', 'vase', '1 200'], ['чашка', 'cup', '480'], ['свічка', 'candle', '560']] },
   { k: 'serv', uk: 'послуги', en: 'services', tg: ['від першої розмови до результату', 'from the first talk to the result'], it: [['консультація', 'advice', ''], ['проєкт', 'project', ''], ['супровід', 'support', '']] },
-  /* страви мають справжні знімки img/dish0..2, а не сірі предмети */
-  { k: 'dish', uk: 'страви', en: 'dishes', ph: true, tg: ['страви, по які повертаються', 'dishes worth coming back for'], it: [['борщ', 'borsch', '240'], ['гарбуз', 'pumpkin', '190'], ['пиріг', 'pie', '160']] }
+  /* ph: справжні знімки img/<k>0..2, а не сірі предмети */
+  { k: 'dish', uk: 'страви', en: 'dishes', ph: true, tg: ['страви, по які повертаються', 'dishes worth coming back for'], it: [['борщ', 'borsch', '240'], ['гарбуз', 'pumpkin', '190'], ['пиріг', 'pie', '160']] },
+  { k: 'fix', uk: 'ремонт', en: 'renovation', ph: true, tg: ['ремонт, після якого лишається заїхати', 'renovation you just move into'], it: [['легкий ремонт', 'light', ''], ['повний ремонт', 'full', ''], ['під ключ', 'turnkey', '']] }
 ];
 const GOALS = [
   { k: 'buy', uk: 'купити онлайн', en: 'buy online', c: ['купити', 'buy now'], h: ['популярне', 'popular'] }, { k: 'lead', uk: 'залишити заявку', en: 'send a request', c: ['залишити заявку', 'send a request'], h: ['розкажіть про задачу', 'tell us what you need'] },
@@ -46,21 +47,22 @@ const JOBS = [
   { uk: 'одяг', en: 'clothes', gUk: 'одягу', gEn: 'clothes', t: 1, cat: 0, own: false },
   { uk: 'косметика', en: 'skincare', gUk: 'косметики', gEn: 'skincare', t: 1, cat: 1, own: false },
   { uk: 'прикраси', en: 'jewellery', gUk: 'прикрас', gEn: 'jewellery', t: 1, cat: 3, own: false },
-  { uk: 'їжа', en: 'food', gUk: 'їжі', gEn: 'food', t: 1, cat: 2, own: false }
+  { uk: 'їжа', en: 'food', gUk: 'їжі', gEn: 'food', t: 1, cat: 2, own: false },
+  { uk: 'ремонт', en: 'renovation', gUk: 'ремонту', gEn: 'renovation', t: 4, cat: 7, own: true }
 ];
 const job = () => JOBS[B.job];
-const OWN = { k: 'own', tg: ['', ''], it: [1, 2, 3].map(j => [`позиція ${j}`, `item ${j}`, '']) }, C = i => i === CATS.length ? OWN : CATS[i], EAT = /ресторан|кафе|кав.?ярн|кофейн|піцер|суші|бістро|бургер|пекарн|їдальн|кейтерин|restaurant|caf[eé]|coffee|pizz|sushi|bistro|burger|bakery|catering/i, cat = () => B.what >= 0 ? B.what : B.own.trim() ? (EAT.test(B.own) ? 6 : CATS.length) : -1;
+const OWN = { k: 'own', tg: ['', ''], it: [1, 2, 3].map(j => [`позиція ${j}`, `item ${j}`, '']) }, C = i => i === CATS.length ? OWN : CATS[i], EAT = /ресторан|кафе|кав.?ярн|кофейн|піцер|суші|бістро|бургер|пекарн|їдальн|кейтерин|restaurant|caf[eé]|coffee|pizz|sushi|bistro|burger|bakery|catering/i, FIX = { test: s => /ремонт|оздоблен|будівниц|дизайн.{0,3}інтер|плиточн|маляр|renovat|refurbish|interior/i.test(s) && !/авто|машин|телефон|ноутбук|технік|взутт|годинник|одяг|велосип|car\b|phone|laptop|shoe|bike/i.test(s) }, cat = () => B.what >= 0 ? B.what : B.own.trim() ? (EAT.test(B.own) ? 6 : FIX.test(B.own) ? 7 : CATS.length) : -1;
 document.head.append(Object.assign(document.createElement('style'), { textContent: [0, 1, 2].map(j => `.o-own${j}{--sh:none;--im:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="18" y="18" width="64" height="64" rx="13" fill="#e9e9e9"/><path d="M18 69l${[17, 22, 14][j]}-${[18, 24, 15][j]} 14 14 ${[12, 9, 15][j]}-12 21 19V69a13 13 0 0 1-13 13H31a13 13 0 0 1-13-13z" fill="#a9a9a9"/><circle cx="${[62, 34, 60][j]}" cy="36" r="7" fill="#fff"/></svg>`)}")}`).join('') }));
 /* «сайт сьогодні»: власні тексти, товари, контакти й адреса. живуть лише в пам'яті сторінки, у збережений стан не йдуть */
 const S = { say: null, about: '', it: [{}, {}, {}], cat: -1, tel: '', mail: '', ig: '', dom: -1, url: '', seen: false, to: '' };
 const itn = j => S.it[j].n ?? t2(C(cat()).it[j]), itp = j => S.it[j].p ?? (buy() ? C(cat()).it[j][2] : ''), cur = p => /^[\d\s.,]+$/.test(p) ? p + ' ₴' : p, say = () => S.say ?? (B.own.trim() || t2(C(cat()).tg));
 /* на першому екрані сайту стоїть своє фото людини, щойно воно є */
 const hj = i => { const j = B.step ? S.it.findIndex(g => g.img) : -1; return j < 0 ? i : j; };
-/* готові сайти з templates/: ex/meta.js має їхні назви, слова й кольори, img/ex-* їхні екрани. порядок: 0 барбершоп, 1 глек, 2 психолог, 3 ресторан */
-const EX = window.EXM, KIND = [['барбершоп', 'a barbershop', 'барбершопу'], ['магазин кераміки', 'a pottery shop', 'магазину кераміки'], ['психолог', 'a therapist', 'психолога'], ['ресторан', 'a restaurant', 'ресторану']], TONE = [[['#26332d', '#f4ead8'], ['#5f3c23', '#f4ead8'], ['#ffffff', '#18221e']], [['#1f4a3c', '#fff3e6'], ['#f2c14b', '#24100a'], ['#e9b7c4', '#24100a']], [['#2f1f45', '#fbf7ff'], ['#d8431d', '#ffffff'], ['#fbf7ff', '#2f1f45']], [['#3b0e0a', '#ffe9d6'], ['#ffc79c', '#3b0e0a'], ['#ffe9d6', '#3b0e0a']]];
-/* найближчий: заклад із їжею → ресторан, товари → магазин, розмова й порада → психолог, решта послуг → запис до майстра */
-const TALK = /псих|терап|консульт|коуч|юрист|адвокат|бухг|нотар|курс|навч|викла|репет|тренер|лікар|law|therap|coach|consult|tutor|course/i, near = () => { if (job()) return job().t; const c = cat(), w = B.own.toLowerCase(); return c >= 0 && c < 5 ? 1 : c === 6 ? 3 : TALK.test(w) ? 2 : c === CATS.length && buy() ? 1 : 0; };
-const exact = () => job() ? job().own && job().t === B.pick : B.pick === 1 ? B.what === 4 : B.pick === 3 ? EAT.test(B.own) : B.pick ? /псих|терап/i.test(B.own) : /барбер|стриж|перукар/i.test(B.own);
+/* готові сайти з templates/: ex/meta.js має їхні назви, слова й кольори, img/ex-* їхні екрани. порядок: 0 барбершоп, 1 глек, 2 психолог, 3 ресторан, 4 ремонт */
+const EX = window.EXM, KIND = [['барбершоп', 'a barbershop', 'барбершопу'], ['магазин кераміки', 'a pottery shop', 'магазину кераміки'], ['психолог', 'a therapist', 'психолога'], ['ресторан', 'a restaurant', 'ресторану'], ['ремонт квартир', 'flat renovation', 'ремонту квартир']], TONE = [[['#26332d', '#f4ead8'], ['#5f3c23', '#f4ead8'], ['#ffffff', '#18221e']], [['#1f4a3c', '#fff3e6'], ['#f2c14b', '#24100a'], ['#e9b7c4', '#24100a']], [['#2f1f45', '#fbf7ff'], ['#d8431d', '#ffffff'], ['#fbf7ff', '#2f1f45']], [['#3b0e0a', '#ffe9d6'], ['#ffc79c', '#3b0e0a'], ['#ffe9d6', '#3b0e0a']], [['#0e1a5e', '#ffffff'], ['#ffffff', '#0e1a5e'], ['#c9d3ff', '#0e1a5e']]];
+/* найближчий: заклад із їжею → ресторан, ремонт і оздоблення → ремонт, товари → магазин, розмова й порада → психолог, решта послуг → запис до майстра */
+const TALK = /псих|терап|консульт|коуч|юрист|адвокат|бухг|нотар|курс|навч|викла|репет|тренер|лікар|law|therap|coach|consult|tutor|course/i, near = () => { if (job()) return job().t; const c = cat(), w = B.own.toLowerCase(); return c >= 0 && c < 5 ? 1 : c > 5 && c < CATS.length ? c - 3 : TALK.test(w) ? 2 : c === CATS.length && buy() ? 1 : 0; };
+const exact = () => job() ? job().own && job().t === B.pick : B.pick === 1 ? B.what === 4 : B.pick > 2 ? cat() === B.pick + 3 : B.pick ? /псих|терап/i.test(B.own) : /барбер|стриж|перукар/i.test(B.own);
 const ours = () => two('сцену й картинки під вашу справу зробимо ми.', 'we make the scene and the pictures for your business.');
 const N = 7, sec = $('brief'), form = $('bform'), q = $('bq'), nav = $('bnav'), zone = $('bzone'), stage = $('trio'), cnt = $('bcount'), t2 = a => two(a[0], a[1]);
 /* знімки товарів: сірі, колір бренду накладає CSS. вони вшиті в goods.css (робить build.py), бо маску із зовнішнього файлу браузер може не дати */
@@ -81,9 +83,9 @@ const deal = () => { const k = kind(), T = TYPES[k]; return two(T.uk, T.en) + (e
 const wb = (x, y, w, h, o = .14) => `<i style="${bx(x, y, w, h)};border-radius:${em(Math.min(12, h / 2))};background:color-mix(in srgb,var(--fg) ${o * 100}%,transparent)"></i>`;
 const wrap = (s, x, y, w, c, st = '') => `<u class="wr ${c}" style="left:${em(x)};top:${em(y)};width:${em(w)};${st}"><span class="t">${s}</span></u>`;
 /* екран готового сайту: знімок шаблону, а назва бренду й перша фраза живі. e = міра: 1em телефона = 10, сайт знято на ширині 400 */
-const px = v => (v * .105).toFixed(2) + 'em', H1 = [106, 52.6, 65, 89.6];
-/* знімок страви, поки людина не поставила свого */
-const dish = j => C(cat()).ph ? `background-image:url(${IMG('dish' + j)})` : '';
+const px = v => (v * .105).toFixed(2) + 'em', H1 = [106, 52.6, 65, 89.6, 92];
+/* знімок страви чи ремонту, поки людина не поставила свого */
+const dish = j => C(cat()).ph ? `background-image:url(${IMG(C(cat()).k + j)})` : '';
 function shown(i) {
   const m = EX[i], c = m.css, nmy = B.step ? B.name.trim() : B.name.trim() || X.name(), hc = c.hc || c.paper, own = B.step ? (S.say ?? B.own).trim() : '', pic = j => `background:${c.wall} url(${IMG('ex-' + m.k + j)}) 50%/100% 100%`;
   const hd = (col, sh) => `<b class="exn" style="color:${col};font-size:${px(20 * (c.fsl || 1))}">${nmy ? '' : `<svg viewBox="0 0 24 24" fill="currentColor">${m.mark}</svg>`}<span>${esc(nmy || m.name)}</span></b>`;
@@ -93,7 +95,7 @@ function shown(i) {
   const goods = () => hd(c.on) + `<b class="exg" style="font-size:${px(28 * (c.fs3 || 1))}">${what()}</b><div class="exc">${[0, 1, 2].map(j => `<div style="--k:${T3[j][0]};color:${T3[j][1]}">${S.it[j].img ? `<i class="foto v${j}" data-v="${S.it[j].v}"></i>` : dish(j) ? `<i class="foto" style="${dish(j)}"></i>` : `<i class="ob o-${C(cat()).k}${j}" style="--c:${T3[j][1]}"><i class="oc"></i></i>`}<b>${esc(itn(j))}</b><span>${itp(j) ? esc(cur(itp(j))) : ''}</span></div>`).join('')}<p>${[S.tel, S.mail, S.ig].filter(x => x.trim()).map(esc).join('<br>')}</p></div>`;
   return `<div class="pg">${sc(0, pic(0), hd(hc) + hero)}${!B.step ? '' : B.step > 11 && B.step < 19 ? sc(1, 'background:' + c.ac + ';color:' + c.on, goods()) : sc(1, pic(1), mt)}${!B.step ? '' : B.step === 11 ? `<div class="sc" style="--bg:${c.deep};--fg:${c.paper};top:182.4em">${closed()}</div>` : sc(2, pic(2), ask)}</div>`;
 }
-const what = () => cat() === 6 ? two('меню', 'menu') : cat() === 5 ? two('послуги', 'services') : cat() === CATS.length ? two('каталог', 'catalogue') : two('товари', 'products');
+const what = () => cat() === 6 ? two('меню', 'menu') : cat() === 5 || cat() === 7 ? two('послуги', 'services') : cat() === CATS.length ? two('каталог', 'catalogue') : two('товари', 'products');
 /* екрани прикладів вантажимо не з відкриттям сторінки, а коли бриф уже близько або сторінка вже спокійна */
 let warm = false; const heat = () => { if (!warm) { warm = true; if (ready) paint(true); } }; addEventListener('load', () => setTimeout(heat, 3500));
 /* сам живий приклад тягнемо в кеш наперед, щойно зрозуміло, який підходить. решту не чіпаємо */
@@ -304,7 +306,7 @@ const SITE = window.makeSite({ two, IMG });
 const pic64 = u => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = u; });
 async function bake(j) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 480; c.height = 600;
-  try { const ph = S.it[j].img || C(cat()).ph && IMG('dish' + j); if (ph) { const im = await pic64(ph); g.drawImage(im, im.width * .01, 0, im.width * .98, im.height, 0, 192, 480, 480); }
+  try { const ph = S.it[j].img || C(cat()).ph && IMG(C(cat()).k + j); if (ph) { const im = await pic64(ph); g.drawImage(im, im.width * .01, 0, im.width * .98, im.height, 0, 192, 480, 480); }
     else { const e = document.createElement('i'); e.className = `ob o-${C(cat()).k}${j}`; stage.append(e); const u = getComputedStyle(e).getPropertyValue('--im').trim().replace(/^url\((["']?)(.*)\1\)$/, '$2').replace(/\\"/g, '"'); e.remove(); const im = await pic64(u), b = document.createElement('canvas'), h = b.getContext('2d'), q = 420; b.width = b.height = q; h.drawImage(im, 0, 0, q, q); h.globalCompositeOperation = 'multiply'; h.fillStyle = TONE[B.pick][j][1]; h.fillRect(0, 0, q, q); h.globalCompositeOperation = 'destination-in'; h.drawImage(im, 0, 0, q, q); g.drawImage(b, 30, 160); }
     return c.toDataURL('image/webp', .86); } catch (_) { return 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; }
 }
@@ -369,7 +371,7 @@ function next() {
   if (s === N) { X.setType(kind()); X.setAdm(extra()); go(9); return; }
   /* хто вже лишив контакт, бачить його в полі й може виправити. лист летить ще раз, лише якщо контакт змінився */
   /* шаблон уже знає головну дію: магазин продає, майстер і психолог записують. людина міняє це на наступному кроці */
-  if (s === 8) { if (!B.goals.length || pre.goal === true) { goals([B.pick === 1 ? 0 : 2]); pre.goal = true; } go(4); return; }
+  if (s === 8) { if (!B.goals.length || pre.goal === true) { goals([[2, 0, 2, 2, 1][B.pick]]); pre.goal = true; } go(4); return; }
   if (s === 9) { if (!$('b-mail').value.trim()) { warn(two('впишіть email або telegram', 'type your email or telegram')); if (!touch) $('b-mail').focus(); return; } if (S.last === sig()) { go(10); return; } ship('лишили контакт', () => { B.sent = true; const same = mail.trim() === S.to; S.to = mail.trim(); S.last = sig(); if (same) go(10); else post.start(); }); return; }
   if (s === 16) { if (S.seen) mine(); else look1(); return; }
   if (s === 18) { saveMore(); return; }

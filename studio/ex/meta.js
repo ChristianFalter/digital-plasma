@@ -32,8 +32,8 @@ window.EXM = [
    "core.css",
    "js/barber.js",
    "js/c-UWI74HZ7.js",
-   "js/c-5BT6ALGO.js",
-   "js/c-IM3OHOQC.js",
+   "js/c-TJ5DA4IN.js",
+   "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js",
    "img/barber/plate.webp",
    "img/barber/a00.webp",
@@ -65,11 +65,11 @@ window.EXM = [
    "home.html",
    "core.css",
    "js/home.js",
-   "js/c-5BT6ALGO.js",
-   "js/c-DPJ2DYJS.js",
-   "js/c-IM3OHOQC.js",
+   "js/c-TJ5DA4IN.js",
+   "js/c-PVGWEIAE.js",
+   "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js",
-   "js/c-3LFDSFIW.js",
+   "js/c-T3DR5SWT.js",
    "js/c-PYO6QAZ4.js"
   ]
  },
@@ -101,8 +101,8 @@ window.EXM = [
    "psy.html",
    "core.css",
    "js/psy.js",
-   "js/c-5BT6ALGO.js",
-   "js/c-IM3OHOQC.js",
+   "js/c-TJ5DA4IN.js",
+   "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js",
    "js/c-SN6M7JM5.js",
    "js/c-PYO6QAZ4.js"
@@ -140,8 +140,8 @@ window.EXM = [
    "core.css",
    "js/rest.js",
    "js/c-UWI74HZ7.js",
-   "js/c-5BT6ALGO.js",
-   "js/c-IM3OHOQC.js",
+   "js/c-TJ5DA4IN.js",
+   "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js"
   ],
   "p2": [
@@ -157,6 +157,54 @@ window.EXM = [
    "img/rest/lf.webp",
    "img/rest/la0.webp",
    "img/rest/la4.webp"
+  ]
+ },
+ {
+  "k": "remont",
+  "kind": "ремонт",
+  "name": "Рівно й крапка",
+  "mark": "<path d=\"M1 3h18v7H1z\"/><path d=\"M19 5.5h3.5v8H12V17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M10 16h4v7h-4z\"/>",
+  "h": "рівно",
+  "p": "ремонт квартир. ціна в договорі не росте.",
+  "css": {
+   "fd": "Geologica",
+   "fb": "Geologica",
+   "fw": 900,
+   "ls": "-.055em",
+   "lh": 0.86,
+   "fsl": 0.94,
+   "fs3": 0.96,
+   "h": "clamp(56px,min(23vw,13svh),116px)",
+   "hd": "clamp(88px,10.4vw,180px)",
+   "ink": "#0e1a5e",
+   "paper": "#ffffff",
+   "card": "#ffffff",
+   "hc": "#ffffff",
+   "wall": "#8d8a84",
+   "ac": "#2347ee",
+   "on": "#ffffff",
+   "deep": "#060d38",
+   "dusk": "#050c36"
+  },
+  "pre": [
+   "remont.html",
+   "core.css",
+   "js/remont.js",
+   "js/c-TJ5DA4IN.js",
+   "js/c-BPT7MQYE.js",
+   "js/c-VHNSBD2M.js"
+  ],
+  "p2": [
+   "img/remont/p0.webp",
+   "img/remont/p1.webp",
+   "img/remont/rp.webp",
+   "img/remont/np.webp"
+  ],
+  "l": [
+   "img/remont/l0.webp",
+   "img/remont/l1.webp",
+   "img/remont/rl.webp",
+   "img/remont/nl.webp"
   ]
  }
 ];

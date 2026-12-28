@@ -64,7 +64,7 @@ function reach(to) {
   if (m = s.match(/^(?:https?:\/\/)?(?:t\.me\/|@)?([a-z]\w{3,31})\/?$/i)) return ['telegram', 'написати в telegram', 'https://t.me/' + m[1]];
   return ['контакт', '', ''];
 }
-const PIC = [[/барбер/, 'barber'], [/керамік|глек/, 'home'], [/психолог/, 'psy'], [/ресторан/, 'rest']];
+const PIC = [[/барбер/, 'barber'], [/керамік|глек/, 'home'], [/психолог/, 'psy'], [/ресторан/, 'rest'], [/ремонт/, 'remont']];
 const pic = r => { const k = PIC.find(p => p[0].test(norm(r.look)))?.[1]; return k ? `<i class="pic sq" style="background-image:url(img/${k}.webp)"></i>` : `<i class="pic sq x" aria-hidden="true">${esc([...name(r)][0])}</i>`; };
 
 /* ---------- вигляд ---------- */

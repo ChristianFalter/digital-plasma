@@ -287,11 +287,11 @@ function fit(b, w, h, max) { b.style.fontSize = '100px'; if (b.dataset.n) lines(
 function settle(b, f, w) { b.style.fontSize = f + 'px'; const q = inkW(b); if (q > w + .5) b.style.fontSize = (f *= w / q * .998) + 'px'; return f; }
 
 let priceN = 0, priceR = 0;
-/* на телефоні приклад адмінки видно одразу. він лише показує: ціну й вибір міняє перемикач поруч */
+/* на телефоні приклад адмінки видно, лише коли її ввімкнено перемикачем поруч */
 let peekH = '', dropB = 0;
 function peek() {
-  const e = $('admSee'), h = ADM.html(admD()), n = TYPES[0].n + (O.admN || 0); $('admW').textContent = O.admN ? two('разом $', '$') + String(n).replace(/\B(?=(\d{3})+$)/, L === 'en' ? ',' : ' ') + two('', ' in total') : '';
-  e.setAttribute('aria-label', two('приклад адмінки, подивитися', 'an example of the admin panel, take a look')); if (WIDE.matches || h === peekH) return;
+  const e = $('admSee'), see = !!A.adm && !A.type; e.classList.toggle('on', see); const n = TYPES[0].n + (O.admN || 0); $('admW').textContent = O.admN ? two('разом $', '$') + String(n).replace(/\B(?=(\d{3})+$)/, L === 'en' ? ',' : ' ') + two('', ' in total') : '';
+  e.setAttribute('aria-label', two('приклад адмінки, подивитися', 'an example of the admin panel, take a look')); if (WIDE.matches || !see) return; const h = ADM.html(admD()); if (h === peekH) return;
   const a = e.firstElementChild; if (peekH && mixing) { const c = a.cloneNode(true); a.after(c); dissolve(c, 1, 0, () => c.remove()); } peekH = h; a.innerHTML = h; a.inert = true; a.setAttribute('aria-hidden', 'true');
 }
 function price() { /* ціна добігає до нового значення */
@@ -557,7 +557,7 @@ const wake = () => { if (!raf) { now0 = 0; raf = requestAnimationFrame(frame); }
 let homing = false;
 function frame(now) {
   raf = 0; const dt = now0 ? Math.min(.05, (now - now0) / 1000) : 1 / 60; now0 = now; SY = scrollY; /* сторінку читаємо один раз, до будь-яких змін */
-  /* на телефоні показ першого екрана міг спинитися на магазині. поки сцену сховано за картками, вертаємо лендінг, бо лише в ньому видно приклад адмінки */
+  /* на телефоні показ першого екрана міг спинитися на магазині. поки сцену сховано за картками, вертаємо лендінг, бо лише в ньому є перемикач адмінки */
   if (A.type && !picked.type && !homing && !swap && !WIDE.matches && at.plus && SY > at.plus.a + 80) { homing = true; change({ type: 0 }, { fl: false, fade: true }).finally(() => homing = false); }
   const goal = cl(SY, 0, at.born.b + VH); S = calm.matches ? nearest(goal) : Math.abs(goal - S) < .3 ? goal : S + (goal - S) * (1 - Math.exp(-dt * 11));
   intro = calm.matches ? 1 : Math.min(1, intro + dt / 1.3);
@@ -584,8 +584,8 @@ function frame(now) {
 const float = (now, free) => calm.matches || touch ? [0, 0, 0] : [Math.sin(now / 1700) * 1.5 * free, Math.sin(now / 1300) * 3 * free, Math.cos(now / 2100) * .8 * free];
 /* частина перша: телефон із сайтом людини */
 /* admK: поруч стоїть адмінка, тож її видно всю, а головний телефон ступає вбік */
-/* dropK: у магазину й enterprise вікна адмінки на телефоні немає, тож телефон опускається на його місце */
-let dropK = 0;
+/* dropK: без адмінки її вікна на телефоні немає, тож телефон опускається на його місце */
+let dropK = 1;
 let admK = 0, aside = 0;
 function brand(now, dt) {
   const v = sample(S, keys).v, io = 1 - (1 - intro) ** 4, [sway, bob, nod] = float(now, 1), hk = spinT ? 1 + hop * Math.sin(Math.PI * cl(1 - (spinT - spin) / 360)) : 1;
@@ -600,7 +600,7 @@ function brand(now, dt) {
   layers(live(), R); opa($('bez1'), 1 - ss(.01, .12, lift)); gleam($('shine'), ry);
   /* сусідні телефони в конструкторі: магазин має один, enterprise два */
   const bs = ss(at.world.b + VH * .55, at.build.a, S) * (WIDE.matches ? 1 : 0), ak = A.adm && !A.type ? 1 : 0; admK += (ak - admK) * (1 - Math.exp(-dt * 6)); if (Math.abs(ak - admK) < .004) admK = ak; aside = bs * admK;
-  { const w = A.type ? 1 : 0; dropK += (w - dropK) * (1 - Math.exp(-dt * 6)); if (Math.abs(w - dropK) < .004) dropK = w; }
+  { const w = A.type || !A.adm ? 1 : 0; dropK += (w - dropK) * (1 - Math.exp(-dt * 6)); if (Math.abs(w - dropK) < .004) dropK = w; }
   SAT.forEach((s, i) => { const want = A.type === 2 || (A.type === 1 && !i) || (A.adm && !A.type && !i) ? 1 : 0; let k = satOn[i] + (want - satOn[i]) * (1 - Math.exp(-dt * 6)); if (Math.abs(want - k) < .004) k = want; satOn[i] = k; const on = bs * k; s.show(on > .01); if (on > .01) { const d = i ? -250 : mix(270, 432, admK), p = [d * on, i ? -24 : 24, -130 - 30 * i], m = j => U * (R[j] * p[0] + R[j + 1] * p[1] + R[j + 2] * p[2]); s.pose(X + m(0), Y + m(3), m(6), mul(R, rot(0, (i ? 20 : -20) * on, 0, .86))); s.fade(ss(0, .5, on)); if (s.front) s.el.style.opacity = s.o; } });
 }
 /* шари екрана лежать в одній площині. коли вони розходяться, зсув у площині дає ту саму картину, що й відстань між ними */
@@ -649,7 +649,7 @@ const LATER = { on: false, T: 0, jobs: [() => { LATER.on = true; room(); redo();
 const pic0 = n => { const m = new Image(); m.fetchPriority = 'low'; m.src = IMG(n); };
 /* лого одне на всю сторінку й висить на місці; змінюється лише його колір, коли під ним проходить межа поля */
 const HOME = document.querySelector('.home');
-function logo() { const y = SY + 38, p = PALS[A.pal], id = y >= at.bye.a ? 'bye' : y >= at.works.a ? P2.hd : y >= at.how.a + XD || y < at.plus.a ? P1.hd : y >= at.brief.a ? 'brief' : PILE.under(SY - at.brief.a + VH) ? 'brief' : 'plus', c = { bye: '#E6EBF0', brief: '#0E0805', frame: '#0E0805', works: '#0E0805', lamp: '#fff', born: '#fff', how: p.lt, look: p.lt, serv: p.lt, build: p.lt, plus: p.lt }[id] || p.word; if (HOME._c !== c) HOME.style.color = HOME._c = c; const aw = id === 'brief' && y < at.how.a && SY > at.brief.a + 14 && at.brief.h < VH * 1.2 && SY < at.how.a - 60 || id === 'plus' && PILE.past(SY - at.brief.a + VH); if (HOME._a !== aw) { HOME._a = aw; HOME.classList.toggle('away', aw); } }
+function logo() { const y = SY + 38, p = PALS[A.pal], id = y >= at.bye.a ? 'bye' : y >= at.works.a ? P2.hd : y >= at.how.a + XD || y < at.plus.a ? P1.hd : y >= at.brief.a ? 'brief' : PILE.under(SY - at.brief.a + VH) ? 'brief' : 'plus', c = { bye: '#E6EBF0', brief: '#0E0805', frame: '#0E0805', works: '#0E0805', lamp: '#fff', born: '#fff', how: p.lt, look: p.lt, serv: p.lt, build: p.lt, plus: p.lt }[id] || p.word; if (HOME._c !== c) HOME.style.color = HOME._c = c; const aw = id === 'brief' && y < at.how.a && SY > at.brief.a + 14 && at.brief.h < VH * 1.2 && SY < at.how.a - 60 || id === 'plus' && PILE.past(SY - at.brief.a + VH) || !WIDE.matches && SY > at.build.a + 14 && SY < at.works.a - 60; if (HOME._a !== aw) { HOME._a = aw; HOME.classList.toggle('away', aw); } }
 /* «створити сайт» на телефоні завжди внизу екрана: на першому екрані й на перевагах. далі ховається, бо в брифі, кроках, конструкторі й роботах є свої кнопки.
    на картці кнопка бере колір її тексту, а напис колір самої картки, тож видно її всюди */
 const DOCK = $('dock'), PKS = {}; all('.pl').forEach(e => { PKS[e.style.getPropertyValue('--pc').trim()] = e.style.getPropertyValue('--pk').trim(); });
@@ -678,7 +678,7 @@ const rgb = c => { c = c.trim(); const m = /^#(..)(..)(..)$/.exec(c); return m ?
 const dim = (c, k) => { const a = rgb(c), b = [14, 8, 5]; return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(',')})`; };
 let last2 = '';
 function theme() {
-  logo(); dock(); let c = under(SY + 6, 6), d = under(SY + VH - 6, VH - 6); if (SHEET.on) { c = dim(c, .5); d = WIDE.matches ? dim(d, .5) : PALS[A.pal].lt; }
+  logo(); dock(); const bot = Math.max(VH, innerHeight) - 6; /* низ видимого екрана, а не svh: зі згорнутою панеллю Safari він нижче */ let c = under(SY + 6, 6), d = under(SY + bot, bot); if (SHEET.on) { c = dim(c, .5); d = WIDE.matches ? dim(d, .5) : PALS[A.pal].lt; }
   const ch = edge('t', c); if (edge('b', d) || ch) { if (hand.matches && performance.now() - lastTouch > 600 && performance.now() - lastMove > 400 && !SHEET.on && SY < VH) nudge(); }
   if (last2 !== c) { last2 = c; const m = document.querySelector('meta[name=theme-color]'), n = m.cloneNode(); n.content = c; m.replaceWith(n); root.style.background = c; }
 }

@@ -120,3 +120,11 @@ a.cta{color:#0e0805;text-decoration:none}.txt{white-space:pre-wrap}
 #ask>div{padding:24px;display:grid;gap:12px}#ask h2{font-size:24px;line-height:28px;font-weight:600;letter-spacing:-.03em;overflow-wrap:anywhere}#ask p{white-space:pre-line;color:var(--c2);overflow-wrap:anywhere}#ask p.bad{color:#FF8A75}#ask p:empty{display:none}
 #ask .cta{margin:0}#askyes{margin-top:8px}.cta.red{background:#D03A26;color:#fff}.cta.soft{background:var(--card2);color:var(--c1)}.cta:disabled{opacity:.6;cursor:default}
 @media(hover:hover){.del:hover{color:#FFB3A5}}
+
+/* ---------- змах картки вліво: «видалити» стоїть під її правим краєм, --x = зсув, --p = наскільки відкрито ---------- */
+.swp{position:relative;--x:0px;--p:0}
+.swp .card{transform:translateX(var(--x));transition:transform .32s var(--ease),background-color .2s}
+.rub{--r:24px;position:absolute;inset:0 0 0 auto;width:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#D03A26;color:#fff;font-size:15px;line-height:20px;font-weight:600;opacity:var(--p);transform:scale(calc(.8 + .2*var(--p)));visibility:hidden;transition:opacity .32s var(--ease),transform .32s var(--ease),visibility .32s}
+.rub svg{width:24px;height:24px}.sw .rub,.mv .rub{visibility:visible}.mv .card,.mv .rub{transition:none;will-change:transform}
+@media(max-width:959px){.hd{touch-action:pan-y pinch-zoom}}
+@media(min-width:960px){.rub{display:none}}

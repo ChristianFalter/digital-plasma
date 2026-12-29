@@ -68,7 +68,7 @@ const PIC = [[/барбер/, 'barber'], [/керамік|глек/, 'home'], [/
 const pic = r => { const k = PIC.find(p => p[0].test(norm(r.look)))?.[1]; return k ? `<i class="pic sq" style="background-image:url(img/${k}.webp)"></i>` : `<i class="pic sq x" aria-hidden="true">${esc([...name(r)][0])}</i>`; };
 
 /* ---------- вигляд ---------- */
-const I = { chev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 6.500L8 10l3.500-3.500"/></svg>', copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11" rx="3"/><path d="M15.500 5.500a2 2 0 0 0-2-2h-7a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></svg>' };
+const I = { bin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l1 13.500h10l1-13.500M10 10.500v6M14 10.500v6"/></svg>', chev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 6.500L8 10l3.500-3.500"/></svg>', copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11" rx="3"/><path d="M15.500 5.500a2 2 0 0 0-2-2h-7a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></svg>' };
 const all = () => [...ST, ...new Set(R.map(r => r.s).filter(s => !ST.includes(s)))], cls = s => 's' + (ST.indexOf(s) < 0 ? 5 : ST.indexOf(s));
 const pill = r => `<span class="st ${cls(r.s)} ${busy === r.id ? 'busy' : ''}"><span aria-hidden="true">${esc(r.s)}</span>${I.chev}<select data-st="${esc(r.id)}" ${busy || !r.id ? 'disabled' : ''} aria-label="статус заявки ${esc(r.n || name(r))}">${all().filter(s => ST.includes(s) || s === r.s).map(s => `<option value="${esc(s)}" ${s === r.s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></span>`;
 const sum = r => r.sum ? `<span class="sum">${usd(r.sum)}</span>` : /enterprise|індивідуал/i.test(r.type) ? '<span class="sum q">індивідуально</span>' : '';
@@ -86,7 +86,7 @@ ${r.ed.length ? `<section class="wide"><h3 class="cap">правки</h3>${edits(
 <p class="meta wide">${[r.n && 'заявка №' + esc(r.n), esc(when(r.at)), r.lang && 'мова: ' + esc(r.lang), a['назва'] && 'назву додано ' + esc(when(a['назва']))].filter(Boolean).join(', ')}</p>${r.id ? `<button type="button" class="del wide" data-del="${esc(r.id)}">видалити заявку</button>` : ''}`;
 }
 const sub = r => [r.job, r.way].filter(Boolean).map(esc).join(', ');
-const card = r => { const on = r.id === open; return `<article class="card sq ${on ? 'on' : ''}" data-id="${esc(r.id)}"><div class="hd"><button type="button" class="open" aria-expanded="${on}" aria-label="${esc(name(r))}, подробиці"></button>${pic(r)}<span><span class="nm ${r.name ? '' : 'no'}">${esc(name(r))}</span><span class="sub">${sub(r)}</span><span class="sub">${esc(when(r.at))}</span></span><span class="bt">${pill(r)}${sum(r)}</span></div><div class="more"><div><div class="det">${wide.matches ? '' : detail(r)}</div></div></div></article>`; };
+const card = r => { const on = r.id === open; return `<div class="swp">${r.id ? `<button type="button" class="rub sq" data-del="${esc(r.id)}" aria-label="видалити заявку ${esc(name(r))}">${I.bin}<span>видалити</span></button>` : ''}<article class="card sq ${on ? 'on' : ''}" data-id="${esc(r.id)}"><div class="hd"><button type="button" class="open" aria-expanded="${on}" aria-label="${esc(name(r))}, подробиці"></button>${pic(r)}<span><span class="nm ${r.name ? '' : 'no'}">${esc(name(r))}</span><span class="sub">${sub(r)}</span><span class="sub">${esc(when(r.at))}</span></span><span class="bt">${pill(r)}${sum(r)}</span></div><div class="more"><div><div class="det">${wide.matches ? '' : detail(r)}</div></div></div></article></div>`; };
 const cut = () => R.filter(r => !flt || r.s === flt);
 function side() {
   const e = $('side'), r = wide.matches && R.find(r => r.id === open); e.hidden = !r; if (!r) { e.innerHTML = ''; return; }
@@ -97,7 +97,7 @@ function draw() {
   if (wide.matches && !l.some(r => r.id === open)) open = l[0]?.id ?? null;
   $('lead').innerHTML = !R.length ? '' : (n ? `<b>${n} ${plural(n, 'нова чекає', 'нові чекають', 'нових чекають')}</b> на відповідь` : 'нових немає') + (due ? `, <b>${usd(due)}</b> ще не оплачено.` : '.');
   F.hidden = !R.length; F.innerHTML = ['', ...all()].map(s => `<button type="button" data-f="${esc(s)}" aria-pressed="${flt === s}">${esc(s) || 'усі'}<i>${s ? R.filter(r => r.s === s).length : R.length}</i></button>`).join(''); F.scrollLeft = sc;
-  $('list').innerHTML = l.map(card).join('') || (R.length ? '<p class="none">із цим статусом заявок немає.</p>' : '<div class="none"><b>заявок поки немає</b><span>щойно хтось пройде бриф на сайті студії, заявка з’явиться тут.</span></div>');
+  swiped = null; $('list').innerHTML = l.map(card).join('') || (R.length ? '<p class="none">із цим статусом заявок немає.</p>' : '<div class="none"><b>заявок поки немає</b><span>щойно хтось пройде бриф на сайті студії, заявка з’явиться тут.</span></div>');
   $('lone').innerHTML = LONE.length && !flt ? `<section class="lone sq"><h2 class="cap">правки без заявки</h2>${LONE.map(e => `<p class="meta">${esc(e.to)}</p>${edits([e])}`).join('')}</section>` : '';
   side(); if (!wide.matches) pics();
 }
@@ -111,6 +111,34 @@ function pick(id) {
   open = !wide.matches && open === id ? null : id; if (wide.matches) $('side').scrollTop = 0;
   document.querySelectorAll('.card').forEach(c => { const on = c.dataset.id === open; c.classList.toggle('on', on); c.querySelector('.open').setAttribute('aria-expanded', on); }); side(); if (!wide.matches) pics();
 }
+/* ---------- змах картки вліво відкриває «видалити». сам змах нічого не видаляє: далі те саме вікно підтвердження ----------
+   вертикальний скрол лишається браузеру (touch-action: pan-y у стилях): він забирає дотик подією pointercancel. розгорнуту картку не зсуваємо, у ній кнопка внизу */
+let swiped = null, drag = null, eat = 0;
+const SW = 96, shift = (e, x) => { e.style.setProperty('--x', x + 'px'); e.style.setProperty('--p', Math.min(1, -x / SW)); };
+function swipe(e) { if (swiped && swiped !== e) { swiped.classList.remove('sw', 'mv'); shift(swiped, 0); } swiped = e; if (e) { e.classList.remove('mv'); e.classList.add('sw'); shift(e, -SW); } }
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest('.rub') || e.target.closest('#ask')) return; const h = e.target.closest('.hd'), w = h?.closest('.swp');
+  if (swiped && w !== swiped) { swipe(null); if (w) eat = Date.now(); }
+  drag = null; if (!w || wide.matches || busy || !e.isPrimary || e.pointerType === 'mouse' || !w.querySelector('.rub') || w.querySelector('.card.on')) return;
+  drag = { w, h, id: e.pointerId, x: e.clientX, y: e.clientY, base: w === swiped ? -SW : 0, at: w === swiped ? -SW : 0, on: false, v: 0, t: e.timeStamp, lx: e.clientX };
+}, true);
+document.addEventListener('pointermove', e => {
+  const d = drag; if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (!d.on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dy) > Math.abs(dx) || dx > 0 && !d.base) { drag = null; if (d.base) swipe(null); return; } d.on = true; d.x += dx < 0 ? -8 : 8; try { d.h.setPointerCapture(d.id); } catch (_) {} d.w.classList.add('mv'); }
+  const x = Math.min(0, d.base + e.clientX - d.x), dt = e.timeStamp - d.t; if (dt > 0) { d.v = .6 * (e.clientX - d.lx) / dt + .4 * d.v; d.t = e.timeStamp; d.lx = e.clientX; }
+  d.at = x < -SW ? -SW + (x + SW) * .25 : x; shift(d.w, d.at);
+});
+const drop = (e, ok) => {
+  const d = drag; if (!d || e.pointerId !== d.id) return; drag = null; if (!d.w.isConnected) return;
+  if (!d.on) { if (d.base) { swipe(null); eat = ok ? Date.now() : 0; } return; }
+  /* палець завмер перед тим, як відпустити: зважаємо на місце, а не на швидкість */
+  eat = Date.now(); const v = e.timeStamp - d.t > 80 ? 0 : d.v; if (ok && (v < -.3 || v < .3 && d.at < -SW / 2)) swipe(d.w); else { swiped = d.w; swipe(null); }
+};
+document.addEventListener('pointerup', e => drop(e, true)); document.addEventListener('pointercancel', e => drop(e, false));
+/* дотик, який щойно зсунув або закрив картку, не має ще й розгорнути її */
+document.addEventListener('click', e => { if (eat && Date.now() - eat < 500 && e.target.closest('.hd')) { e.stopPropagation(); e.preventDefault(); } eat = 0; }, true);
+$('ask').addEventListener('close', () => swipe(null));
+
 let tt = 0;
 function toast(t, undo) { const e = $('toast'); e.replaceChildren(Object.assign(document.createElement('span'), { textContent: t })); if (undo) e.append(Object.assign(document.createElement('button'), { type: 'button', textContent: 'повернути', onclick: () => { e.classList.remove('on'); undo(); } })); e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), undo ? 5000 : 3500); }
 

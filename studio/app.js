@@ -22,7 +22,7 @@ const TYPES = [
   { uk: 'enterprise', en: 'enterprise', preUk: 'ціна', preEn: 'price', pUk: 'індивідуально', pEn: 'on request', incUk: 'кабінети, інтеграції та дизайн-система для кількох продуктів.', incEn: 'accounts, integrations and a design system for several products.', lUk: 'рішення enterprise', lEn: 'an enterprise solution' }
 ];
 const TEES = [{ k: 'black', c: '#22282a', uk: 'чорна', en: 'black' }, { k: 'mint', c: '#66cdbd', uk: 'м’ятна', en: 'mint' }, { k: 'white', c: '#eeeeec', uk: 'біла', en: 'white' }];
-const EN = { adm: 'admin panel', admT: ': requests, texts and prices', admSee: 'take a look', h1: 'instant websites, alcorithm studio', big: 'instant websites', askP: '', ph: 'your brand', phIn: 'type your brand name', next: 'show my site', w0: 'how it works', h1a: 'about the brand', h1b: 'everything you told us in the brief: the name, the business, your wishes.', h2a: 'building the structure', h3a: 'we choose the visual style', h4a: 'we connect the services', h5a: 'we show it to the world', w5: 'services', w6: 'world', s4: 'domain, requests, payments, delivery, statistics and an admin panel. all in your own accounts.', s5: 'we open the site on your domain, and people can already write to you.', lang: 'language', cred: '3D model:', credB: ', modified',
+const EN = { adm: 'admin panel', admT: ': requests, texts and prices', h1: 'instant websites, alcorithm studio', big: 'instant websites', askP: '', ph: 'your brand', phIn: 'type your brand name', next: 'show my site', w0: 'how it works', h1a: 'about the brand', h1b: 'everything you told us in the brief: the name, the business, your wishes.', h2a: 'building the structure', h3a: 'we choose the visual style', h4a: 'we connect the services', h5a: 'we show it to the world', w5: 'services', w6: 'world', s4: 'domain, requests, payments, delivery, statistics and an admin panel. all in your own accounts.', s5: 'we open the site on your domain, and people can already write to you.', lang: 'language', cred: '3D model:', credB: ', modified',
   w4: 'works', wT: 'two brands of our own: Vohnyk lamps and Born to clothes. both sites are live and you can open them.', byeT: 'like what you see? take the short brief and we will show you a site for your business.', w1: 'structure', w2: 'look', w3: 'motion', s1: 'to fit your needs: first we decide what people see first and where they tap. no colour yet.', s2: 'then we pick the colour, the photos and the type for your brand. every layer has its place.', s3: 'then we bring it to life: the page scrolls, the buttons answer a tap. drag the site sideways and it turns.',
   vT: 'our own lamp brand. on its site you can light the lamp before you buy it. try it here.', lev: 'brightness', bT: 'a clothing brand we co-own. people try a t-shirt on different body types on the site and buy it in the store.', see: 'view the site', up: 'back to top', shop: 'store', lgF: 't-shirt',
   w7: 'why us', v1: 'see the site before you pay', v1t: 'type the name, pick your business and scroll the finished site right away.', v2: 'first edits are free', v2t: 'the first round of edits has no limit, after that it is $50 an hour.', v3: 'one price, no “from”', v3x: 'from', v3t: 'you see the price right here on the page, before we even talk.', v4: 'domain and site in your accounts', v4t: 'everything is registered to you, and we never ask for passwords.', v5: 'posts for your social media', v5t: 'a video and three pictures are already in the price of the site. more is $50 an hour.', v6: 'quick support', v6t: 'write whenever it suits you: telegram, viber or email.', v6a: 'can we change the main photo?', v6b: 'yes, on it already.',
@@ -287,6 +287,13 @@ function fit(b, w, h, max) { b.style.fontSize = '100px'; if (b.dataset.n) lines(
 function settle(b, f, w) { b.style.fontSize = f + 'px'; const q = inkW(b); if (q > w + .5) b.style.fontSize = (f *= w / q * .998) + 'px'; return f; }
 
 let priceN = 0, priceR = 0;
+/* на телефоні приклад адмінки видно одразу. він лише показує: ціну й вибір міняє перемикач поруч */
+let peekH = '', dropB = 0;
+function peek() {
+  const e = $('admSee'), h = ADM.html(admD()), n = TYPES[0].n + (O.admN || 0); $('admW').textContent = O.admN ? two('разом $', '$') + String(n).replace(/\B(?=(\d{3})+$)/, L === 'en' ? ',' : ' ') + two('', ' in total') : '';
+  e.setAttribute('aria-label', two('приклад адмінки, подивитися', 'an example of the admin panel, take a look')); if (WIDE.matches || h === peekH) return;
+  const a = e.firstElementChild; if (peekH && mixing) { const c = a.cloneNode(true); a.after(c); dissolve(c, 1, 0, () => c.remove()); } peekH = h; a.innerHTML = h; a.inert = true; a.setAttribute('aria-hidden', 'true');
+}
 function price() { /* ціна добігає до нового значення */
   const T = TYPES[A.type], N = T.n + (A.adm && !A.type ? O.admN || 0 : 0), e = $('price'), f = v => '$' + String(Math.round(v)).replace(/\B(?=(\d{3})+$)/, L === 'en' ? ',' : ' '); cancelAnimationFrame(priceR);
   e.className = T.n ? '' : 'w'; if (!T.n) { e.textContent = two(T.pUk, T.pEn); return; }
@@ -297,7 +304,7 @@ function price() { /* ціна добігає до нового значення
 function colours() {
   const p = PALS[A.pal], T = TYPES[A.type];
   for (const k of ['bg', 'fg', 'ac', 'on', 'field', 'word', 'dk', 'lt', 'mid']) root.style.setProperty('--' + k, p[k]);
-  $('opt').classList.toggle('no', A.type !== 0); $('admSee').hidden = A.type !== 0; $('adm').checked = !!A.adm;
+  $('opt').classList.toggle('no', A.type !== 0); $('strip').classList.toggle('no', A.type !== 0); $('adm').checked = !!A.adm; peek();
   $('pre').textContent = A.adm && !A.type && !O.admN ? two('адмінка окремо', 'admin panel extra') : two(T.preUk, T.preEn); price(); $('inc').textContent = two(T.incUk, T.incEn);
   all('#types input').forEach((e, i) => e.checked = i === A.type); all('#pals input').forEach((e, i) => e.checked = i === A.pal);
   last1 = ''; PILE.fresh(); save();
@@ -384,7 +391,8 @@ function measure() {
     const z = zoneOf('lamp', null, 1.05); for (const i of [0, 3]) { W1('lamp')[i][2] = z.s; W1('lamp')[i][1] = z.y; }
     const b = zoneOf('born', document.querySelector('#b-born .big'), 1.0, .74); W1('born').forEach(k => { k[2] = b.s * .94; k[1] = b.y + .01; });
     /* конструктор: телефон видно цілим, поруч із ним назва кроку, ціна й склад */
-    { const p = $('panel'), y0 = topIn(p.querySelector('.head'), $('build')), y1 = topIn(p.querySelector('.line'), $('build')) - 12, s = Math.min((y1 - y0) / (BH * U * 1.02), VW * .46 / (BW * U)), dw = BW * U * s; p.style.setProperty('--dw', dw.toFixed(1) + 'px'); Object.assign(W1('build')[0], [(24 + dw / 2) / VW - .5, (y0 + y1) / 2 / VH - .5, s]); }
+    { const p = $('panel'), sw = $('admSee'), sk = Math.min(.72, sw.offsetWidth / 270), sh = sw.offsetHeight; dropB = sh * .2 + 6; sw.style.setProperty('--k', sk); sw.style.setProperty('--w', sw.offsetWidth / sk + 'px'); sw.classList.toggle('low', sh / sk < 168);
+      const y0 = topIn(p.querySelector('.head'), $('build')), y1 = topIn($('strip'), $('build')) + sh * .6, s = Math.min((y1 - y0) / (BH * U * 1.02), VW * .46 / (BW * U)), dw = BW * U * s; p.style.setProperty('--dw', dw.toFixed(1) + 'px'); Object.assign(W1('build')[0], [(24 + dw / 2) / VW - .5, (y0 + y1) / 2 / VH - .5, s]); }
     const mh = (b.q - b.y0) / .86; Object.assign(man.style, { height: mh + 'px', bottom: XD + VH - b.y0 - mh + 'px', left: VW * .4 - mh * .275 + 'px' });
   } else { const mh = Math.min(VH * .92, VW * .66); Object.assign(man.style, { height: mh + 'px', bottom: '-2px', left: VW * .645 - mh * .275 + 'px' }); }
   { const k = W1('build')[0], e = $('b-build').style; e.setProperty('--gx', (50 + k[0] * 100) + '%'); e.setProperty('--gy', (k[1] + .5) * VH + 'px'); e.setProperty('--gr', (w ? Math.max(VH * .6, VW * .4) : VW * .74) + 'px'); }
@@ -546,8 +554,11 @@ const PIN = $('pin'), PIN2 = $('pin2'), PP = $('pp');
    тож посеред своєї ділянки шар fixed, а біля країв, де він має їхати разом зі сторінкою, знову sticky */
 const nail = (e, on) => { if (e._f !== on) { e._f = on; e.classList.toggle('fx', on); } };
 const wake = () => { if (!raf) { now0 = 0; raf = requestAnimationFrame(frame); } };
+let homing = false;
 function frame(now) {
   raf = 0; const dt = now0 ? Math.min(.05, (now - now0) / 1000) : 1 / 60; now0 = now; SY = scrollY; /* сторінку читаємо один раз, до будь-яких змін */
+  /* на телефоні показ першого екрана міг спинитися на магазині. поки сцену сховано за картками, вертаємо лендінг, бо лише в ньому видно приклад адмінки */
+  if (A.type && !picked.type && !homing && !swap && !WIDE.matches && at.plus && SY > at.plus.a + 80) { homing = true; change({ type: 0 }, { fl: false, fade: true }).finally(() => homing = false); }
   const goal = cl(SY, 0, at.born.b + VH); S = calm.matches ? nearest(goal) : Math.abs(goal - S) < .3 ? goal : S + (goal - S) * (1 - Math.exp(-dt * 11));
   intro = calm.matches ? 1 : Math.min(1, intro + dt / 1.3);
   /* дрібні рівні кроки, щоб пружини йшли однаково і на 30, і на 120 кадрах */
@@ -565,7 +576,7 @@ function frame(now) {
   nail(PIN, y > at.plus.a + 80 && y < at.build.a - 160); nail(PIN2, y > at.works.a + 60 && y < at.bye.a - VH - 160); nail(PP, y > PILE.first() + 30 && y < at.brief.a - VH - 110); /* сцену під картками й брифом не видно, тож вона не займає відеокарту */
   BR.show(br); if (y > at.brief.a - VH * .45 && y < at.brief.a + VH * .5) BR.hello(); const bm = br && BR.tick(now, dt, tx0, ty0);
   theme();
-  const moving = bm || pm || FEST.busy || S !== goal || held || drag || dv || spinT || swap || flood || intro < 1 || lift || tx0 !== px || ty0 !== py || satOn.some(x => x > 0 && x < 1) || admK > 0 && admK < 1;
+  const moving = bm || pm || FEST.busy || S !== goal || held || drag || dv || spinT || swap || flood || intro < 1 || lift || tx0 !== px || ty0 !== py || satOn.some(x => x > 0 && x < 1) || admK > 0 && admK < 1 || dropK > 0 && dropK < 1;
   if (lateDue && !moving) late();
   /* коли нічого не рухається, на телефоні не малюється нічого. на комп'ютері телефон ледь дихає */
   if (moving || (!touch && !calm.matches && (a || b || br) && !document.hidden)) raf = requestAnimationFrame(frame);
@@ -573,10 +584,12 @@ function frame(now) {
 const float = (now, free) => calm.matches || touch ? [0, 0, 0] : [Math.sin(now / 1700) * 1.5 * free, Math.sin(now / 1300) * 3 * free, Math.cos(now / 2100) * .8 * free];
 /* частина перша: телефон із сайтом людини */
 /* admK: поруч стоїть адмінка, тож її видно всю, а головний телефон ступає вбік */
+/* dropK: у магазину й enterprise вікна адмінки на телефоні немає, тож телефон опускається на його місце */
+let dropK = 0;
 let admK = 0, aside = 0;
 function brand(now, dt) {
   const v = sample(S, keys).v, io = 1 - (1 - intro) ** 4, [sway, bob, nod] = float(now, 1), hk = spinT ? 1 + hop * Math.sin(Math.PI * cl(1 - (spinT - spin) / 360)) : 1;
-  const ry = v[4] + drag + tx0 * 8 + spin + sway - (1 - io) * 70, rx = v[3] - ty0 * 5 + nod, X = v[0] * VW - aside * 130 * U, Y = v[1] * VH + bob + (1 - io) * VH * .5;
+  const ry = v[4] + drag + tx0 * 8 + spin + sway - (1 - io) * 70, rx = v[3] - ty0 * 5 + nod, X = v[0] * VW - aside * 130 * U, Y = v[1] * VH + bob + (1 - io) * VH * .5 + (WIDE.matches || !dropK ? 0 : dropB * dropK * ss(at.world.b + VH * .55, at.build.a, S));
   /* новий сайт з'являється, коли телефон стоїть тилом */
   if (swap && Math.cos(ry * RAD) < -.05) { const f = swap; swap = null; f(); }
   const R = rot(rx, ry, v[5], v[2] * hk); PH1.pose(X, Y, 0, R); fields(P1, X, Y, io);
@@ -587,6 +600,7 @@ function brand(now, dt) {
   layers(live(), R); opa($('bez1'), 1 - ss(.01, .12, lift)); gleam($('shine'), ry);
   /* сусідні телефони в конструкторі: магазин має один, enterprise два */
   const bs = ss(at.world.b + VH * .55, at.build.a, S) * (WIDE.matches ? 1 : 0), ak = A.adm && !A.type ? 1 : 0; admK += (ak - admK) * (1 - Math.exp(-dt * 6)); if (Math.abs(ak - admK) < .004) admK = ak; aside = bs * admK;
+  { const w = A.type ? 1 : 0; dropK += (w - dropK) * (1 - Math.exp(-dt * 6)); if (Math.abs(w - dropK) < .004) dropK = w; }
   SAT.forEach((s, i) => { const want = A.type === 2 || (A.type === 1 && !i) || (A.adm && !A.type && !i) ? 1 : 0; let k = satOn[i] + (want - satOn[i]) * (1 - Math.exp(-dt * 6)); if (Math.abs(want - k) < .004) k = want; satOn[i] = k; const on = bs * k; s.show(on > .01); if (on > .01) { const d = i ? -250 : mix(270, 432, admK), p = [d * on, i ? -24 : 24, -130 - 30 * i], m = j => U * (R[j] * p[0] + R[j + 1] * p[1] + R[j + 2] * p[2]); s.pose(X + m(0), Y + m(3), m(6), mul(R, rot(0, (i ? 20 : -20) * on, 0, .86))); s.fade(ss(0, .5, on)); if (s.front) s.el.style.opacity = s.o; } });
 }
 /* шари екрана лежать в одній площині. коли вони розходяться, зсув у площині дає ту саму картину, що й відстань між ними */

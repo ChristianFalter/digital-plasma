@@ -565,7 +565,17 @@ html.nos{scrollbar-gutter:stable}
 @supports(corner-shape:superellipse(2)){.adb{border-radius:59px}}
 .adb.mini .a-wrap{padding:16px 16px 32px}.adb.mini header,.adb.mini .a-lead,.adb.mini .a-more,.adb.mini .a-flt{display:none}.adb.mini h1{margin:0 0 12px 4px;font-size:28px;line-height:32px;letter-spacing:-.035em}
 #sitev .xf.adv{overflow-y:auto;overscroll-behavior:contain}#sitev .fm.ph .xf.adv,#sitev .xf.adv{background:radial-gradient(90% 380px at 50% 0,#4a2a12,rgba(14,8,5,0) 72%) no-repeat,#0e0805}
-.see2{align-self:flex-start;justify-self:start;min-height:44px;padding:0;border:0;background:none;color:inherit;font:var(--t2);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}.head .see2{margin-top:-12px}.see2[hidden]{display:none}@media(min-width:900px) and (min-aspect-ratio:1/1){.see2{display:none}}
+/* приклад адмінки в конструкторі на телефоні: вікно спереду сайту, поруч перемикач */
+.strip{display:contents}.adx,#admW{display:none}
+@media not all and (min-width:900px) and (min-aspect-ratio:1/1){
+.strip{display:grid;grid-template-columns:minmax(0,360px) 112px;gap:16px;height:clamp(80px,calc(var(--vh) - 620px),156px)}.strip.no{visibility:hidden}
+.adx{display:block;position:relative;overflow:hidden;padding:0;border:0;border-radius:24px;background:#0e0805;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.3);cursor:pointer;transition:transform .25s var(--ease)}.adx:active{transform:scale(.98)}.adx:focus-visible{outline:2px solid var(--lt);outline-offset:3px}
+.adx .adv{position:absolute;left:0;top:0;width:var(--w,270px);min-height:100%;transform-origin:0 0;transform:scale(var(--k,.65));pointer-events:none}
+.adx .a-wrap{padding:16px 12px 24px}.adx header,.adx .a-lead,.adx .a-more,.adx .a-flt,.adx .a-hd p+p{display:none}.adx h1{margin:0 0 12px 4px;font-size:26px;line-height:32px;letter-spacing:-.035em}.adx .a-hd{grid-template-columns:72px 1fr}.adx .a-pic{min-height:92px}.adx .a-hd p{margin-top:0;font-size:18px;line-height:24px}.adx .a-bt{margin-top:4px}
+.adx.low h1{display:none}.adx.low .a-wrap{padding-top:8px}.adx.low .a-hd{padding:8px 12px 8px 8px}.adx.low .a-pic{min-height:84px}
+.head h2{text-wrap:balance}.strip .opt{flex-direction:column;align-items:flex-start;justify-content:center;align-self:center;gap:8px}.strip .opt i{order:1}.strip .opt b{display:block;font-size:17px;line-height:20px}#admW{display:block;font-size:15px;line-height:20px}
+}
+@supports(corner-shape:superellipse(2)){.adx{corner-shape:superellipse(1.48);border-radius:32px}}
 @media(prefers-reduced-motion:reduce){.adb{transition:none}}
 .adb.mini.low h1{display:none}.adb.mini.low .a-wrap{padding-top:12px}.adb.mini.low .a-pic{min-height:104px}.adb.mini.low .a-bt{margin-top:2px}
 /* низький екран телефона: адмінку показуємо замість того, щоб описувати */

@@ -31,7 +31,7 @@ const BT = { b1h: ['як називається ваш бренд?', 'what is yo
   b2h: ['яка у вас справа?', 'what is your business?'], b4h: ['що людина має зробити на сайті?', 'what should people do on the site?'],
   b4p: ['можна обрати кілька.', 'choose as many as you like.'], b5h: ['що у вас уже є?', 'what do you already have?'], b5p: ['можна обрати кілька.', 'choose as many as you like.'], b6h: ['хто мінятиме тексти й ціни на сайті?', 'who will change texts and prices on the site?'], b6p: ['в адмінці це робиться без розробника.', 'with an admin panel you do it without a developer.'], b7h: ['який бюджет плануєте?', 'what budget do you have in mind?'], th: ['ось ваш сайт', 'here is your site'], tp: ['тексти, ціни й фото додасте потім.', 'you add your texts, prices and photos later.'], tn: ['ось найближчий', 'here is the closest'], to: ['або такий', 'or this one'] };
 const bt = k => t2(BT[k]).replace(/\n+/g, '<br>');
-const B = { step: 0, name: '', what: -1, own: '', job: -1, goal: -1, goals: [], have: [], adm: -1, money: -1, pick: 0, way: '', sent: false };
+const B = { step: 0, name: '', what: -1, own: '', job: -1, goal: -1, goals: [], have: [], adm: -1, money: -1, pick: 0, way: '', sent: false, special: false };
 /* дій на сайті може бути кілька: goals стоять у порядку вибору, головна кнопка бере першу. «купити» будь-де в наборі = магазин */
 const buy = () => B.goals.includes(0), goals = a => { B.goals = a; B.goal = a.length ? a[0] : -1; };
 /* людина описала своє словами й не вибрала картку: замість чужих товарів стоять порожні рамки під її фото */
@@ -68,7 +68,7 @@ const exact = () => job() ? job().own && job().t === B.pick : B.pick === 1 ? B.w
 const ours = () => two('сцену й картинки під вашу справу зробимо ми.', 'we make the scene and the pictures for your business.');
 const N = 7, sec = $('brief'), form = $('bform'), q = $('bq'), nav = $('bnav'), zone = $('bzone'), stage = $('trio'), cnt = $('bcount'), t2 = a => two(a[0], a[1]);
 /* знімки товарів: сірі, колір бренду накладає CSS. вони вшиті в goods.css (робить build.py), бо маску із зовнішнього файлу браузер може не дати */
-document.head.append(window.IMGS ? Object.assign(document.createElement('style'), { textContent: CATS.filter(c => !c.ph).flatMap(c => [0, 1, 2].map(i => `.o-${c.k}${i}{--im:url("${IMG(c.k + i)}");--sh:url("${IMG(c.k + i + 's')}")}`)).join('') }) : Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'goods.css?v=e304ecd9' }));
+const goodsIn = () => document.head.append(window.IMGS ? Object.assign(document.createElement('style'), { textContent: CATS.filter(c => !c.ph).flatMap(c => [0, 1, 2].map(i => `.o-${c.k}${i}{--im:url("${IMG(c.k + i)}");--sh:url("${IMG(c.k + i + 's')}")}`)).join('') }) : Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'goods.css?v=e304ecd9' }));
 const ob = (c, i, x, y, w, t) => B.step && S.it[i]?.img ? `<i class="foto v${i}" data-v="${S.it[i].v}" style="${bx(x + w * .06, y + w * .06, w * .88, w * .88)}"></i>` : `<i class="ob o-${C(c).k}${i}" style="${bx(x, y, w, w)};--c:${t}"><i class="os"></i><i class="oc"></i></i>`;
 
 /* ---------- що радимо ---------- */
@@ -99,7 +99,7 @@ function shown(i) {
 }
 const what = () => cat() === 6 || cat() === 8 ? two('меню', 'menu') : cat() === 5 || cat() === 7 ? two('послуги', 'services') : cat() === CATS.length ? two('каталог', 'catalogue') : two('товари', 'products');
 /* екрани прикладів вантажимо не з відкриттям сторінки, а коли бриф уже близько або сторінка вже спокійна */
-let warm = false; const heat = () => { if (!warm) { warm = true; if (ready) paint(true); } }; addEventListener('load', () => setTimeout(heat, 3500));
+let warm = false; const heat = () => { if (!warm) { warm = true; goodsIn(); if (ready) paint(true); } }; addEventListener('load', () => setTimeout(heat, 3500));
 /* сам живий приклад тягнемо в кеш наперед, щойно зрозуміло, який підходить. решту не чіпаємо */
 const got = {}; function fetch1(i) { const m = EX[i]; if (got[i] || window.EXU) return; got[i] = true; for (const u of [...m.pre, ...(m[innerWidth >= innerHeight ? 'l' : 'p2'] || [])]) fetch('ex/' + u, { priority: 'low' }).catch(() => {}); }
 const face = i => warm ? shown(i) : '<div class="pg"></div>';
@@ -108,7 +108,7 @@ const closed = () => [0, 1, 2].map(j => `<i style="${bx(24, 24 + j * 296, 372, 2
   + `<i class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>` + wrap(two('решта розділів відкриється після старту', 'the other sections open once we start'), 54, 178, 312, 't24', 'text-align:center');
 
 /* ---------- три телефони ---------- */
-const T = [0, 1, 2].map(i => { const e = document.createElement('div'); e.className = 'slab tr'; e.innerHTML = '<div class="ly scr"></div><div class="bez"></div><div class="ly shine"></div>'; stage.append(e); const p = new Phone(e); p.init(); return { p, e, scr: e.firstChild, v: null, g: [0, 0, 1, 0, 0, 0, 1], kick: 0, kv: 0, spin: 0, sv: 0, st: 0, wait: 0, h: '' }; });
+const T = [0, 1, 2].map(i => { const e = document.createElement('div'); e.className = 'slab tr'; e.innerHTML = '<div class="ly scr"></div><div class="bez"></div><div class="ly shine"></div>'; stage.append(e); const p = new Phone(e); return { p, e, scr: e.firstChild, v: null, g: [0, 0, 1, 0, 0, 0, 1], kick: 0, kv: 0, spin: 0, sv: 0, st: 0, wait: 0, h: '' }; });
 const live = Object.assign(document.createElement('button'), { id: 'b-live', type: 'button', hidden: true }); stage.append(live); live.addEventListener('click', () => look1());
 /* телефонів завжди три, хоч скільки буде шаблонів: SL = який шаблон у якому телефоні, F = телефон попереду.
    поруч стоять сусідні шаблони; той, що йде за спину, міняє екран дорогою */
@@ -142,10 +142,10 @@ function place() {
 function aim() {
   seat();
   if (B.step === 19) { post.aim(); return; }
-  const { w, h, x, y } = Z, solo = B.step > N + 1 || B.step > 2 && B.step < 8, wide = WIDE.matches, tiny = h < 96;
+  const { w, h, x, y } = Z, sp = B.special && B.step > 8 /* особливий сайт: телефон стоїть тилом, готового шаблону на ньому немає */, solo = B.step > N + 1 || B.step > 2 && B.step < 8, wide = WIDE.matches, tiny = h < 96;
   T.forEach((t, i) => { const d = (i - F + 4) % 3 - 1;
     if (!B.step) { const s = Math.min(h * (wide ? .86 : .97) / (BH * U3), w * (wide ? .36 : .56) / (BW * U3), .96), side = i - 1; t.g = [x + side * Math.min(w * (wide ? .31 : .36), BW * U3 * s * .92), y + (side ? h * .03 : 0), s * (side ? .82 : 1), 5, side ? side * -26 : -10, side * 5, 1]; t.z = side ? 1 : 3; }
-    else { const try1 = B.step === 8 || B.step === 11 && B.way === 'proto', s = Math.min(h * (wide ? .96 : .98) / (BH * U3), w * (wide ? .42 : .7) / (BW * U3), wide ? 1 : try1 ? 1.24 : 1.02) * (try1 ? wide ? .97 : .92 : 1), near = d === 0; t.g = [x + d * (wide ? Math.min(w * .31, BW * U3 * s * 1.02) : Math.max(w * .4, BW * U3 * s * .86)) * (solo ? 1.5 : 1), y - (try1 ? h * (wide ? .012 : .04) : 0), near ? s : s * .8, near ? 3 : 5, near ? (solo ? -14 : -7) : d * -30, 0, solo && (!near || h < 64) || h < 72 ? 0 : 1]; t.z = near ? 3 : 1; }
+    else { const try1 = B.step === 8 || B.step === 11 && B.way === 'proto', s = Math.min(h * (wide ? .96 : .98) / (BH * U3), w * (wide ? .42 : .7) / (BW * U3), wide ? 1 : try1 ? 1.24 : 1.02) * (try1 ? wide ? .97 : .92 : 1), near = d === 0; t.g = [x + d * (wide ? Math.min(w * .31, BW * U3 * s * 1.02) : Math.max(w * .4, BW * U3 * s * .86)) * (solo ? 1.5 : 1), y - (try1 ? h * (wide ? .012 : .04) : 0), near ? s : s * .8, near ? 3 : 5, near ? (sp ? 206 : solo ? -14 : -7) : d * -30, 0, solo && (!near || h < 64) || h < (sp ? 110 : 72) ? 0 : 1]; t.z = near ? 3 : 1; }
     if (t._z !== t.z) { t._z = t.z; for (const e of [t.e, t.p.sh, t.p.cv]) e.style.zIndex = t.z; } });
   live.hidden = !(B.step === 8 || B.step === 11 && B.way === 'proto') || h < 200; if (!live.hidden) { live.textContent = two('поклацати сайт', 'try the site'); const g = T[F].g; live.style.left = W3 / 2 + g[0] + 'px'; live.style.top = H3 / 2 + g[1] + BH * U3 * g[2] / 2 + (WIDE.matches ? 6 : 0) + 'px'; }
   if (!T[0].v || calm.matches) T.forEach(t => { t.v = [...t.g]; }); X.wake();
@@ -160,7 +160,7 @@ const post = (() => {
   function aim() {
     if (!a || !Z) return; H = Math.min(Z.h * .46, 200, Z.w * .68 / 1.45); xc = Z.x; yc = Z.y + H * .46;
     [a, b].forEach(e => Object.assign(e.style, { width: H * 1.45 + 'px', height: H + 'px', left: W3 / 2 + xc - H * .725 + 'px', top: H3 / 2 + yc - H / 2 + 'px' }));
-    const s = H * .84 / (BH * U3); T.forEach((t, i) => { const me = i === F; t.g = [xc, ph ? yc - H * .02 : yc - H * .92, s, 0, ph ? 0 : -10, 0, me && ph < 2 ? 1 : 0]; t.z = me ? 3 : 1; if (t._z !== t.z) { t._z = t.z; for (const e of [t.e, t.p.sh, t.p.cv]) e.style.zIndex = t.z; } }); X.wake();
+    const s = H * .84 / (BH * U3); T.forEach((t, i) => { const me = i === F; t.g = [xc, ph ? yc - H * .02 : yc - H * .92, s, 0, ph ? 0 : -10, 0, me && ph < 2 && !B.special ? 1 : 0]; t.z = me ? 3 : 1; if (t._z !== t.z) { t._z = t.z; for (const e of [t.e, t.p.sh, t.p.cv]) e.style.zIndex = t.z; } }); X.wake();
   }
   function end() { T0.forEach(clearTimeout); T0 = []; a?.remove(); b?.remove(); a = b = null; ph = 0; }
   function start() {
@@ -172,6 +172,7 @@ const post = (() => {
     const an = (e, k, o) => e.animate(k, { fill: 'both', ...o });
     both([{ transform: `translate3d(0,${H * .5}px,0) scale(.9)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)' });
     an(dn, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(0)' }], { duration: 1 }); an(seal, [{ transform: 'scale(0)' }, { transform: 'scale(0)' }], { duration: 1 });
+    if (B.special) { T.forEach(t => { t.v[6] = 0; }); const s = document.createElement('i'); s.className = 'pap'; a.append(s); s.animate([{ transform: `translate3d(0,${-H * .92}px,0)`, opacity: 0 }, { transform: `translate3d(0,${-H * .92}px,0)`, opacity: 1, offset: .4, easing: 'cubic-bezier(.4,0,.2,1)' }, { transform: 'none', opacity: 1 }], { duration: 1080, fill: 'both' }); }
     at(620, () => { ph = 1; aim(); });
     at(1120, () => { an(up, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], { duration: 150, easing: 'ease-in' }); an(dn, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 260, delay: 150, easing: 'cubic-bezier(.3,1.3,.5,1)' }); });
     at(1480, () => { an(seal, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); });
@@ -200,7 +201,9 @@ function tick(now, dt, mx, my) {
 /* ---------- надсилання ---------- */
 const ST = window.STUDIO, nml = (a, l) => a.map(i => l[i].uk || l[i][0]).join(', '), pv = () => ST.preview ? two('це перегляд: насправді нічого не надсилається.', 'this is a preview: nothing is really sent.') : '';
 /* усе, що людина відповіла, словами для таблиці заявок */
-const pack = () => ({ contact: mail.trim(), name: B.name.trim(), what: [job()?.uk, B.own.trim()].filter(Boolean).join(': '), color: X.picked(), goals: nml(B.goals, GOALS), have: nml(B.have, HAVE), adm: ADM[B.adm]?.[0], money: MONEY[B.money]?.[0], look: `як у прикладу «${KIND[B.pick][0]}»`, offer: TYPES[kind()].uk + (extra() ? ' з адмінкою' : ''), sum: TYPES[kind()].n ? TYPES[kind()].n + (extra() ? O.admN || 0 : 0) : '', base: KIND[B.pick][0],
+const pack = () => ({ ...pack0(), ...(B.special ? { goals: '', have: '', adm: '', money: '', look: 'особливий', offer: '', sum: '', base: 'особливий' } : {}) });
+/* «хочу особливий»: приклад, ціна й запитання, яких людина не бачила, у заявку не йдуть */
+const pack0 = () => ({ contact: mail.trim(), name: B.name.trim(), what: [job()?.uk, B.own.trim()].filter(Boolean).join(': '), color: X.picked(), goals: nml(B.goals, GOALS), have: nml(B.have, HAVE), adm: ADM[B.adm]?.[0], money: MONEY[B.money]?.[0], look: `як у прикладу «${KIND[B.pick][0]}»`, offer: TYPES[kind()].uk + (extra() ? ' з адмінкою' : ''), sum: TYPES[kind()].n ? TYPES[kind()].n + (extra() ? O.admN || 0 : 0) : '', base: KIND[B.pick][0],
   say: S.say, about: S.about.trim(), items: S.cat < 0 ? '' : [0, 1, 2].filter(j => S.it[j].n || S.it[j].p || S.it[j].img).map(j => `${itn(j)} | ${itp(j)}`).join('\n'), photo: (n => n ? `є ${n}, попросити оригінали` : '')(S.it.filter(g => g.img).length), tel: S.tel.trim(), mail: S.mail.trim(), ig: S.ig.trim(), domain: DOM[S.dom]?.[0], url: S.dom === 2 ? '' : site(), lang: two('укр', 'eng') });
 const sig = () => JSON.stringify(pack());
 let busy = false;
@@ -261,8 +264,8 @@ const VIEW = {
   6: () => H(bt('b6h'), bt('b6p')) + rows('adm', ADM.map(t2), B.adm),
   7: () => H(bt('b7h')) + rows('money', MONEY.map(t2), B.money),
   8: () => { const t = tpl(); return `<h2 tabindex="-1">${t[0]}</h2><p id="b-why" role="status">${t[1]}</p>`; },
-  9: () => H(two('куди вам написати?', 'where can we write to you?'), two('контакт потрібен, щоб надіслати вам прототип або відповідь. з чого почати, оберете далі.', 'we need a contact to send you the prototype or a reply. next you choose how to begin.')) + line('b-mail', mail, two('email або telegram', 'email or telegram'), 'autocapitalize="none" enterkeyhint="send"') + `<p class="note">${pv() || two('ми отримаємо ваш контакт і відповіді з брифу.', 'we will get your contact and your answers from the brief.')}</p>`,
-  10: () => H(two('дякуємо! що далі?', 'thank you! what’s next?'), why()) + `<div class="ways">${ways().map(w => `<button type="button" class="way" data-way="${w[0]}">${ico(WIC[w[0]])}<b>${w[1]}</b><small>${w[2]}</small><svg class="ic" aria-hidden="true"><use href="#arr"/></svg></button>`).join('')}</div>`,
+  9: () => H(two('куди вам написати?', 'where can we write to you?'), B.special ? two('зробимо сайт саме під вас, без готового шаблону. лишіть контакт, і ми напишемо.', 'we will make the site just for you, with no ready template. leave a contact and we will write to you.') : two('контакт потрібен, щоб надіслати вам прототип або відповідь. з чого почати, оберете далі.', 'we need a contact to send you the prototype or a reply. next you choose how to begin.')) + line('b-mail', mail, two('email або telegram', 'email or telegram'), 'autocapitalize="none" enterkeyhint="send"') + `<p class="note">${pv() || two('ми отримаємо ваш контакт і відповіді з брифу.', 'we will get your contact and your answers from the brief.')}</p>`,
+  10: () => B.special ? H(two('дякуємо!', 'thank you!'), two('напишемо вам і разом вирішимо, яким буде ваш особливий сайт.', 'we will write to you and work out your special site together.')) + `${pv() && `<p class="note">${pv()}</p>`}` : H(two('дякуємо! що далі?', 'thank you! what’s next?'), why()) + `<div class="ways">${ways().map(w => `<button type="button" class="way" data-way="${w[0]}">${ico(WIC[w[0]])}<b>${w[1]}</b><small>${w[2]}</small><svg class="ic" aria-hidden="true"><use href="#arr"/></svg></button>`).join('')}</div>`,
   11: () => B.way === 'pay' ? H(two('замовити старт', 'order the start')) + `<dl class="sum">${[...(extra() ? [[two(TYPES[0].uk, TYPES[0].en), cost(0, 1, true)], [two('адмінка', 'admin panel'), O.admN ? '$' + O.admN : two('ціна окремо', 'priced separately')], ...(O.admN ? [[two('разом', 'total'), cost(0)]] : [])] : [[two('сайт', 'site'), two(TYPES[kind()].uk, TYPES[kind()].en)], [two('ціна', 'price'), cost(kind())]]), ...(B.goals.length > 1 ? [[two('на сайті', 'on the site'), B.goals.map(g => two(GOALS[g].uk, GOALS[g].en)).join(', ')]] : []), [two('за основу', 'based on'), typeNow()], [two(`аванс ${O.part}%`, `deposit, ${O.part}%`), cost(kind(), adv())]].map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><p class="note" id="b-note" role="status">${(S.ord === sig() ? two('замовлення надіслано. рахунок на аванс прийде на ваш контакт.', 'the order is sent. the invoice for the deposit will come to your contact.') : two('зараз нічого не списується: рахунок на аванс надішлемо на ваш контакт, решту сплачуєте потім.', 'nothing is charged now: we will send the invoice for the deposit to your contact, the rest you pay later.')) + (pv() && ' ' + pv())}</p>`
     : B.way === 'proto' ? H(two('так виглядатиме прототип', 'this is how the prototype will look'), two('запит надіслано. ми зробимо прототип і надішлемо особисте посилання: перший екран і один розділ живі, решта відкриється після старту.', 'the request is sent. we will make the prototype and send you a personal link: the first screen and one section are live, the rest opens once we start.') + (pv() && ' ' + pv()))
     : H(two('напишемо вам', 'we will write to you'), two('запит надіслано. відповімо на запитання там, де ви лишили контакт.', 'the request is sent. we will answer your questions at the contact you left.') + (pv() && ' ' + pv())),
@@ -343,7 +346,7 @@ const NEXT = { 8: ['хочу такий', 'I want this'], 9: ['надіслат�
 const pre = {};
 function take({ type, adm }) {
   /* бриф уже пройдено: конструктор просто міняє в ньому тип і адмінку, контакт удруге не питаємо */
-  if (B.step > 8) { B.money = type + 1; B.adm = adm ? 0 : -1; if (type === 1 && !B.goals.includes(0)) goals([0, ...B.goals]); if (B.step > 10 && kind()) go(10); else { draw(0); paint(); } X.keep(B); again1(); return; }
+  if (B.step > 8) { const sp = B.special; B.special = false; B.money = type + 1; B.adm = adm ? 0 : -1; if (type === 1 && !B.goals.includes(0)) goals([0, ...B.goals]); if (sp) go(B.sent ? 10 : 9); else if (B.step > 10 && kind()) go(10); else { draw(0); paint(); } X.keep(B); again1(); return; }
   const g = { money: type + 1 }; if (adm) g.adm = 0; else if (pre.adm) { B.adm = -1; delete pre.adm; }
   if (type === 1) { if (!B.goals.length || pre.goal) { goals([0]); pre.goal = 'shop'; } } else if (pre.goal === 'shop') { goals([]); delete pre.goal; }
   let ch = false; for (const k in g) if (B[k] < 0 || pre[k]) { ch ||= B[k] !== g[k]; B[k] = g[k]; pre[k] = true; }
@@ -353,7 +356,7 @@ let miss = false;
 function draw(focus) {
   const s = B.step; sec.dataset.s = s > N ? s : s ? 'q' : 0; q.innerHTML = VIEW[s](); X.linkUp(q); const Q7 = [0, 2, 8, 4, 5, 6, 7].filter(x => O['q' + x] !== false); cnt.textContent = s === 8 ? '' : s <= N ? two(`${Q7.indexOf(s) + 1 || s} з ${Q7.length}`, `${Q7.indexOf(s) + 1 || s} of ${Q7.length}`) : s > 11 && s < 16 ? two(`сайт сьогодні, ${s - 11} з 4`, `site today, ${s - 11} of 4`) : '';
   const lab = s === 19 ? null : s === 11 ? (B.way === 'pay' && S.ord !== sig() ? ['замовити', 'order'] : null) : s === 10 || s === 18 ? null : s === 16 ? (S.seen ? ['зробити своїм', 'make it mine'] : ['відкрити сайт', 'open the site']) : NEXT[s] || ['далі', 'next'];
-  $('b-more').hidden = s !== 8; $('b-back').hidden = !s || s === 8 || s === 10 || s > 17; $('b-next').hidden = !lab; $('b-roll').hidden = !calm.matches || !reel(); $('b-edit').hidden = !(s === 8 || s > 9 && s < 12 || s === 16 || s === 17); if (lab) $('b-next').innerHTML = t2(lab) + (s ? '' : '<svg class="ic" aria-hidden="true"><use href="#arr"/></svg>'); nav.hidden = s === 10 || s > 17; miss = false; $('b-miss').textContent = ''; ownLook();
+  $('b-more').hidden = s !== 8; $('b-back').hidden = !s || s === 8 || s === 10 || s > 17; $('b-next').hidden = !lab; $('b-roll').hidden = !calm.matches || !reel(); $('b-edit').hidden = B.special && s > 8 || !(s === 8 || s > 9 && s < 12 || s === 16 || s === 17); if (lab) $('b-next').innerHTML = t2(lab) + (s ? '' : '<svg class="ic" aria-hidden="true"><use href="#arr"/></svg>'); nav.hidden = s === 10 || s > 17; miss = false; $('b-miss').textContent = ''; ownLook();
   X.sized(); place(); if (!ready) { ready = true; paint(true); }
   if (!focus) return;
   if (!calm.matches) q.animate([{ opacity: 0, transform: `translate3d(${focus * 28}px,0,0)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.22,.8,.24,1)' });
@@ -373,8 +376,8 @@ function next() {
   if (s === N) { X.setType(kind()); X.setAdm(extra()); go(9); return; }
   /* хто вже лишив контакт, бачить його в полі й може виправити. лист летить ще раз, лише якщо контакт змінився */
   /* шаблон уже знає головну дію: магазин продає, майстер і психолог записують. людина міняє це на наступному кроці */
-  if (s === 8) { if (!B.goals.length || pre.goal === true) { goals([[2, 0, 2, 2, 1, 1][B.pick]]); pre.goal = true; } go(4); return; }
-  if (s === 9) { if (!$('b-mail').value.trim()) { warn(two('впишіть email або telegram', 'type your email or telegram')); if (!touch) $('b-mail').focus(); return; } if (S.last === sig()) { go(10); return; } ship('лишили контакт', () => { B.sent = true; const same = mail.trim() === S.to; S.to = mail.trim(); S.last = sig(); if (same) go(10); else post.start(); }); return; }
+  if (s === 8) { B.special = false; if (!B.goals.length || pre.goal === true) { goals([[2, 0, 2, 2, 1, 1][B.pick]]); pre.goal = true; } go(4); return; }
+  if (s === 9) { if (!$('b-mail').value.trim()) { warn(two('впишіть email або telegram', 'type your email or telegram')); if (!touch) $('b-mail').focus(); return; } if (S.last === sig()) { go(10); return; } ship(B.special ? 'хочуть поговорити' : 'лишили контакт', () => { B.sent = true; const same = mail.trim() === S.to; S.to = mail.trim(); S.last = sig(); if (same) go(10); else post.start(); }); return; }
   if (s === 16) { if (S.seen) mine(); else look1(); return; }
   if (s === 18) { saveMore(); return; }
   if (s === 15) { S.seen = false; go(16); spinAll(); return; }
@@ -383,9 +386,9 @@ function next() {
   go(s + 1);
 }
 form.addEventListener('submit', e => { e.preventDefault(); next(); });
-$('b-back').addEventListener('click', () => { const s = B.step; go(s === 12 ? 10 : s === 9 ? 7 : s === 4 ? 8 : s - 1, -1); });
-/* «показати інші»: наступний шаблон виходить наперед */
-$('b-more').addEventListener('click', () => { pick((B.pick + 1) % NX); });
+$('b-back').addEventListener('click', () => { const s = B.step; go(s === 12 ? 10 : s === 9 ? (B.special ? 8 : 7) : s === 4 ? 8 : s - 1, -1); });
+/* «хочу особливий»: без шаблону, решти запитань і оплати, одразу до контакту. інші приклади гортаються пальцем або дотиком до сусіднього телефона */
+$('b-more').addEventListener('click', () => { B.special = true; go(9); });
 $('b-edit').addEventListener('click', () => go(B.step > 11 ? 12 : 0, -1));
 /* кнопка є лише для тих, хто вимкнув рух у системі: сам сайт у них не гортається */
 const roll = () => { clearTimeout(reelT); nextPart(); };
@@ -417,5 +420,5 @@ addEventListener('pointerup', e => { if (!hold) return; const d = hold.d; hold =
 for (const k of ['pointercancel', 'blur']) addEventListener(k, () => { if (hold) play(2300); hold = null; X.wake(); });
 
 let said = false;
-return { hello: () => { if (!said) { said = true; if (!B.step) spinAll(); } }, fresh: () => { if (B.step || !ready || typing) return; const f = $('b-name'); if (f && f !== document.activeElement) f.value = B.name = X.name(); paint(); }, edit: { bt: BT, jobs: JOBS, goals: GOALS, have: HAVE, adm: ADM, money: MONEY }, peek: s => { B.step = s; draw(0); paint(); }, col: () => B.step ? '#E6EBF0' : O.in1, tick, state: () => B, kept: () => ({ mail, S: { ...S, open: null, it: S.it.map(g => ({ n: g.n, p: g.p })) } }), load: (d, x) => { if (!d) return; if (x) { Object.assign(S, x.S); mail = x.mail; } if (d.adm === undefined && d.step > 5) d = { ...d, step: d.step > 6 ? d.step + 1 : 6 }; Object.assign(B, d); if (!d.goals) goals(d.goal >= 0 ? [d.goal] : []); if (B.what >= 0 && !job()) B.job = [6, 7, 9, 8, 2, 5][B.what] ?? -1; if (B.what >= 0) B.own = ''; if (B.step === 3) B.step = 2; if (B.step === 18 && B.left) ; else if (B.step > 11 || B.step === 11 && B.way === 'pay' && !kind()) B.step = 10; if (B.step === 1) B.step = 0; }, show: v => { if (on === v) return; on = v; if (v) { heat(); play(); } else { clearTimeout(reelT); if (part) scrollTo3(0); } }, resize: () => { ready = false; draw(0); }, start: set => { if (set) take(set); } };
+return { warm: i => T[i].p.init(), hello: () => { if (!said) { said = true; if (!B.step) spinAll(); } }, fresh: () => { if (B.step || !ready || typing) return; const f = $('b-name'); if (f && f !== document.activeElement) f.value = B.name = X.name(); paint(); }, edit: { bt: BT, jobs: JOBS, goals: GOALS, have: HAVE, adm: ADM, money: MONEY }, peek: s => { B.step = s; draw(0); paint(); }, col: () => B.step ? '#E6EBF0' : O.in1, tick, state: () => B, kept: () => ({ mail, S: { ...S, open: null, it: S.it.map(g => ({ n: g.n, p: g.p })) } }), load: (d, x) => { if (!d) return; if (x) { Object.assign(S, x.S); mail = x.mail; } if (d.adm === undefined && d.step > 5) d = { ...d, step: d.step > 6 ? d.step + 1 : 6 }; Object.assign(B, d); if (!d.goals) goals(d.goal >= 0 ? [d.goal] : []); if (B.what >= 0 && !job()) B.job = [6, 7, 9, 8, 2, 5][B.what] ?? -1; if (B.what >= 0) B.own = ''; if (B.step === 3) B.step = 2; if (B.step === 18 && B.left) ; else if (B.step > 11 || B.step === 11 && B.way === 'pay' && !kind()) B.step = 10; if (B.step === 1) B.step = 0; }, show: v => { if (on === v) return; on = v; if (v) { heat(); play(); } else { clearTimeout(reelT); if (part) scrollTo3(0); } }, resize: () => { ready = false; draw(0); }, start: set => { if (set) take(set); } };
 };

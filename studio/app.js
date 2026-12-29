@@ -26,7 +26,7 @@ const EN = { adm: 'admin panel', admT: ': edit texts and prices yourself', h1: '
   w4: 'works', wT: 'two brands of our own: Vohnyk lamps and Born to clothes. both sites are live and you can open them.', byeT: 'like what you see? take the short brief and we will show you a site for your business.', w1: 'structure', w2: 'look', w3: 'motion', s1: 'to fit your needs: first we decide what people see first and where they tap. no colour yet.', s2: 'then we pick the colour, the photos and the type for your brand. every layer has its place.', s3: 'then we bring it to life: the page scrolls, the buttons answer a tap. drag the site sideways and it turns.',
   vT: 'our own lamp brand. on its site you can light the lamp before you buy it. try it here.', lev: 'brightness', bT: 'a clothing brand we co-own. people try a t-shirt on different body types on the site and buy it in the store.', see: 'view the site', up: 'back to top', shop: 'store', lgF: 't-shirt',
   w7: 'why us', v1: 'see the site before you pay', v1t: 'type the name, pick your business and scroll the finished site right away.', v2: 'first edits are free', v2t: 'the first round of edits has no limit, after that it is $50 an hour.', v3: 'one price, no “from”', v3x: 'from', v3t: 'you see the price right here on the page, before we even talk.', v4: 'domain and site in your accounts', v4t: 'everything is registered to you, and we never ask for passwords.', v5: 'posts for your social media', v5t: 'a video and three pictures are already in the price of the site. more is $50 an hour.', v6: 'quick support', v6t: 'write whenever it suits you: telegram, viber or email.', v6a: 'can we change the main photo?', v6b: 'yes, on it already.',
-  bH: 'build your site', nameA: 'brand name', lgT: 'type of site', lgP: 'colours', want: 'i want this', alt: 'start the brief', briefA: 'brief', edit: 'change answers', more: 'show others', backA: 'back', rollA: 'scroll the site in the phone', ct: 'contact us', ctP: 'write wherever it suits you.', mailW: 'email', shut: 'close' };
+  bH: 'build your site', nameA: 'brand name', lgT: 'type of site', lgP: 'colours', want: 'i want this', alt: 'start the brief', briefA: 'brief', edit: 'change answers', more: 'i want a special one', backA: 'back', rollA: 'scroll the site in the phone', ct: 'contact us', ctP: 'write wherever it suits you.', mailW: 'email', shut: 'close' };
 const UK = { ph: 'ваш бренд', big: 'сайти швидкого приготування' };
 all('[data-t]').forEach(e => UK[e.dataset.t] = e.textContent); all('[data-p]').forEach(e => UK[e.dataset.p] = e.placeholder); all('[data-a]').forEach(e => UK[e.dataset.a] ??= e.getAttribute('aria-label'));
 /* скло: шари додаються сюди один раз */
@@ -102,7 +102,7 @@ const KEYS = ['paper', 'tone', 'bez', 'wire0', 'wire1', 'wire2', 'pic', 'clean',
 const SETS = [0, 1].map(() => { const P = { el: Object.assign(document.createElement('div'), { className: 'set' }) }; for (const k of KEYS) { P[k] = document.createElement('div'); P[k].className = k === 'bez' ? 'bez' : 'ly ' + k.replace(/\d/, ''); P.el.append(P[k]); } PAGES.forEach(k => P[k].append(document.createElement('div'))); slab.insertBefore(P.el, slab.firstChild); return P; });
 let cur = 0, Q = null; const live = () => SETS[cur], spare = () => SETS[1 - cur];
 const PH1 = new Phone(slab), PH2 = new Phone(slab2), SAT = [new Phone($('sat0')), new Phone($('sat1'))];
-for (const p of WIDE.matches ? [PH1, PH2, ...SAT] : [PH1, PH2]) p.init();
+PH1.init(); /* решту телефонів готуємо, коли перший екран уже живе: див. LATER */
 const ph = (n, c = '', st = '') => `<img class="${c}" style="${st}" src="${IMG(PALS[Q.pal].k + n)}" alt="" decoding="async">`;
 /* назва будь-якої довжини: рядки діляться лише між словами, і береться поділ, за якого літери найбільші */
 const cv = document.createElement('canvas').getContext('2d');
@@ -211,7 +211,16 @@ function fitSet(P, u = U) {
 }
 /* великі слова сцен. на телефоні все стоїть на одній осі, на комп'ютері слово й телефон поруч */
 const fitHero = b => WIDE.matches ? fit(b, VW * .54, VH - (228 + 80), 440) : fit(b, VW - 48, Math.min(VW * .4, VH * .19), 200);
-function fitWords() { all('.big:not(.mine)').forEach(b => { const s = $(b.parentNode.id.replace('b-', 'f-')).querySelector('.step'), sh = s ? s.offsetHeight : 0; if (s) { b.parentNode.classList.add('sb'); b.parentNode.style.setProperty('--steph', sh + 'px'); } return WIDE.matches ? fit(b, VW * (b.parentNode.id === 'b-born' ? .47 : .5), VH - Math.max(402, sh + 180), 440) : fit(b, VW - 48, VW * .3, 200); }); HERO.dataset.n = t('big'); fitHero(HERO); fork(); }
+function fitWords() {
+  const w = WIDE.matches, set = (id, k, v) => { for (const e of [$('b-' + id), $('f-' + id)]) v === null ? e.style.removeProperty(k) : e.style.setProperty(k, v + 'px'); }, word = id => document.querySelector(`#b-${id} .big`), say = all('.step .say');
+  /* описи кроків однакової висоти, тож назва, опис і номери стоять на одному місці в усіх кроках */
+  root.style.setProperty('--sayh', '0px'); root.style.setProperty('--sayh', Math.max(...say.map(e => e.offsetHeight)) + 'px');
+  if (!w) { for (const id of ['how', 'frame', 'look', 'move', 'serv', 'world', 'works', 'lamp', 'born']) set(id, '--lift', null); all('.big:not(.mine)').forEach(b => fit(b, VW - 48, VW * .3, 200)); }
+  else for (const [ids, W] of [[['how', 'frame', 'look', 'move', 'serv', 'world'], .5], [['works'], .5], [['lamp'], 0], [['born'], .47]]) { /* велике слово з описом стоїть посередині екрана, навпроти телефона */
+    const sh = $('f-' + ids[0]).querySelector('.step,.work,.say').offsetHeight, B = ids.map(word).filter(Boolean), top = W ? Math.max(...B.map(b => { fit(b, VW * W, VH * .27, 440); return b.offsetHeight; })) + 14 : 0, lift = Math.max(40, Math.round((VH - sh - top) / 2));
+    ids.forEach(id => { set(id, '--lift', lift); set(id, '--steph', sh); $('b-' + id).classList.add('sb'); }); B.forEach(b => fit(b, VW * W, VH - lift - sh - 106, 440)); }
+  HERO.dataset.n = t('big'); fitHero(HERO); fork();
+}
 /* «ш» для кожного кольору. усі намальовані однаково: світло згори ліворуч, три тони, товщина йде праворуч угору.
    поле малюнка 795 × 700, рядок стоїть на y = 0, стовпчики там само, де в літери */
 const SHA = (() => {
@@ -325,7 +334,8 @@ function controls() {
   seg('tees', TEES, (l, p) => { l.lastChild.style.cssText = `--c:${p.c}`; l.firstChild.setAttribute('aria-label', two(p.uk, p.en)); }); $('tees' + tee).checked = true;
 }
 /* знімки наступної палітри мають бути готові до оберту */
-const got = {}; const ready = i => got[i] ??= Promise.all(['h', 'c', 'f', 0, 1, 2, 3].map(n => { const m = new Image(); m.src = IMG(PALS[i].k + n); return m.decode().catch(() => {}); }));
+/* для лендінгу досить трьох знімків, товари (0..3) потрібні лише магазину */
+const got = {}, pics = (i, l) => Promise.all(l.map(n => { const m = new Image(); m.src = IMG(PALS[i].k + n); return m.decode().catch(() => {}); })); const ready = (i, shop) => shop ? Promise.all([ready(i), got[i + 's'] ??= pics(i, [0, 1, 2, 3])]) : got[i] ??= pics(i, ['h', 'c', 'f']);
 
 /* футболка на людині: нова плавно проявляється поверх старої */
 let tee = 0, teeU = false;
@@ -351,7 +361,7 @@ const K = {
 };
 /* дві окремі частини: спершу бренд людини аж до заявки, потім роботи зі своїм телефоном */
 const PART1 = ['hero', 'how', 'frame', 'look', 'move', 'serv', 'world', 'build'], PART2 = ['works', 'lamp', 'born'], ORDER = [...PART1, ...PART2], ONAXIS = ['hero', 'how', 'frame', 'look', 'move', 'serv', 'world', 'works', 'lamp'];
-let VW = innerWidth, VH = innerHeight, keys = [], keys2 = [], at = {}, U = 1, lampR = null;
+let VW = innerWidth, VH = innerHeight, XD = 0, keys = [], keys2 = [], at = {}, U = 1, lampR = null;
 /* заголовок першого екрана постійний; назва бренду живе лише в телефоні */
 const HERO = $('w-hero');
 const topIn = (e, p) => { let y = 0; while (e && e !== p) { y += e.offsetTop; e = e.offsetParent; } return y; };
@@ -359,12 +369,14 @@ const zoneOf = (id, big, f, over) => { const q = topIn($('f-' + id).querySelecto
 const heroZone = b => WIDE.matches ? null : zoneOf('hero', b, 1.03, 1.1);
 const setHero = z => { if (z) K.hero.m.forEach(k => { k[2] = z.s; k[1] = z.y; }); };
 /* розкладка читається лише тут: на старті, після зміни розміру чи мови */
+/* де стоять слова кожної сцени: коло має накрити цей прямокутник, перш ніж слова зміняться */
+function blocks() { for (const P of [P1, P2]) for (const c of P.SC) { const p = P === P1 ? PIN : PIN2, l = [c.fr?.querySelector('.ask,.step,.work,.say'), c.w?.classList.contains('big') ? c.w : null].filter(Boolean); c.q = c.fr && l.map(e => { let x = 0; for (let n = e; n && n !== p; n = n.offsetParent) x += n.offsetLeft; const y = topIn(e, p); return [x, y, x + e.offsetWidth, y + e.offsetHeight]; }).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]); } }
 function measure() {
   const w = WIDE.matches, W1 = k => K[k][w ? 'd' : 'm']; PILE.size();
   at = {}; for (const id of [...ORDER, 'brief', 'plus', 'bye']) { const e = $(id), q = e.parentNode; at[id] = { a: e.offsetTop + (q.id === 'app' ? 0 : q.offsetTop), h: e.offsetHeight }; at[id].b = at[id].a + Math.max(0, at[id].h - VH); }
   const im = w ? { W: 1600, H: 1000, r: RECT.d } : { W: 900, H: 1800, r: RECT.m }, [ix, iy, iw, ih] = im.r;
-  const wt = topIn(document.querySelector('#f-lamp .work'), $('pin2')), k = Math.max(VW / im.W, VH / im.H, w ? 0 : (VH - wt + 46) / (im.H - iy - ih)), midx = (VW - im.W * k) / 2, ox = w ? Math.min(0, Math.max(VW - im.W * k, VW * .64 - (ix + iw / 2) * k)) : midx, mid = (VH - im.H * k) / 2;
-  const oy = w ? mid : Math.min(0, Math.max(VH - im.H * k, wt - 46 - (iy + ih) * k));
+  const wt = topIn(document.querySelector('#f-lamp .work'), $('pin2')), HX = VH + XD, k = Math.max(VW / im.W, HX / im.H, w ? 0 : (HX - wt + 46) / (im.H - iy - ih)), midx = (VW - im.W * k) / 2, ox = w ? Math.min(0, Math.max(VW - im.W * k, VW * .64 - (ix + iw / 2) * k)) : midx, mid = (VH - im.H * k) / 2;
+  const oy = w ? mid : Math.min(0, Math.max(HX - im.H * k, wt - 46 - (iy + ih) * k));
   all('.room img').forEach(e => Object.assign(e.style, { left: ox.toFixed(1) + 'px', top: oy.toFixed(1) + 'px', width: (im.W * k).toFixed(1) + 'px', height: (im.H * k).toFixed(1) + 'px' }));
   lampR = { x: (ox + (ix + iw / 2) * k) / VW - .5, y: (oy + (iy + ih / 2) * k) / VH - .5, sx: iw * k / (PW * U), h: ih / iw * PW };
   if (!w) { /* телефон: сайт стає рівно між словом і текстом */
@@ -374,11 +386,11 @@ function measure() {
     const b = zoneOf('born', document.querySelector('#b-born .big'), 1.0, .74); W1('born').forEach(k => { k[2] = b.s * .94; k[1] = b.y + .01; });
     /* конструктор: телефон видно цілим, поруч із ним назва кроку, ціна й склад */
     { const p = $('panel'), y0 = topIn(p.querySelector('.head'), $('build')), y1 = topIn(p.querySelector('.line'), $('build')) - 12, s = Math.min((y1 - y0) / (BH * U * 1.02), VW * .46 / (BW * U)), dw = BW * U * s; p.style.setProperty('--dw', dw.toFixed(1) + 'px'); Object.assign(W1('build')[0], [(24 + dw / 2) / VW - .5, (y0 + y1) / 2 / VH - .5, s]); }
-    const mh = (b.q - b.y0) / .86; Object.assign(man.style, { height: mh + 'px', bottom: VH - b.y0 - mh + 'px', left: VW * .4 - mh * .275 + 'px' });
+    const mh = (b.q - b.y0) / .86; Object.assign(man.style, { height: mh + 'px', bottom: XD + VH - b.y0 - mh + 'px', left: VW * .4 - mh * .275 + 'px' });
   } else { const mh = Math.min(VH * .92, VW * .66); Object.assign(man.style, { height: mh + 'px', bottom: '-2px', left: VW * .645 - mh * .275 + 'px' }); }
   { const k = W1('build')[0], e = $('b-build').style; e.setProperty('--gx', (50 + k[0] * 100) + '%'); e.setProperty('--gy', (k[1] + .5) * VH + 'px'); e.setProperty('--gr', (w ? Math.max(VH * .6, VW * .4) : VW * .74) + 'px'); }
   { const q = document.querySelector('.lev'), e = $('room2').style, x = q.getBoundingClientRect().left - $('pin2').getBoundingClientRect().left, y = topIn(q, $('pin2')); Object.assign(e, { left: -x + 'px', top: -y + 'px', width: VW + 'px', height: VH + 'px' }); e.setProperty('--cx', x + q.offsetWidth / 2 + 'px'); e.setProperty('--cy', y + q.offsetHeight / 2 + 'px'); }
-  $('stage').style.height = at.build.a - at.hero.a + VH + 'px';
+  $('stage').style.height = at.build.a - at.hero.a + VH + XD + 'px'; blocks();
   build(); pile();
 }
 const RECT = /*RECT*/{ d: [891.802, 347.1087, 280.3959, 422.283], m: [345.8805, 707.4556, 208.2389, 313.6128] }/*RECT*/;
@@ -403,58 +415,95 @@ const scenes = l => l.map((id, i) => ({ id, bk: $('b-' + id), fr: $('f-' + id), 
 const field = (n, l) => ({ SC: scenes(l), g: $('g' + n), d: $('d' + n) }), P1 = field(1, PART1), P2 = field(2, PART2);
 const paintBg = (e, c) => { if (e._c !== c) e.style.backgroundColor = e._c = c; };
 const visible = (e, on) => { if (e._on !== on) { e._on = on; e.style.visibility = on ? 'visible' : 'hidden'; } };
-/* салют із конфеті: один раз розквітає, коли сцена відкривається, і завмирає готовою ілюстрацією. малюється, лише поки рухається */
+/* салют у WebGL2: кожен промінь = тривимірна крапля з круглим кінцем, кожен папірець крутиться у просторі. точка зору та сама, що в телефона (1500 px),
+   тож усе стоїть в одній сцені з ним. ракети злітають, розкриваються кулею, кінці промінців осипаються, далі злітає наступна. малюється, лише поки сцену видно */
 const FEST = (() => {
-  const c = $('fest'), g = c.getContext('2d'), END = 3.2, TAU = Math.PI * 2; let t = 0, on = false, key = '', L = null;
-  const out = (x, n = 3) => 1 - (1 - cl(x)) ** n, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), far = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
-  function lay() { /* місця вибухів і папірців під цей екран */
-    const w = WIDE.matches, d = Math.min(devicePixelRatio || 1, 2), p = PALS[A.pal]; c.width = Math.round(VW * d); c.height = Math.round(VH * d);
-    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const C = ['#FFC928', '#FF5A1F', '#E0338A', '#2F6BFF', '#17A673', '#FFFFFF'].filter(x => far(x, p.field) > 120), ink = p.word, txt = topIn($('f-world').querySelector('.step'), $('pin')), k = K.world.m[0], ph = w ? 0 : (k[1] + .5) * VH - BH * U * k[2] / 2;
-    const B = w ? [{ x: .7, y: txt * .5 / VH, r: Math.min(txt * .335, VW * .15), n: 18, a: ink, b: C[0], d: 0 }, { x: .91, y: txt * .27 / VH, r: Math.min(txt * .17, VW * .075), n: 12, a: C[1], b: ink, d: .32 }, { x: .5, y: txt * .24 / VH, r: Math.min(txt * .13, VW * .055), n: 11, a: C[2], b: C[0], d: .55 }, { x: .905, y: txt * .8 / VH, r: Math.min(txt * .13, VW * .055), n: 10, a: C[3] || C[0], b: C[2], d: .74 }]
-      : [{ x: .5, y: (ph + 6) / VH, r: Math.min(ph - 62, VW * .33), n: 18, a: ink, b: C[0], d: 0 }, { x: .125, y: (ph + 104) / VH, r: VW * .105, n: 11, a: C[1], b: ink, d: .32 }, { x: .885, y: (ph + 52) / VH, r: VW * .1, n: 11, a: C[2], b: C[0], d: .5 }];
-    for (const b of B) { b.x *= VW; b.y *= VH; b.R = Array.from({ length: b.n }, (_, i) => [(i + .5 + (rnd() - .5) * .18) / b.n * TAU, i % 2 ? .72 : 1]); }
-    const N = w ? 64 : 40, F = [], u = w ? Math.min(VH / 840, VW / 1434) : VW / 393, x0 = w ? VW * .03 : 8, x1 = VW - x0, y0 = w ? 76 : 66, y1 = txt - (w ? 24 : 26);
-    for (let i = 0, z = 0; i < N && z < 2400; z++) { const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() ** 1.15 * (y1 - y0); if (B.some(b => Math.hypot(x - b.x, y - b.y) < b.r * 1.16) || F.some(f => Math.hypot(x - f.x, y - f.y) < 34 * u)) continue; const o = B.reduce((m, b) => Math.hypot(x - b.x, y - b.y) < Math.hypot(x - m.x, y - m.y) ? b : m);
-      F.push({ x, y, o, k: i % 5, c: i % 4 === 3 ? ink : C[i % C.length], a: rnd() * TAU, v: (rnd() - .5) * 9, q: .8 + rnd() * .5, h: 26 + rnd() * 60, d: rnd() * .25 }); i++; }
-    L = { d, B, F, u };
+  const c = $('fest'), TAU = Math.PI * 2, UP = .5, LIFE = 4.3, P3 = 1500; let gl = null, G = null, dead = false, t = 0, on = false, key = '', L = null, n = 0;
+  const out = (x, p = 3) => 1 - (1 - cl(x)) ** p, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), far = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const HEAD = `#version 300 es
+precision highp float;uniform vec4 V;uniform vec4 M;`, PROJ = `vec4 pr(vec3 p){vec3 q=vec3(p.x*M.x+p.z*M.y,p.y,p.z*M.x-p.x*M.y);q=vec3(q.x,q.y*M.z-q.z*M.w,q.z*M.z+q.y*M.w);W=vec3(q.x,-q.y,q.z);float w=(${P3}.-q.z)/${P3}.;return vec4(q.x/V.x,(-q.y-V.z*w)/V.y,-q.z/4000.,w);}`;
+  const VR = HEAD + `layout(location=0)in vec4 a;layout(location=1)in vec4 A;layout(location=2)in vec4 B;layout(location=3)in vec4 C;out vec3 N,W;out vec3 K;${PROJ}
+void main(){vec3 d=B.xyz-A.xyz;float l=length(d);vec3 x=l>.01?d/l:vec3(0.,-1.,0.),u=normalize(cross(x,abs(x.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),v=cross(x,u),m=x*a.y+(u*cos(a.w)+v*sin(a.w))*a.z;float r=mix(A.w,B.w,a.x);gl_Position=pr(mix(A.xyz,B.xyz,a.x)+m*r);N=vec3(m.x,-m.y,m.z);K=C.rgb;}`;
+  const LIT = `vec3 lit(vec3 k,vec3 n,vec3 w){vec3 l=vec3(-.43,.74,.52),v=normalize(vec3(-w.xy*.6,1500.-w.z)),h=normalize(l+v);float d=dot(n,l)*.5+.5,s=pow(max(dot(n,h),0.),38.),f=pow(1.-max(dot(n,v),0.),3.);return k*(.60+.52*d*d+.10*f)+vec3(1.)*(s*.42+f*.05);}`;
+  const FR = HEAD + `in vec3 N,W,K;out vec4 o;${LIT}void main(){o=vec4(min(lit(K,normalize(N),W),1.),1.);}`;
+  /* папірці: 0 прямокутник, 1 стрічка-серпантин, 2 трикутник, 3 кружечок */
+  const VC = HEAD + `layout(location=0)in vec2 a;layout(location=1)in vec4 A;layout(location=2)in vec4 B;layout(location=3)in vec4 C;out vec3 W,K;out vec3 u;${PROJ}
+void main(){vec3 p;float k=C.w;if(k<.5)p=vec3(a.x*1.1,a.y*.72,a.x*a.x*.42);else if(k<1.5){float q=a.x*5.4;p=vec3(a.x*2.5+a.y*.34,sin(q)*.62,cos(q)*.62);}else if(k<2.5)p=vec3(a.x*(1.-a.y)*.55,a.y*.86,a.y*a.y*.2);else p=vec3(a*.66,a.x*a.x*.24);p*=A.w;p+=2.*cross(B.xyz,cross(B.xyz,p)+B.w*p);gl_Position=pr(A.xyz+p);K=C.rgb;u=vec3(a,k);}`;
+  const FC = HEAD + `in vec3 W,K,u;out vec4 o;${LIT}void main(){if(u.z>2.5&&dot(u.xy,u.xy)>1.)discard;vec3 n=normalize(cross(dFdx(W),dFdy(W)));o=vec4(min(lit(K,n.z<0.?-n:n,W),1.),1.);}`;
+  function init() {
+    gl = c.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'default' }); if (!gl) { dead = true; return; }
+    const prog = (v, f) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return { p, V: gl.getUniformLocation(p, 'V'), M: gl.getUniformLocation(p, 'M') }; };
+    const mesh = (pr, vs, sz, ix, max) => { const va = gl.createVertexArray(), ib = gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vs), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, sz, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, max * 48, gl.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(i + 1, 1); } return { pr, va, ib, ni: ix.length, d: new Float32Array(max * 12), n: 0, max }; };
+    const S = 14, RG = [[0, -1, 0], [0, -.7, .714], [0, 0, 1], [1, 0, 1], [1, .38, .925], [1, .71, .704], [1, .92, .39], [1, 1, 0]], v = [], ix = [];
+    for (const r of RG) for (let i = 0; i <= S; i++) v.push(...r, i / S * TAU); for (let j = 0; j < RG.length - 1; j++) for (let i = 0; i < S; i++) { const a = j * (S + 1) + i, b = a + S + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+    const w = [], jx = [], Q = 18; for (let i = 0; i <= Q; i++) w.push(i / Q * 2 - 1, -1, i / Q * 2 - 1, 1); for (let i = 0; i < Q; i++) jx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
+    G = { ray: mesh(prog(VR, FR), v, 4, ix, 700), bit: mesh(prog(VC, FC), w, 2, jx, 260) }; gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
   }
-  function burst(b, t) {
-    const e = out((t - b.d) / .85, 4), late = out((t - b.d - .15) / 1.1), W = b.r * .062; if (t <= b.d) return; g.lineCap = 'round';
-    for (const [a, l] of b.R) { const x = Math.cos(a), y = Math.sin(a), r1 = b.r * l * e, r0 = b.r * (.16 + .16 * l) * late; if (r1 - r0 < 1) continue; const h = W * (l < 1 ? .72 : 1);
-      /* промінь: тонкий біля центра, круглий на кінці */
-      g.fillStyle = l < 1 ? b.b : b.a; g.beginPath(); g.moveTo(b.x + x * r0, b.y + y * r0); g.lineTo(b.x + x * r1 - y * h, b.y + y * r1 + x * h); g.arc(b.x + x * r1, b.y + y * r1, h, a + Math.PI / 2, a - Math.PI / 2, true); g.closePath(); g.fill();
-      if (l < 1) { const q = out((t - b.d - .3) / .6); g.fillStyle = b.a; g.beginPath(); g.arc(b.x + x * b.r * .98 * q, b.y + y * b.r * .98 * q, W * .62 * q, 0, TAU); g.fill(); } }
-    const z = out((t - b.d) / .5); g.fillStyle = b.b; g.beginPath(); g.arc(b.x, b.y, b.r * .075 * z, 0, TAU); g.fill();
+  c.addEventListener('webglcontextlost', e => { e.preventDefault(); G = null; dead = true; }); c.addEventListener('webglcontextrestored', () => { dead = false; key = ''; wake(); });
+  /* промені рівно розходяться кулею */
+  const ball = k => Array.from({ length: k }, (_, i) => { const y = 1 - 2 * (i + .5) / k, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r, i % 2 ? .7 : 1]; });
+  function lay() { /* місця вибухів під цей екран: над текстом, збоку й під ним, щоб промені не заважали читати */
+    const w = WIDE.matches, d = Math.min(devicePixelRatio || 1, 2), p = PALS[A.pal], H = VH + XD; c.width = Math.round(VW * d); c.height = Math.round(H * d);
+    const C = ['#FFC928', '#FF5A1F', '#E0338A', '#2F6BFF', '#17A673', '#FFFFFF'].filter(x => far(x, p.field) > 120), ink = p.word, s = $('f-world').querySelector('.step'), y0 = topIn(s, $('pin')), y1 = y0 + s.offsetHeight, k = K.world.m[0], ph = w ? 0 : (k[1] + .5) * VH - BH * U * k[2] / 2;
+    const B = w ? [{ x: .66, y: y0 * .49 / VH, r: Math.min(y0 * .4, VW * .15), n: 46, d: 0, s: .15 }, { x: .905, y: y0 * .42 / VH, r: Math.min(y0 * .27, VW * .085), n: 30, d: .7 }, { x: .475, y: y0 * .3 / VH, r: Math.min(y0 * .2, VW * .06), n: 26, d: 1.35, s: -.12 }, { x: .88, y: (y1 + VH) / 2 / VH, r: Math.min((VH - y1) * .5, VW * .08), n: 30, d: 2 }, { x: .57, y: (y1 + VH * 1.04) / 2 / VH, r: Math.min((VH - y1) * .36, VW * .055), n: 26, d: 2.7 }]
+      : [{ x: .5, y: (ph + 12) / VH, r: Math.min(ph - 52, VW * .36), n: 42, d: 0 }, { x: .13, y: (ph + 96) / VH, r: VW * .14, n: 24, d: .8 }, { x: .88, y: (ph + 60) / VH, r: VW * .13, n: 24, d: 1.6 }, { x: .9, y: (ph + (y0 - ph) * .66) / VH, r: VW * .11, n: 22, d: 2.4 }];
+    seed = 7; for (const b of B) { b.s = (b.s || 0) * VW; /* ракета летить повз текст */ b.x = b.x * VW - VW / 2; b.y = b.y * VH; b.B = ball(b.n); b.w = b.r * (w ? .05 : .056); }
+    L = { d, B, C, ink, u: w ? Math.min(VH / 840, VW / 1434) : VW / 420, H, N: w ? 26 : 15 };
+    /* кольори й папірці для кожного залпу рахуються з його номера, тож нічого не накопичується */
+    L.at = new Map();
   }
-  function bit(f, t, u) {
-    const p = (t - f.o.d - .08 - f.d) / 1.5; if (p <= 0) return; const e = out(p, 5), fall = out((t - f.o.d - .3 - f.d) / 2, 2), rest = 1 - fall;
-    const x = f.o.x + (f.x - f.o.x) * e, y = f.o.y + (f.y - f.h * u - f.o.y) * e + f.h * u * fall, a = f.a + f.v * rest, m = 7 * u * f.q; g.save(); g.translate(x, y); g.rotate(a); g.scale(1, Math.cos(rest * f.v * 1.6) * .999 || .01); g.fillStyle = g.strokeStyle = f.c;
-    if (f.k === 0) { g.beginPath(); g.arc(0, 0, m * .62, 0, TAU); g.fill(); }
-    else if (f.k === 1) { g.lineWidth = m * .62; g.lineCap = 'round'; g.beginPath(); g.moveTo(-m * 1.9, 0); g.bezierCurveTo(-m * 1.1, -m * 1.7, -m * .5, -m * 1.7, 0, 0); g.bezierCurveTo(m * .5, m * 1.7, m * 1.1, m * 1.7, m * 1.9, 0); g.stroke(); }
-    else if (f.k === 2) { g.beginPath(); g.moveTo(0, -m); g.lineTo(m, m * .8); g.lineTo(-m, m * .8); g.closePath(); g.fill(); }
-    else { g.beginPath(); g.moveTo(-m * 1.15, -m * .5); g.lineTo(m * 1.15, -m * .8); g.lineTo(m * 1.15, m * .5); g.lineTo(-m * 1.15, m * .8); g.closePath(); g.fill(); }
-    g.restore();
+  const col3 = h => rgb(h).map(x => x / 255);
+  function volley(i, k) { /* i = місце, k = котрий раз */
+    const id = i + k * 8; let v = L.at.get(id); if (v) return v; if (L.at.size > 24) L.at.delete(L.at.keys().next().value); seed = 101 + id * 7919; for (let q = 0; q < 4; q++) rnd();
+    const C = L.C, a = i === 0 && k % 2 === 0 ? L.ink : C[(i * 2 + k + (i ? 1 : 0)) % C.length]; let b = C[(i * 2 + k * 3 + 2) % C.length]; if (b === a) b = C[(C.indexOf(a) + 1) % C.length]; if (i && (i + k) % 3 === 1) b = L.ink;
+    v = { a: col3(a), b: col3(b), y: rnd() * TAU, x: (rnd() - .5) * .8, s: (rnd() - .5) * 60, F: Array.from({ length: Math.round(L.N * (i ? .8 : 1.5)) }, (_, j) => { const f = rnd() * TAU, z = rnd() * 1.6 - .8, q = Math.sqrt(1 - z * z), ax = rnd() * TAU, az = rnd() * 2 - 1, ar = Math.sqrt(1 - az * az);
+      return { d: [Math.cos(f) * q, Math.sin(f) * q * .9 - .25, z], v: 1.1 + rnd() * 1.5, k: [0, 1, 0, 2, 3][j % 5], c: col3(j % 4 === 3 ? L.ink : C[j % C.length]), m: (5.5 + rnd() * 4) * L.u, ax: [Math.cos(ax) * ar, Math.sin(ax) * ar, az], w: 2 + rnd() * 4, p: rnd() * TAU, g: 52 + rnd() * 44 }; }) }; L.at.set(id, v); return v;
   }
-  function paint() { g.setTransform(L.d, 0, 0, L.d, 0, 0); g.clearRect(0, 0, VW, VH); for (const f of L.F) bit(f, t, L.u); for (let i = L.B.length; i--;) burst(L.B[i], t); }
-  return { busy: false, tick(dt, r, next) {
-    const live = r > .5 && next < .9; if (!live) { this.busy = false; if (on && r < .3) { on = false; key = ''; } return; }
-    const k = VW + 'x' + VH + A.pal + L_(); if (!on) { on = true; t = calm.matches ? END : 0; } else if (key === k && t >= END) { this.busy = false; return; }
-    if (key !== k) { key = k; lay(); } else t = Math.min(END, t + dt); paint(); this.busy = t < END; } };
+  const put = (m, a, b, c) => { if (m.n >= m.max) return; m.d.set(a, m.n * 12); m.d.set(b, m.n * 12 + 4); m.d.set(c, m.n * 12 + 8); m.n++; };
+  function shell(b, i, T) {
+    const q = T - b.d; if (q < 0) return; const per = LIFE + (i ? .5 + i * .35 : .3), k = calm.matches ? 0 : Math.floor(q / per);
+    for (const j of [k, k - 1]) { if (j < 0) continue; const s = q - j * per, v = volley(i, j), R = b.r, cy = b.y - VH / 2, ca = [...v.a, 0], cb = [...v.b, 0];
+      if (j === k) {
+        if (s < UP) { const e = out(s / UP, 2), y = mix(L.H / 2 + 60, cy, e), y2 = Math.min(L.H / 2 + 90, y + (1 - e) * 260 + 14), sx = b.s + v.s, x = b.x + sx * (1 - e); put(G.ray, [b.x + sx * (1 - out(s / UP - .12, 2)), y2, 0, b.w * .12], [x, y, 0, b.w * .75], cb); }
+        else { const z = s - UP, e = out(z / .95, 4), late = out((z - .12) / 1.2), eat = ss(1.75, 2.75, z), fall = Math.max(0, z - 1.9), drop = fall * fall * 46 * L.u, sm = 1 - ss(2.9, 3.75, z);
+          if (sm > 0) { const a = v.y + z * .22, cs = Math.cos(a), sn = Math.sin(a), cx = Math.cos(v.x), sx = Math.sin(v.x); b.B.forEach(([x, y, zz, l], m) => { const x1 = x * cs + zz * sn, z1 = zz * cs - x * sn, y2 = y * cx - z1 * sx, z2 = z1 * cx + y * sx, r1 = R * l * e, r0 = mix(R * (.14 + .14 * l) * late, r1, eat), w = b.w * (l < 1 ? .74 : 1) * Math.min(1, z * 9) * sm, dy = drop * (.7 + .6 * ((m * .618) % 1));
+              put(G.ray, [b.x + x1 * r0, cy + y2 * r0 + dy, z2 * r0, w * mix(.16, 1, eat)], [b.x + x1 * r1, cy + y2 * r1 + dy, z2 * r1, w], l < 1 ? cb : ca); });
+            const h = R * .085 * out(z / .4) * (1 - ss(1.3, 1.9, z)); if (h > .2) put(G.ray, [b.x, cy, 0, h], [b.x, cy, 0, h], cb); } }
+      }
+      /* папірці летять від вибуху, гальмують об повітря й кружляють униз */
+      const z = s - UP; if (z > 0) for (const f of v.F) { const D = 2.6, e = (1 - Math.exp(-D * z)) / D, y = cy + f.d[1] * R * f.v * D * e * .62 + f.g * L.u * (z - e), m = f.m * Math.min(1, z * 6) * (1 - ss(per + 1.2, per + 2.4, z)); if (y > L.H / 2 + 30 || m < .1) continue; const a = f.p + f.w * z * .5 + f.w * e * 2, h = Math.sin(a);
+        put(G.bit, [b.x + f.d[0] * R * f.v * D * e * .62 + Math.sin(z * 1.3 + f.p) * 9 * L.u, y, f.d[2] * R * f.v * e, m], [f.ax[0] * h, f.ax[1] * h, f.ax[2] * h, Math.cos(a)], [...f.c, f.k]); }
+    }
+  }
+  function paint() {
+    G.ray.n = G.bit.n = 0; L.B.forEach((b, i) => shell(b, i, t)); gl.viewport(0, 0, c.width, c.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const a = tx0 * .07, b = -ty0 * .05; for (const m of [G.ray, G.bit]) { if (!m.n) continue; gl.useProgram(m.pr.p); gl.uniform4f(m.pr.V, VW / 2, L.H / 2, (VH - L.H) / 2, 0); gl.uniform4f(m.pr.M, Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)); gl.bindVertexArray(m.va); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.d.subarray(0, m.n * 12)); gl.drawElementsInstanced(gl.TRIANGLES, m.ni, gl.UNSIGNED_SHORT, 0, m.n); }
+  }
+  return { busy: false, warm() { if (G || dead) return; try { init(); lay(); t = 1.2; paint(); } catch (e) { console.warn(e); dead = true; } key = ''; }, tick(dt, r, next) {
+    const live = r > .4 && next < .95; if (!live || dead) { this.busy = false; if (on && r < .3) { on = false; key = ''; } return; }
+    if (!G) { try { init(); } catch (e) { console.warn(e); dead = true; } if (dead) return; }
+    const k = VW + 'x' + VH + A.pal; if (!on) { on = true; t = calm.matches ? 1.7 : 0; } else if (calm.matches && key === k) { this.busy = false; return; } else if (!calm.matches) t += dt;
+    if (key !== k) { key = k; lay(); if (calm.matches) for (const b of L.B) b.d = 0; } paint(); this.busy = !calm.matches; } };
 })();
-const L_ = () => L;
 /* колір наступної сцени росте кругом з-за телефона; це одне коло, яке лише збільшується */
 let RB = 240;
 function fields(P, X, Y, io) {
   const { SC } = P; let top = 0;
   SC.forEach((c, i) => { const q = c.id === 'how' ? +(S > at.plus.a + 8) : i ? cl((S - (at[c.id].a - VH * .66)) / (VH * .62)) : 1; /* між першим екраном і кроками лежать переваги й бриф: сцени міняються під ними */ c.r = q * q * (3 - 2 * q); if (c.r >= 1) top = i; });
-  const nx = SC[top + 1], r = nx ? nx.r : 0; let g = col(SC[top].id), d = null, k = 0;
+  const nx = SC[top + 1], r = nx ? nx.r : 0; let g = col(SC[top].id), d = null, k = 0, tx = top;
   P.hd = SC[top].id; if (r > 0) { d = col(nx.id); k = r; if (P === P1) flood = null; } else if (P === P1 && flood) { if (top) flood = null; else { d = g; g = flood.old; k = flood.k; } }
-  paintBg(P.g, g); if (d) { paintBg(P.d, d); const cx = VW / 2 + X, cy = VH / 2 + Y, R = Math.hypot(Math.max(cx, VW - cx), Math.max(cy, VH - cy)) * 1.03 * k; if (r > 0 && R > Math.hypot(cx - 68, cy - 38)) P.hd = nx.id; P.d.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0) scale(${(R / RB).toFixed(4)})`; P.d._z = 1; } else if (P.d._z !== 0) { P.d._z = 0; P.d.style.transform = 'scale(0)'; }
+  paintBg(P.g, g); if (d) { paintBg(P.d, d); const cx = VW / 2 + X, cy = VH / 2 + Y, R = Math.hypot(Math.max(cx, VW - cx), Math.max(cy, VH + XD - cy)) * 1.03 * k; if (r > 0 && nx.q && R >= .94 * Math.hypot(Math.max(cx - nx.q[0], nx.q[2] - cx), Math.max(cy - nx.q[1], nx.q[3] - cy))) tx = top + 1; if (r > 0 && R > Math.hypot(cx - 68, cy - 38)) P.hd = nx.id; P.d.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0) scale(${(R / RB).toFixed(4)})`; P.d._z = 1; } else if (P.d._z !== 0) { P.d._z = 0; P.d.style.transform = 'scale(0)'; }
+  P.tx = tx;
   SC.forEach((c, i) => {
     const on = c.r > 0 && i >= top, next = SC[i + 1]?.r || 0, z = i > top || k ? (i > top || !r ? 2 : 0) : 0; visible(c.bk, on); if (on && c.bk._z !== z) c.bk.style.zIndex = c.bk._z = z; if (on && c.bk.classList.contains('gfx')) opa(c.bk, ss(.45, 1, c.r));
-    if (c.w && on) { opa(c.w, (i ? ss(.4, .9, c.r) : io) * (1 - ss(.02, .42, next))); const t = `translate3d(${(tx0 * -10).toFixed(1)}px,${(i ? (1 - c.r) * 40 : (1 - io) * 60).toFixed(1)}px,0)`; if (c.w._t !== t) c.w.style.transform = c.w._t = t; }
-    if (c.fr) { const o = at[c.id], last = i === SC.length - 1, inn = i ? ss(o.a - VH * .24, o.a + VH * .06, S) : io, h = c.id === 'hero', out = last ? 1 : 1 - ss(o.b + VH * (h ? .1 : 0), o.b + VH * (h ? .55 : .28), S), al = inn * out, vis = al > .02; if (c.fr._on !== vis) { visible(c.fr, vis); c.fr.classList.toggle('on', vis); } if (vis) { opa(c.fr, al); const t = `translate3d(0,${((1 - inn) * 44 - (1 - out) * 44).toFixed(1)}px,0)`; if (c.fr._t !== t) c.fr.style.transform = c.fr._t = t; } } });
+    /* слова не їздять: стоять на своєму місці й міняються цілими, коли коло нового кольору їх накрило */
+    const me = i === tx; if (c.id === 'hero') { if (on) { opa(c.w, io); const t = `translate3d(${(tx0 * -10).toFixed(1)}px,${((1 - io) * 60).toFixed(1)}px,0)`; if (c.w._t !== t) c.w.style.transform = c.w._t = t; } }
+    else if (c.w && c.w._w !== me) { c.w._w = me; c.w.classList.toggle('on', me); }
+    if (!c.fr) return; if (c.fr._w !== me) { c.fr._w = me; c.fr.classList.toggle('on', me); if (c.id === 'hero') visible(c.fr, me); }
+    const fz = i === top && r > 0 ? 0 : 4; if (c.fr._z !== fz) c.fr.style.zIndex = c.fr._z = fz;
+    if (c.id === 'hero' && me) { opa(c.fr, io); const t = `translate3d(0,${((1 - io) * 44).toFixed(1)}px,0)`; if (c.fr._t !== t) c.fr.style.transform = c.fr._t = t; } });
 }
 /* переваги: увесь стос = один закріплений шар #pp, а картки в ньому рухає лише transform. складена картка стоїть і більше не чіпається.
    раніше кожна картка була окремим sticky, і на iPhone вони під час скролу тремтіли одна відносно одної на кілька пікселів.
@@ -476,7 +525,7 @@ const PILE = (() => {
     fit() { seen = ''; const s0 = topIn($('pile'), $('plus')) + at.plus.a - G[0].t; G.forEach(g => { g.s = s0 + g.d; g.y = null; }); q = -1; this.fresh(); },
     first: () => G[0]?.s ?? 1e9,
     /* картка, що лежить на висоті v екрана: рахуємо з чисел, без вимірів */
-    at(v) { if (!G.length) return ''; const top = pt + Math.max(0, G[0].s - SY) - Math.max(0, SY + VH - at.brief.a); for (let i = C.length; i--;) if (v >= top + i * tab + (G[i].y ?? 1) * G[i].h * (i ? 1 : 0)) return (C[i]._pc ||= C[i].style.getPropertyValue('--pc').trim()); return ''; },
+    at(v) { if (!G.length) return ''; const top = pt + Math.max(0, G[0].s - SY) - Math.max(0, SY + VH - at.brief.a); for (let i = C.length; i--;) if (v >= top + i * tab + (G[i].y ?? 1) * (G[i].h + XD) * (i ? 1 : 0)) return (C[i]._pc ||= C[i].style.getPropertyValue('--pc').trim()); return ''; },
     stops: () => G.map(g => g.s),
     past: d => G.length > 0 && d > G[G.length - 1].t - 38,
     /* стос їде вгору: чи стоїть під лого світла картка (остання темна) */
@@ -487,7 +536,7 @@ const PILE = (() => {
       { const h = $('plusH'), o = ss(6, 74, at.plus.a + h.offsetTop - SY); opa(h, o); }
       const px = devicePixelRatio || 1;
       C.forEach((e, i) => { const g = G[i], n = G[i + 1], y = i ? cl((g.s - q) / g.h) : 0, p = i ? 1 - y : cl(1 - (g.s - q) / VH), c = n ? cl(1 - (n.s - q) / n.h) : 0;
-        if (g.y !== y) { g.y = y; if (i) { e.style.transform = y ? `translate3d(0,${Math.round(y * g.h * px) / px}px,0)${calm.matches ? '' : ` rotate(${(y ** 1.4 * (i % 2 ? 5 : -5)).toFixed(2)}deg)`}` : 'translate3d(0,0,0)'; visible(e, y < 1); } }
+        if (g.y !== y) { g.y = y; if (i) { e.style.transform = y ? `translate3d(0,${Math.round(y * (g.h + XD) * px) / px}px,0)${calm.matches ? '' : ` rotate(${(y ** 1.4 * (i % 2 ? 5 : -5)).toFixed(2)}deg)`}` : 'translate3d(0,0,0)'; visible(e, y < 1); } }
         const cov = c > (g.cov ? .76 : .82), live = p > .5 && c < .97; if (g.cov !== cov) { g.cov = cov; e.classList.toggle('cov', cov); } if (e._in !== live || !this.was) { e._in = live; e.classList.toggle('in', live); } });
       this.was = true; return q !== SY; }
   };
@@ -530,7 +579,7 @@ function brand(now, dt) {
   /* новий сайт з'являється, коли телефон стоїть тилом */
   if (swap && Math.cos(ry * RAD) < -.05) { const f = swap; swap = null; f(); }
   const R = rot(rx, ry, v[5], v[2] * hk); PH1.pose(X, Y, 0, R); fields(P1, X, Y, io);
-  FEST.tick(dt, P1.SC[6].r, P1.SC[7].r);
+  FEST.tick(dt, P1.tx === 6 ? 1 : 0, 0);
   { const o = ss(.62, 1, P1.SC.at(-1).r), e = $('panel'); if (e._o !== o) { opa(e, o); e.style.pointerEvents = o > .5 ? '' : 'none'; } }
   /* поки людина гортає «вигляд», шари відходять один від одного, а щойно зупиниться, лягають на місце */
   { const w = ss(at.look.a - VH * .5, at.look.a, S) * (1 - ss(at.look.b, at.look.b + VH * .3, S)), sp = calm.matches ? 0 : cl(Math.abs(S - lastS) / Math.max(dt, .004) / VH * .8) * w; lastS = S; lift += (sp - lift) * (1 - Math.exp(-dt * (sp > lift ? 5 : 4))); if (lift < .002) lift = 0; }
@@ -577,10 +626,15 @@ function works(now) {
 }
 const nearest = g => (g < (at.build.a + at.works.a) / 2 ? keys : keys2).reduce((a, k) => Math.abs(k.s - g) < Math.abs(a - g) ? k.s : a, 1e9);
 function lamp(v) { if (v === lastLvl) return; lastLvl = v; const st = [0, .3, .65, 1]; for (const im of [$('room').children, $('room2').children]) for (let i = 1; i < im.length; i++) opa(im[i], cl((v - st[i - 1]) / (st[i] - st[i - 1]))); $('lvl').style.setProperty('--v', v * 100 + '%'); $('lvl').style.setProperty('--gl', Math.round(v * 26) + 'px'); }
-function room() { const w = WIDE.matches ? 'd' : 'm', r = $('room'); if (r.dataset.w === w) return; r.dataset.w = w; r.innerHTML = $('room2').innerHTML = [0, 1, 2, 3].map(i => `<img src="${IMG(w + i)}" alt="" decoding="async">`).join(''); lastLvl = -1; }
+function room() { if (!LATER.on) return; const w = WIDE.matches ? 'd' : 'm', r = $('room'); if (r.dataset.w === w) return; r.dataset.w = w; r.innerHTML = $('room2').innerHTML = [0, 1, 2, 3].map(i => `<img src="${IMG(w + i)}" alt="" decoding="async">`).join(''); lastLvl = -1; }
+/* усе, чого на першому екрані не видно (кімната з лампою, телефони нижче), готується по черзі вже після першої зміни кольору або щойно людина погортала */
+const LATER = { on: false, T: 0, jobs: [() => { LATER.on = true; room(); redo(); }, () => PH2.init(), () => FEST.warm(), ...[0, 1, 2].map(i => () => BR.warm(i)), ...SAT.map(p => () => WIDE.matches && p.init()), () => { for (const x of TEES) pic0('tee-' + x.k); }],
+  run() { clearTimeout(this.T); if (!this.jobs.length) return; if (scrollY < VH * .3 && (spinT || swap || intro < 1)) { this.T = setTimeout(() => this.run(), 160); return; } this.jobs.shift()(); wake(); const n = () => this.run(); this.T = setTimeout(() => window.requestIdleCallback ? requestIdleCallback(n, { timeout: 500 }) : n(), 60); },
+  soon(ms) { this.T = setTimeout(() => this.run(), ms); addEventListener('scroll', () => { if (!this.on) this.run(); }, { once: true, passive: true }); } };
+const pic0 = n => { const m = new Image(); m.fetchPriority = 'low'; m.src = IMG(n); };
 /* лого одне на всю сторінку й висить на місці; змінюється лише його колір, коли під ним проходить межа поля */
 const HOME = document.querySelector('.home');
-function logo() { const y = SY + 38, p = PALS[A.pal], id = y >= at.bye.a ? 'bye' : y >= at.works.a ? P2.hd : y >= at.how.a || y < at.plus.a ? P1.hd : y >= at.brief.a ? 'brief' : PILE.under(SY - at.brief.a + VH) ? 'brief' : 'plus', c = { bye: '#E6EBF0', brief: '#0E0805', frame: '#0E0805', works: '#0E0805', lamp: '#fff', born: '#fff', how: p.lt, look: p.lt, serv: p.lt, build: p.lt, plus: p.lt }[id] || p.word; if (HOME._c !== c) HOME.style.color = HOME._c = c; const aw = id === 'brief' && y < at.how.a && SY > at.brief.a + 14 && at.brief.h < VH * 1.2 && SY < at.how.a - 60 || id === 'plus' && PILE.past(SY - at.brief.a + VH); if (HOME._a !== aw) { HOME._a = aw; HOME.classList.toggle('away', aw); } }
+function logo() { const y = SY + 38, p = PALS[A.pal], id = y >= at.bye.a ? 'bye' : y >= at.works.a ? P2.hd : y >= at.how.a + XD || y < at.plus.a ? P1.hd : y >= at.brief.a ? 'brief' : PILE.under(SY - at.brief.a + VH) ? 'brief' : 'plus', c = { bye: '#E6EBF0', brief: '#0E0805', frame: '#0E0805', works: '#0E0805', lamp: '#fff', born: '#fff', how: p.lt, look: p.lt, serv: p.lt, build: p.lt, plus: p.lt }[id] || p.word; if (HOME._c !== c) HOME.style.color = HOME._c = c; const aw = id === 'brief' && y < at.how.a && SY > at.brief.a + 14 && at.brief.h < VH * 1.2 && SY < at.how.a - 60 || id === 'plus' && PILE.past(SY - at.brief.a + VH); if (HOME._a !== aw) { HOME._a = aw; HOME.classList.toggle('away', aw); } }
 /* колір рядка стану = поле сцени, що зараз угорі */
 /* смуги Safari на iPhone. theme-color він уже не читає: колір бере з найближчого до краю fixed-елемента завширшки з екран,
    і тримає його, доки той елемент існує. тож угорі й унизу стоять дві невидимі смужки (фон обрізано по тексту, якого немає),
@@ -593,7 +647,7 @@ const now3 = P => { let id = P.SC[0].id; for (const c of P.SC) if (c.r > .97) id
 function under(y, v) {
   if (y >= at.bye.a) return '#0E0805';
   if (y >= at.works.a) { const id = now3(P2); return id === 'lamp' ? (v < VH / 2 ? '#0a121e' : '#08080b') : col(id); }
-  if (y >= at.how.a) { const id = now3(P1), p = PALS[A.pal]; if (id !== 'build' || v > VH / 2) return col(id); const a = rgb(p.dk), b = rgb(p.mid); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * .2)).join(',')})`; }
+  if (y >= at.how.a + XD) { const id = now3(P1), p = PALS[A.pal]; if (id !== 'build' || v > VH / 2) return col(id); const a = rgb(p.dk), b = rgb(p.mid); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * .2)).join(',')})`; }
   if (y >= at.brief.a) return BR.col();
   if (y >= at.plus.a) return PILE.at(v) || col('plus');
   return col('hero');
@@ -666,7 +720,7 @@ function mix2(n) {
   late(); mixing = false; wake();
 }
 async function change(o, { hold, fl = true, size = 0, fade = false } = {}) {
-  const id = ++job; await Promise.all([hold, Promise.race([ready(o.pal ?? A.pal), wait(900)])]);
+  const id = ++job; await Promise.all([hold, Promise.race([ready(o.pal ?? A.pal, (o.type ?? A.type) === 1), wait(900)])]);
   while (id === job && (swap || Math.abs(spinV) > 40)) await frames(1);
   if (id !== job) return false; const n = { ...A, ...o }; let r = redos; prepare(n);
   if (calm.matches) { commit(n, false); wake(); return true; }
@@ -716,9 +770,9 @@ addEventListener('scroll', wake, { passive: true }); document.addEventListener('
 /* перший екран живе сам: за таймером телефон обертається, міняються колір і дизайн, а напис лишається той самий.
    без назви це «ваш бренд», із назвою той самий рух іде вже з нею. щойно людина гортає далі, лишається те, що є.
    поки вона пише, тягне телефон або сама вибрала колір у конструкторі, таймер мовчить */
-const DEMO = [[0, 3], [1, 1], [0, 2], [0, 4], [0, 0]], EVERY = 3600; /* [тип, палітра] */
+const DEMO = [[0, 3], [1, 1], [0, 2], [0, 4], [0, 0]], EVERY = () => WIDE.matches ? 2600 : 3600; /* [тип, палітра] */
 let di = 0, timer = 0;
-function turn(ms = EVERY) { clearTimeout(timer); if (!calm.matches) timer = setTimeout(tick, ms); }
+function turn(ms = EVERY()) { clearTimeout(timer); if (!calm.matches) timer = setTimeout(tick, ms); }
 function stop() { if (!swap) job++; turn(); }
 function tick() {
   turn(); if (document.hidden || held || swap || picked.pal || scrollY > VH * .08) return;
@@ -734,11 +788,11 @@ function save() { const b = BR.state(); if (b.step === 18) window.STUDIO.keep({ 
 let redos = 0;
 function redo() {
   redos++;
-  VW = (root.clientWidth - AW); VH = $('pin').offsetHeight; const w = WIDE.matches; U = w ? Math.min(VH * .84 / BH, VW * .3 / BW) : Math.min(VH * .7 / BH, VW * .7 / BW); root.style.setProperty('--u', U + 'px'); RB = w ? 480 : 240; root.style.setProperty('--rb', RB + 'px');
+  VW = (root.clientWidth - AW); VH = $('b-hero').offsetHeight; XD = $('pin').offsetHeight - VH; const w = WIDE.matches; U = w ? Math.min(VH * .84 / BH, VW * .3 / BW) : Math.min(VH * .7 / BH, VW * .7 / BW); root.style.setProperty('--u', U + 'px'); RB = w ? 480 : 240; root.style.setProperty('--rb', RB + 'px');
   PH1.size(U, w ? 1.1 : 1, VW, VH); PH2.size(U, 1, VW, VH); SAT.forEach(s => s.size(U, w ? .95 : .1, VW, VH));
   prepare(A); commit(A, false); fitWords(); measure(); late(); lateDue = false; BR.resize(); for (const e of [...P1.SC, ...P2.SC]) for (const x of [e.w, e.fr]) if (x) x._t = ''; wake();
 }
-let w0 = 0, h0 = 0; const onSize = () => { const w = (root.clientWidth - AW), h = $('pin').offsetHeight; if (w === w0 && Math.abs(h - h0) < 2) return; w0 = w; h0 = h; room(); redo(); };
+let w0 = 0, h0 = 0; const onSize = () => { const w = (root.clientWidth - AW), h = $('b-hero').offsetHeight; if (w === w0 && Math.abs(h - h0) < 2) return; w0 = w; h0 = h; room(); redo(); };
 /* друга стежка: бриф і три макети, див. brief.js */
 /* після клавіатури бриф вертається рівно на своє місце */
 if (window.KB) KB.done = k => { if (k === 'brief' && at.brief && Math.abs(scrollY - at.brief.a - 1) > 3 && Math.abs(scrollY - at.brief.a) < 140) goTo(at.brief.a + 1); };
@@ -757,10 +811,12 @@ const AD = window.makeAdmin?.({ UK, EN, TYPES, PALS, O, SHA, edit: BR.edit, pic:
 function boot(d) {
   if (d && typeof d.pal === 'number') { Object.assign(A, { name: String(d.name || ''), type: d.type | 0, pal: d.pal | 0, adm: !!d.adm }); picked = { ...d.picked }; all('.name').forEach(e => e.value = A.name); if (d.L === 'en') L = 'en'; BR.load(d.brief, d.more); }
   outfit(); room(); setLang(L); setTee(0, 1); AD?.boot(); w0 = (root.clientWidth - AW); h0 = VH; S = scrollY; addEventListener('resize', onSize);
-  /* сайт виходить на сцену, коли його знімки й шрифти вже готові */
-  const fonts = Promise.all(['700 40px Oswald', '500 40px "Playfair Display"', '600 40px Inter'].map(f => document.fonts?.load(f, 'абвabc').catch(() => {})));
-  let k0 = performance.now(); document.fonts?.addEventListener?.('loadingdone', () => { if (performance.now() - k0 > 60 && !spinT) { k0 = performance.now(); redo(); } });
-  Promise.race([Promise.all([ready(A.pal), fonts]), wait(2500)]).then(() => { redo(); PH1.show(true); PH2.show(true); turn(EVERY / 2); /* перший оберт удвічі раніше за наступні */ (async () => { await ready(DEMO[0][1]); for (let i = 0; i < 6; i++) await ready(i); for (const x of TEES) new Image().src = IMG('tee-' + x.k); })(); });
+  /* шрифти не тримають першого екрана: він стоїть на системному, а решта підлаштується, коли вони прийдуть */
+  let fontT = 0; const refit = () => { clearTimeout(fontT); fontT = setTimeout(() => { if (spinT || swap || mixing) return refit(); if (LATER.on || PALS[A.pal].f !== 'calm') redo(); }, 120); };
+  const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Oswald:wght@700&family=Playfair+Display:wght@500&display=swap' });
+  css.onload = () => Promise.all(['700 40px Oswald', '500 40px "Playfair Display"', '600 40px Inter'].map(f => document.fonts?.load(f, 'абвabc').catch(() => {}))).then(refit); document.head.append(css); document.fonts?.addEventListener?.('loadingdone', refit);
+  /* сайт виходить на сцену, щойно готові його три знімки. знімки першої зміни вантажимо одразу за ними */
+  Promise.race([ready(A.pal, A.type === 1), wait(2500)]).then(() => { redo(); PH1.show(true); PH2.show(true); turn(WIDE.matches ? 800 : 1800); LATER.soon(2600); (async () => { await ready(DEMO[0][1]); for (const [ty, p] of DEMO) await ready(p, ty === 1); await wait(2500); for (let i = 0; i < 6; i++) await ready(i, true); })(); });
 }
 if (window.IMGS) all('#slab2 img').forEach(e => { const n = e.getAttribute('src')?.match(/([\w-]+)\.webp$/)?.[1]; if (n && IMGS[n]) e.src = IMGS[n]; });
 boot(window.STUDIO.kept);

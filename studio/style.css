@@ -5,8 +5,10 @@
 --ground:#0E0805;--ink:#E6EBF0;--gold:#E8A91E;
 --bg:#E8963A;--fg:#1a0a02;--ac:#1a0a02;--on:#F8EDDF;--field:#E8A91E;--word:#140a02;--dk:#0e0502;--lt:#F8EDDF;--mid:#9a4206;
 --side:max(var(--screen-inset-x),env(safe-area-inset-left));--top:calc(var(--body-inset-y) + env(safe-area-inset-top,0px));--bot:calc(var(--screen-inset-bottom) + env(safe-area-inset-bottom,0px));
---vh:100vh;--aw:0px;--vw:calc((100vw - var(--aw))/100);--fast:.35s;--ease:cubic-bezier(.22,.8,.24,1);--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
-@supports(height:1svh){:root{--vh:100svh}}
+--vh:100vh;--xd:0px;--aw:0px;--vw:calc((100vw - var(--aw))/100);--fast:.35s;--ease:cubic-bezier(.22,.8,.24,1);--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
+@supports(height:1svh){:root{--vh:100svh}
+/* --xd = запас сцени нижче видимого екрана: коли смуги Safari ховаються чи просвічують, під ними лежить колір сцени, а не тло сторінки */
+@media(hover:none) and (pointer:coarse){:root{--xd:calc(100lvh - 100svh + 64px)}}}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{color-scheme:light;background:var(--field);-webkit-text-size-adjust:100%}
 body{font:400 17px/24px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;width:calc(100% - var(--aw));overflow-x:clip;color:var(--ink)}
@@ -24,14 +26,15 @@ a{color:inherit}fieldset{border:0}
 .part{position:relative;touch-action:pan-y}#story{background:var(--dk)}#works-part{background:#0E0805}
 .stage{height:100%;position:absolute;left:0;right:0;top:0;pointer-events:none}
 
-.pin{position:sticky;top:0;height:var(--vh);overflow:hidden;overflow:clip;-webkit-user-select:none;user-select:none}
+.pin{position:sticky;top:0;height:calc(var(--vh) + var(--xd));overflow:hidden;overflow:clip;-webkit-user-select:none;user-select:none}
 section{position:relative}
 .part>section{pointer-events:none}#story>#build{pointer-events:auto}
-#hero{height:calc(var(--vh) + 40px)}#how{height:calc(var(--vh)*2.1)}#frame,#look{height:calc(var(--vh)*1.8)}#move,#serv,#world{height:calc(var(--vh)*2.2)}#works{height:calc(var(--vh)*1.7)}#lamp{height:calc(var(--vh)*2.9)}#born{height:calc(var(--vh)*2.5)}
-.bk{position:absolute;inset:0;color:var(--sw);visibility:hidden}
+#hero{height:calc(var(--vh) + var(--xd) + 40px)}#how{height:calc(var(--vh)*2.1)}#frame,#look{height:calc(var(--vh)*1.8)}#move,#serv,#world{height:calc(var(--vh)*2.2)}#works{height:calc(var(--vh)*1.7)}#lamp{height:calc(var(--vh)*2.9)}#born{height:calc(var(--vh)*2.5)}
+#works-part>.stage{height:calc(100% + var(--xd))}
+.bk{position:absolute;inset:0 0 var(--xd);color:var(--sw);visibility:hidden}
 /* поле сцени: суцільний колір і одне коло наступного кольору, яке росте з-за телефона */
 .ground{position:absolute;inset:0;overflow:hidden;background:var(--field)}.disc{position:absolute;z-index:1;left:calc(var(--rb)*-1);top:calc(var(--rb)*-1);width:calc(var(--rb)*2);height:calc(var(--rb)*2);border-radius:50%;transform:scale(0);will-change:transform}
-#g2{background:#F4F1EC}#w-wrap{position:absolute;inset:0;will-change:transform,opacity}.gfx{will-change:opacity}
+#g2{background:#F4F1EC}#w-wrap{position:absolute;inset:0;will-change:transform,opacity}.bk.gfx{bottom:0;will-change:opacity}
 #b-hero,#b-works{visibility:visible}
 .bk.on{visibility:visible}
 #b-hero,#f-hero{--sf:var(--field);--sw:var(--word)}
@@ -55,13 +58,16 @@ section{position:relative}
 .big.mine{font-family:var(--ff);font-weight:var(--fw);letter-spacing:var(--ls);line-height:var(--lh)}
 #b-born .big{font-family:Oswald,Impact,sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1.06}
 
-.fr{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:0 var(--side) var(--bot);color:var(--sw);visibility:hidden;will-change:transform,opacity;transition:color var(--fast)}
-.fr.on{visibility:visible}.fr.on a,.fr.on button,.fr.on input,.fr.on label{pointer-events:auto}
+/* слова сцени стоять на місці й не їздять: старі накриває коло нового кольору, нові з'являються там само, щойно коло їх накрило */
+.fr{position:absolute;z-index:4;left:0;right:0;bottom:var(--xd);padding:0 var(--side) var(--lift,var(--bot));color:var(--sw);visibility:hidden;opacity:0;transition:color var(--fast),opacity .14s,visibility 0s .14s}
+.fr.on{visibility:visible;opacity:1;transition:color var(--fast),opacity .26s ease-out,visibility 0s}#f-hero{will-change:transform,opacity;transition:color var(--fast)}
+.big:not(.mine),.fest{opacity:0;transition:opacity .14s}.big:not(.mine).on,.fest.on{opacity:1;transition:opacity .26s ease-out}
+.fr.on a,.fr.on button,.fr.on input,.fr.on label{pointer-events:auto}
 #f-hero{visibility:visible}
 .say,.ask p,.work p,.inc,.send>p{font:var(--t2);letter-spacing:-.005em;text-wrap:pretty}.say{max-width:23em}
 
 /* сайт у просторі. екран = один плаский елемент із перспективою, корпус малює полотно .case під ним, тінь лежить окремо */
-.space{position:absolute;inset:0;z-index:3;perspective:1500px;perspective-origin:50% 45%}
+.space{position:absolute;inset:0 0 var(--xd);z-index:3;perspective:1500px;perspective-origin:50% 45%}
 .slab,.shade,.case{position:absolute;left:50%;top:50%;visibility:hidden}.slab.on,.shade.on,.case.on{visibility:visible}
 .slab{--q:1;width:42em;height:91.2em;margin:-45.6em 0 0 -21em;font-size:calc(var(--u)*10);line-height:1;will-change:transform}
 .case{left:50%;top:50%;will-change:transform;pointer-events:none}
@@ -130,7 +136,7 @@ section{position:relative}
 .done .tip>:first-child{opacity:0;visibility:hidden}.done .tip .dn{transition-delay:.3s;opacity:1;visibility:inherit;transform:none}
 @keyframes dn{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
 .room{position:absolute;inset:0}.room img{position:absolute;max-width:none;opacity:0}.room img:first-child{opacity:1}#room img{will-change:opacity}
-#b-lamp::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,5,9,.8),rgba(4,5,9,.42) 24%,transparent 46%)}
+#b-lamp::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,5,9,.8) var(--xd),rgba(4,5,9,.42) calc(24% + var(--xd)),transparent calc(46% + var(--xd)))}
 #f-born::before{content:"";position:absolute;z-index:-1;inset:-90px 0 0;background:linear-gradient(0deg,#E0261B 52%,rgba(224,38,27,.86) 72%,rgba(224,38,27,0))}
 .work{display:grid;gap:16px;max-width:420px}
 .work h2{font:600 56px/56px var(--sans);letter-spacing:-.05em;margin-bottom:8px}
@@ -202,7 +208,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .ask{max-width:none;gap:16px}.ask .line{width:max(calc(46*var(--vw)),480px);max-width:680px;height:72px;padding:0 12px 0 28px}.ask .line input{font-size:26px}
 
 .work h2{font-size:112px;line-height:104px;margin-bottom:18px}.work{max-width:400px}
-#b-born .big{bottom:300px}#f-born::before{display:none}
+#f-born::before{display:none}
 #b-lamp::after{background:linear-gradient(75deg,rgba(4,5,9,.72),rgba(4,5,9,.3) 34%,transparent 56%)}
 #build{display:grid;grid-template-columns:1fr minmax(440px,calc(38*var(--vw)));align-items:center}
 .panel{grid-column:2;grid-template:none/1fr auto;gap:16px;padding:88px 48px 40px 0}
@@ -279,14 +285,14 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 @media(min-width:381px) and (max-width:419px){.cost strong.w{font-size:22px}}
 #brief{min-height:calc(var(--vh) + 2px)}
 /* п'ять кроків: на кожному слайді той самий ряд номерів, залитий номер = крок, який зараз на екрані */
-.step{display:grid;gap:4px}.step ol{list-style:none;display:flex;gap:12px;margin-bottom:8px}
+.step{display:grid;gap:4px}.step ol{list-style:none;display:flex;gap:12px;margin-top:12px}.step .say{min-height:var(--sayh,0px)}
 .step a{position:relative;display:block;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;font:600 15px/32px var(--sans);text-align:center;text-decoration:none;transition:background-color var(--fast),color var(--fast)}
 .step a::after{content:"";position:absolute;inset:-6px}
 .step [aria-current]{background:var(--sw);color:var(--sf);box-shadow:none}
 .step h3{font:600 17px/24px var(--sans);letter-spacing:-.012em}
 @media not all and (min-width:900px) and (min-aspect-ratio:1/1){.step{justify-items:center;text-align:center}}
-@media(max-height:640px) and (max-width:899px){.step{gap:2px}.step ol{margin-bottom:4px}.step a{width:28px;height:28px;line-height:28px;font-size:14px}}
-@media(min-width:900px) and (min-aspect-ratio:1/1){.step ol{margin-bottom:12px}.step a{width:40px;height:40px;line-height:40px;font-size:17px}.step h3{font-size:22px;line-height:28px}.step .say{min-height:72px;max-width:26em}.sb .big{bottom:calc(var(--bot) + var(--steph,160px) + 14px + .1em)}}
+@media(max-height:640px) and (max-width:899px){.step{gap:2px}.step ol{margin-top:8px}.step a{width:28px;height:28px;line-height:28px;font-size:14px}}
+@media(min-width:900px) and (min-aspect-ratio:1/1){.step ol{margin-top:20px}.step a{width:40px;height:40px;line-height:40px;font-size:17px}.step h3{font-size:22px;line-height:28px}.step .say{max-width:26em}.sb .big{bottom:calc(var(--lift,var(--bot)) + var(--steph,160px) + 14px + .1em)}}
 /* сторінки кроків 1, 4 і 5 у телефоні */
 .val{overflow:hidden}.val .t{overflow:hidden;text-overflow:ellipsis}
 .sw{border-radius:9em;background:color-mix(in srgb,var(--fg) 20%,var(--bg))}.sw>i{inset:0;border-radius:inherit;background:var(--ac)}.sw>b{left:.4em;top:.4em;width:2.4em;height:2.4em;border-radius:50%;background:var(--bg)}
@@ -313,7 +319,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 /* кнопки шириною за текстом */
 @media not all and (min-width:900px) and (min-aspect-ratio:1/1){#bnav{justify-content:center}.panel .buy{justify-self:center;padding:0 32px}}
 /* салют у сцені «показуємо світу» */
-.fest{position:absolute;inset:0;width:100%;height:100%;will-change:transform,opacity}
+.fest{position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--xd))}
 /* адмінка: окрема опція до лендінгу */
 .opt{display:inline-flex;align-items:center;gap:12px;min-height:44px;justify-self:start;align-self:flex-start;cursor:pointer;font:var(--t2)}.opt b{font-weight:600}
 .opt i{flex:none;position:relative;width:56px;height:32px;border-radius:999px;background:color-mix(in srgb,var(--lt) 26%,var(--dk));transition:background-color .25s}.opt i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--lt);transition:transform .25s var(--ease),background-color .25s}
@@ -438,10 +444,10 @@ html.kb-hi .home,.home.away,html.kb-hi .btop,#bq .kb-cut{opacity:0}#bq>*{transit
 /* шість карток: три й три, на комп'ютері висоту картинки бере висота вікна */
 @media(min-width:900px) and (min-aspect-ratio:1/1){.jt .jp{height:clamp(46px,50vh - 304px,110px);margin-bottom:5px}.jt .tile span{padding-bottom:7px}}
 @media(max-height:610px) and (max-width:899px){.jp{height:46px;margin-bottom:5px}.jt .tile span{padding-bottom:7px}}
-@media(max-width:350px){#brief[data-s="8"] #b-next{padding:0 20px}#brief[data-s="8"] #b-more{padding:0 18px}}
+@media(max-width:392px){#brief[data-s="8"] #b-next,#brief[data-s="8"] #b-more{padding:0 20px}}
 
 /* новий порядок: перший екран, під ним бриф, далі кроки з конструктором, переваги, роботи. бриф лежить поверх липкої сцени */
-#story>#brief{pointer-events:auto;z-index:5;box-shadow:0 -36px 0 var(--pa);transition:background-color .5s var(--ease),box-shadow .5s var(--ease)}
+#story>#brief{pointer-events:auto;z-index:5;box-shadow:0 -36px 0 var(--pa),0 var(--xd) 0 var(--pa);transition:background-color .5s var(--ease),box-shadow .5s var(--ease)}
 .start{justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border-radius:999px;background:var(--word);color:var(--field);font-size:17px;font-weight:600;letter-spacing:-.012em;text-decoration:none;transition:background-color var(--fast),color var(--fast),transform .25s var(--ease)}
 .start:active{transform:scale(.97)}.start .ic{width:24px;height:24px;transition:transform .3s var(--ease)}
 #askP:empty{display:none}#askP{font:var(--t2);font-weight:600}
@@ -452,7 +458,7 @@ html.kb-hi .home,.home.away,html.kb-hi .btop,#bq .kb-cut{opacity:0}#bq>*{transit
 #plus h2{padding:0 var(--side);font:600 min(calc(19*var(--vw)),120px)/.88 var(--sans);letter-spacing:-.06em;text-align:center;text-wrap:balance;margin-bottom:56px;will-change:opacity}
 .pp{position:sticky;top:var(--pt);height:calc(var(--vh) - var(--pt))}
 /* без overflow на картці: кругла маска над рухомим малюнком змушувала iPhone щокадру перемальовувати всю картку */
-.pl{position:absolute;left:0;right:0;bottom:0;top:calc(var(--i)*var(--tab));display:flex;flex-direction:column;background:var(--pc);color:var(--pk);--r:32px;border-radius:var(--r) var(--r) 0 0;transform-origin:50% 100%;will-change:transform;backface-visibility:hidden;box-shadow:0 -10px 30px rgba(0,0,0,.12)}
+.pl{position:absolute;left:0;right:0;bottom:0;top:calc(var(--i)*var(--tab));display:flex;flex-direction:column;background:var(--pc);color:var(--pk);--r:32px;border-radius:var(--r) var(--r) 0 0;transform-origin:50% 100%;will-change:transform;backface-visibility:hidden;box-shadow:0 -10px 30px rgba(0,0,0,.12),0 var(--xd) 0 var(--pc)}
 @supports(corner-shape:superellipse(2)){.pl{corner-shape:superellipse(2);border-radius:59px 59px 0 0}}
 .tab{position:absolute;left:var(--side);right:var(--side);top:0;line-height:var(--tab);text-align:center;overflow:hidden;text-overflow:ellipsis;font-size:17px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;opacity:0;transition:opacity .2s}.cov .tab{opacity:1}.cov .tx{opacity:0}
 .tx{transition:opacity .2s;padding:24px var(--side) 0;text-align:center;display:grid;gap:10px}
@@ -524,3 +530,7 @@ html.nos{scrollbar-gutter:stable}
 @supports(corner-shape:superellipse(2)){#sheet .pan{corner-shape:superellipse(2);border-radius:59px 59px 0 0}#sheet ul{corner-shape:superellipse(1.48);border-radius:32px}}
 @supports(corner-shape:superellipse(2)){@media(min-width:900px) and (min-aspect-ratio:1/1){#sheet .pan{border-radius:59px}}}
 @media(prefers-reduced-motion:reduce){#sheet .pan,#sheet .scr0{transition:none!important}}
+
+/* «хочу особливий»: у конверт лягає аркуш, а не телефон із готовим шаблоном */
+.pap{position:absolute;left:11%;right:11%;top:6%;height:80%;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(14,8,5,.12);will-change:transform}
+.pap::before{content:"";position:absolute;left:14%;top:16%;width:72%;height:52%;background:linear-gradient(#0E0805,#0E0805) 0 0/58% 8px no-repeat,linear-gradient(#c9cfd6,#c9cfd6) 0 28px/100% 6px no-repeat,linear-gradient(#c9cfd6,#c9cfd6) 0 46px/82% 6px no-repeat}

@@ -32,7 +32,7 @@ window.EXM = [
    "core.css",
    "js/barber.js",
    "js/c-UWI74HZ7.js",
-   "js/c-HGHNM4J4.js",
+   "js/c-WS3UAHBF.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js",
    "img/barber/plate.webp",
@@ -65,11 +65,11 @@ window.EXM = [
    "home.html",
    "core.css",
    "js/home.js",
-   "js/c-HGHNM4J4.js",
+   "js/c-WS3UAHBF.js",
    "js/c-PVGWEIAE.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js",
-   "js/c-T3DR5SWT.js",
+   "js/c-JJPSVQ2V.js",
    "js/c-PYO6QAZ4.js"
   ]
  },
@@ -101,7 +101,7 @@ window.EXM = [
    "psy.html",
    "core.css",
    "js/psy.js",
-   "js/c-HGHNM4J4.js",
+   "js/c-WS3UAHBF.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js",
    "js/c-SN6M7JM5.js",
@@ -140,7 +140,7 @@ window.EXM = [
    "core.css",
    "js/rest.js",
    "js/c-UWI74HZ7.js",
-   "js/c-HGHNM4J4.js",
+   "js/c-WS3UAHBF.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js"
   ],
@@ -190,7 +190,7 @@ window.EXM = [
    "remont.html",
    "core.css",
    "js/remont.js",
-   "js/c-HGHNM4J4.js",
+   "js/c-WS3UAHBF.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js"
   ],
@@ -237,7 +237,7 @@ window.EXM = [
    "kava.html",
    "core.css",
    "js/kava.js",
-   "js/c-HGHNM4J4.js",
+   "js/c-WS3UAHBF.js",
    "js/c-BPT7MQYE.js",
    "js/c-VHNSBD2M.js"
   ],
@@ -250,6 +250,50 @@ window.EXM = [
    "img/kava/l.webp",
    "img/kava/lm.webp",
    "img/kava/lj.webp"
+  ]
+ },
+ {
+  "k": "negoda",
+  "kind": "одяг",
+  "name": "Негода",
+  "mark": "<path d=\"M12 1.5C8.6 7 4.5 10.6 4.5 15a7.5 7.5 0 0 0 6.6 7.4V8.5h1.8v13.9a7.5 7.5 0 0 0 6.6-7.4c0-4.4-4.1-8-7.5-13.5z\"/>",
+  "h": "хай ллє",
+  "p": "дощовики для тих, хто не чекає під дахом",
+  "css": {
+   "fd": "Unbounded",
+   "fb": "Onest",
+   "fw": 800,
+   "ls": "-.055em",
+   "lh": 0.96,
+   "fs3": 0.82,
+   "fsl": 0.92,
+   "h": "clamp(40px,17.4vw,80px)",
+   "hd": "clamp(84px,8.8vw,156px)",
+   "ink": "#0f1d3d",
+   "paper": "#fffdf2",
+   "hc": "#0f1d3d",
+   "wall": "#6f93b3",
+   "ac": "#0f1d3d",
+   "on": "#fffdf2",
+   "deep": "#8fc6f1"
+  },
+  "pre": [
+   "negoda.html",
+   "core.css",
+   "js/negoda.js",
+   "js/c-WS3UAHBF.js",
+   "js/c-BPT7MQYE.js",
+   "js/c-VHNSBD2M.js"
+  ],
+  "l": [
+   "img/negoda/a.webp",
+   "img/negoda/b.webp",
+   "img/negoda/s.webp"
+  ],
+  "p2": [
+   "img/negoda/a.webp",
+   "img/negoda/b.webp",
+   "img/negoda/s.webp"
   ]
  }
 ];

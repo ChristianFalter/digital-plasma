@@ -261,7 +261,7 @@ const ico = k => `<svg class="gi" viewBox="0 0 24 24" style="--i:${IC[k][0]}" ar
 const ICS = { goal: ['bag', 'form', 'cal', 'bell'], have: ['logo', 'photo', 'text', 'globe', 'page', 'none'], adm: ['edit', 'cal', 'ask'], money: ['c1', 'c2', 'c3', 'gem', 'ask'], dom: ['globe', 'edit', 'cal'] }, WIC = { today: 'bolt', pay: 'card', proto: 'phone', talk: 'chat' };
 const rows = (n, l, c, multi, full) => `<div class="rows ${multi && !full ? 'chips' : ''}">${l.map((s, i) => `<label class="row"><input type="${multi ? 'checkbox' : 'radio'}" name="${n}" value="${i}" ${(multi ? c.includes(i) : c === i) ? 'checked' : ''}><span>${ico(ICS[n][i])}${s}</span></label>`).join('')}</div>`;
 /* куди пішов контакт: пошта = лист, решта = повідомлення */
-const sentTo = () => { const c = mail.trim(); return [/^\S+@\S+\.\S+$/.test(c) ? two('заявку надіслано. відповімо на', 'request sent. we will reply to') : /^[+\d][\d\s()-]+$/.test(c) ? two('заявку надіслано. напишемо вам на', 'request sent. we will write to') : two('заявку надіслано. напишемо в telegram', 'request sent. we will write on telegram'), c]; };
+const sentTo = () => { const c = mail.trim(); return [/^\S+@\S+\.\S+$/.test(c) ? (ST.mailed ? two('лист надіслано на', 'letter sent to') : two('заявку надіслано. відповімо на', 'request sent. we will reply to')) : /^[+\d][\d\s()-]+$/.test(c) ? two('заявку надіслано. напишемо вам на', 'request sent. we will write to') : two('заявку надіслано. напишемо в telegram', 'request sent. we will write on telegram'), c]; };
 /* на чому стоїть сайт людини */
 const typeNow = () => two(...KIND[B.pick]);
 /* контакт живе лише в пам'яті сторінки: у збережений стан не потрапляє */

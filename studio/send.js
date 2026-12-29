@@ -16,8 +16,9 @@ S.send = async (kind, data) => {
   try {
     /* text/plain: так браузер шле запит без попередньої перевірки, якої Apps Script не вміє */
     const r = await fetch(S.endpoint, { method: 'POST', body: JSON.stringify({ kind, id, data }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', signal: stop.signal });
-    if (!(await r.json()).ok) throw new Error('not saved');
-    if (kind === 'brief') { who = data.contact; put(); }
+    const j = await r.json(); if (!j.ok) throw new Error('not saved');
+    /* mailed: лист клієнтові справді пішов, лише тоді сторінка каже «лист надіслано» */
+    if (kind === 'brief') { S.mailed = j.mail === true; who = data.contact; put(); }
   } finally { clearTimeout(t); }
 };
 S.edits = d => S.send('edits', d); S.edits.pv = !!S.preview;

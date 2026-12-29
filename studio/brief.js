@@ -29,7 +29,7 @@ const ADM = [['ми самі, з адмінкою', 'we will, with an admin pane
 /* слова запитань. власник міняє їх в адмінці, новий рядок = перенос у заголовку */
 const BT = { b1h: ['як називається ваш бренд?', 'what is your brand called?'], b1p: ['оберіть справу й одразу побачите свій сайт. ще немає назви? просто йдіть далі.', 'pick your business and see your site right away. no name yet? just go on.'],
   b2h: ['яка у вас справа?', 'what is your business?'], b4h: ['що людина має зробити на сайті?', 'what should people do on the site?'],
-  b4p: ['можна обрати кілька.', 'choose as many as you like.'], b5h: ['що у вас уже є?', 'what do you already have?'], b5p: ['можна обрати кілька.', 'choose as many as you like.'], b6h: ['хто мінятиме тексти й ціни на сайті?', 'who will change texts and prices on the site?'], b6p: ['в адмінці це робиться без розробника, там же всі заявки.', 'with an admin panel you do it without a developer, and all requests are there too.'], b7h: ['який бюджет плануєте?', 'what budget do you have in mind?'], th: ['ось ваш сайт', 'here is your site'], tp: ['тексти, ціни й фото додасте потім.', 'you add your texts, prices and photos later.'], tn: ['ось найближчий', 'here is the closest'], to: ['або такий', 'or this one'] };
+  b4p: ['можна обрати кілька.', 'choose as many as you like.'], b5h: ['що у вас уже є?', 'what do you already have?'], b5p: ['можна обрати кілька.', 'choose as many as you like.'], b6h: ['хто мінятиме тексти й ціни на сайті?', 'who will change texts and prices on the site?'], b6p: ['в адмінці це робиться без розробника, там же всі заявки.', 'with an admin panel you do it without a developer, and all requests are there too.'], b7h: ['який бюджет плануєте?', 'what budget do you have in mind?'], th: ['це ваш сайт', 'this is your site'], tp: ['тексти, ціни й фото додасте потім.', 'you add your texts, prices and photos later.'], tn: ['це найближчий сайт', 'this is the closest site'] };
 const bt = k => t2(BT[k]).replace(/\n+/g, '<br>');
 const B = { step: 0, name: '', what: -1, own: '', job: -1, goal: -1, goals: [], have: [], adm: -1, money: -1, pick: 0, way: '', sent: false, special: false };
 /* дій на сайті може бути кілька: goals стоять у порядку вибору, головна кнопка бере першу. «купити» будь-де в наборі = магазин */
@@ -112,6 +112,8 @@ const closed = () => [0, 1, 2].map(j => `<i style="${bx(24, 24 + j * 296, 372, 2
 /* ---------- три телефони ---------- */
 const T = [0, 1, 2].map(i => { const e = document.createElement('div'); e.className = 'slab tr'; e.innerHTML = '<div class="ly scr"></div><div class="bez"></div><div class="ly shine"></div>'; stage.append(e); const p = new Phone(e); return { p, e, scr: e.firstChild, v: null, g: [0, 0, 1, 0, 0, 0, 1], kick: 0, kv: 0, spin: 0, sv: 0, st: 0, wait: 0, h: '' }; });
 const live = Object.assign(document.createElement('button'), { id: 'b-live', type: 'button', hidden: true }); stage.append(live); live.addEventListener('click', () => B.step === 6 ? admin(admD(), B.adm === 0 ? null : { t: two('хочу з адмінкою', 'I want it'), f: () => { B.adm = 0; draw(0); X.keep(B); } }, () => { draw(0); live.focus({ preventScroll: true }); }) : look1());
+/* темна кнопка зі світлим обідком: її видно і на світлому, і на темному прикладі. значок каже, що сайт відкриється на весь екран */
+const label = s => { if (live._s !== s) { live._s = s; live.innerHTML = s + '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>'; } };
 /* запитання про адмінку показує саму адмінку: на комп'ютері ціле вікно, на телефоні її верх на ширину екрана. замовлення в ній про справу людини */
 const desk = Object.assign(document.createElement('div'), { className: 'adb' }); desk.setAttribute('aria-hidden', 'true'); desk.inert = true; stage.append(desk);
 const admD = () => ({ k: B.pick, name: B.name.trim() || X.name() || EX[B.pick].name }), admin = (d, pay, back) => SITE.board(el => ADMV.live(el, d), two('показ', 'preview'), pay, back);
@@ -123,12 +125,12 @@ function table() {
   Object.assign(desk.style, { width: bw + 'px', height: bh + 'px', left: W3 / 2 + Z.x - bw / 2 + 'px', top: H3 / 2 + Z.y - (w ? bh / 2 : Z.h / 2) + 'px' }); return on6;
 }
 /* телефонів завжди три, хоч скільки буде шаблонів: SL = який шаблон у якому телефоні, F = телефон попереду.
-   поруч стоять сусідні шаблони; той, що йде за спину, міняє екран дорогою */
+   поруч вони стоять лише до вибору справи: на вході в бриф і на запитанні про справу, поки її не обрано. далі видно тільки обраний сайт */
 let SL = [0, 1, 2], F = 0; const NX = EX.length;
 const seat = () => { if (!B.step) return; const k = SL.indexOf(B.pick); if (k >= 0) F = k; SL[F] = B.pick; SL[(F + 1) % 3] = (B.pick + 1) % NX; SL[(F + 2) % 3] = (B.pick + NX - 1) % NX; };
 let U3 = .4, W3 = 1, H3 = 1, Z = null, part = 0, tilt = 0, on = false, ready = false;
 function paint(first) {
-  seat(); T.forEach((t, i) => { const h = face(SL[i]); if (h === t.h && !first) return; t.h = h; const old = t.scr.querySelectorAll('.pg'); t.scr.insertAdjacentHTML('beforeend', h); const e = t.scr.lastElementChild; e.style.transform = `translate3d(0,${i === F ? -part * 91.2 : 0}em,0)`; fitSet({ type: e }, U3); e.querySelectorAll('.t34.hd').forEach(() => {});
+  seat(); if (B.step === 2 && Z) aim(); T.forEach((t, i) => { if (i !== F && B.step && !t.g[6]) { if (first) t.h = ''; return; } /* телефон, якого не видно, нічого не вантажить */ const h = face(SL[i]); if (h === t.h && !first) return; t.h = h; const old = t.scr.querySelectorAll('.pg'); t.scr.insertAdjacentHTML('beforeend', h); const e = t.scr.lastElementChild; e.style.transform = `translate3d(0,${i === F ? -part * 91.2 : 0}em,0)`; fitSet({ type: e }, U3); e.querySelectorAll('.t34.hd').forEach(() => {});
     if (first || calm.matches || !old.length) { old.forEach(x => x.remove()); return; }
     /* нова версія екрана проявляється поверх старої, телефон ледь киває */
     old.forEach((x, j) => { if (j < old.length - 1) x.remove(); }); t.kv += 90; const o = old[old.length - 1]; e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: i * 70, fill: 'backwards', easing: 'ease-out' }).finished.then(() => o.remove()).catch(() => o.remove()); });
@@ -154,12 +156,12 @@ function place() {
 function aim() {
   seat(); const tb = table();
   if (B.step === 19) { post.aim(); return; }
-  const { w, h, x, y } = Z, sp = B.special && B.step > 8 /* особливий сайт: телефон стоїть тилом, готового шаблону на ньому немає */, solo = B.step > N + 1 || B.step > 2 && B.step < 8, wide = WIDE.matches, tiny = h < 96;
+  const { w, h, x, y } = Z, sp = B.special && B.step > 8 /* особливий сайт: телефон стоїть тилом, готового шаблону на ньому немає */, solo = B.step > 2 || B.step === 2 && B.job >= 0 /* після вибору справи на екрані лише її сайт */, solo1 = solo && ![2, 8, 11].includes(B.step), wide = WIDE.matches, tiny = h < 96;
   T.forEach((t, i) => { const d = (i - F + 4) % 3 - 1;
     if (!B.step) { const s = Math.min(h * (wide ? .86 : .97) / (BH * U3), w * (wide ? .36 : .56) / (BW * U3), .96), side = i - 1; t.g = [x + side * Math.min(w * (wide ? .31 : .36), BW * U3 * s * .92), y + (side ? h * .03 : 0), s * (side ? .82 : 1), 5, side ? side * -26 : -10, side * 5, 1]; t.z = side ? 1 : 3; }
-    else { const try1 = B.step === 8 || B.step === 11 && B.way === 'proto', s = Math.min(h * (wide ? .96 : .98) / (BH * U3), w * (wide ? .42 : .7) / (BW * U3), wide ? 1 : try1 ? 1.24 : 1.02) * (try1 ? wide ? .97 : .92 : 1), near = d === 0; t.g = [x + d * (wide ? Math.min(w * .31, BW * U3 * s * 1.02) : Math.max(w * .4, BW * U3 * s * .86)) * (solo ? 1.5 : 1), y - (try1 ? h * (wide ? .012 : .04) : 0), near ? s : s * .8, near ? 3 : 5, near ? (sp ? 206 : solo ? -14 : -7) : d * -30, 0, tb || solo && (!near || h < 64) || h < (sp ? 110 : 72) ? 0 : 1]; t.z = near ? 3 : 1; }
+    else { const try1 = B.step === 8 || B.step === 11 && B.way === 'proto', s = Math.min(h * (wide ? .96 : .98) / (BH * U3), w * (wide ? .42 : .7) / (BW * U3), wide ? 1 : try1 ? 1.24 : 1.02) * (try1 ? wide ? .97 : .92 : 1), near = d === 0; t.g = [x + d * (wide ? Math.min(w * .31, BW * U3 * s * 1.02) : Math.max(w * .4, BW * U3 * s * .86)) * (solo ? 1.5 : 1), y - (try1 ? h * (wide ? .012 : .04) : 0), near ? s : s * .8, near ? 3 : 5, near ? (sp ? 206 : solo1 ? -14 : -7) : d * -30, 0, tb || solo && (!near || h < 64) || h < (sp ? 110 : 72) ? 0 : 1]; t.z = near ? 3 : 1; }
     if (t._z !== t.z) { t._z = t.z; for (const e of [t.e, t.p.sh, t.p.cv]) e.style.zIndex = t.z; } });
-  if (tb) { live.hidden = false; live.textContent = two('поклацати адмінку', 'try the admin panel'); live.style.left = W3 / 2 + x + 'px'; live.style.top = parseFloat(desk.style.top) + parseFloat(desk.style.height) + 'px'; } else live.hidden = !(B.step === 8 || B.step === 11 && B.way === 'proto') || h < 200; if (!tb && !live.hidden) { live.textContent = two('поклацати сайт', 'try the site'); const g = T[F].g; live.style.left = W3 / 2 + g[0] + 'px'; live.style.top = H3 / 2 + g[1] + BH * U3 * g[2] / 2 + (WIDE.matches ? 6 : 0) + 'px'; }
+  if (tb) { live.hidden = false; label(two('подивитись адмінку', 'see the admin panel')); live.style.left = W3 / 2 + x + 'px'; live.style.top = parseFloat(desk.style.top) + parseFloat(desk.style.height) + 'px'; } else live.hidden = !(B.step === 8 || B.step === 11 && B.way === 'proto') || h < 200; if (!tb && !live.hidden) { label(two('подивитись сайт', 'see the site')); const g = T[F].g; live.style.left = W3 / 2 + g[0] + 'px'; live.style.top = H3 / 2 + g[1] + BH * U3 * g[2] / 2 + (WIDE.matches ? 6 : 0) + 'px'; }
   if (!T[0].v || calm.matches) T.forEach(t => { t.v = [...t.g]; }); X.wake();
 }
 function spinAll() { if (!calm.matches) T.forEach((t, i) => { t.wait = .05 + ((i - F + 4) % 3) * .12; t.st += 360; }); }
@@ -265,9 +267,8 @@ const typeNow = () => two(...KIND[B.pick]);
 /* контакт живе лише в пам'яті сторінки: у збережений стан не потрапляє */
 let mail = '', typing = false;
 /* крок із сайтом: чи він саме про справу людини. якщо ні, кажемо це прямо */
-const tpl = () => { const k = KIND[B.pick], j = job(), first = B.pick === near(), ours1 = two('сцену зробимо під вас.', 'we make the scene for you.');
-  return exact() ? [bt('th'), bt('tp')] : first ? [bt('tn'), two(`готового сайту для ${j ? j.gUk : 'вашої справи'} ще немає. це сайт ${k[2]}, а ${ours1}`, `there is no ready site for ${j ? j.gEn : 'your business'} yet. this one is for ${k[1]}, and ${ours1}`)]
-    : [bt('to'), two(`це сайт ${k[2]}. подобається, як він рухається? беріть, ${ours1}`, `this site is for ${k[1]}. like how it moves? take it, ${ours1}`)]; };
+const tpl = () => { const k = KIND[B.pick], j = job(), ours1 = two('сцену зробимо під вас.', 'we make the scene for you.');
+  return exact() ? [bt('th'), bt('tp'), true] : [bt('tn'), two(`готового сайту для ${j ? j.gUk : 'вашої справи'} ще немає. це сайт ${k[2]}, а ${ours1}`, `there is no ready site for ${j ? j.gEn : 'your business'} yet. this one is for ${k[1]}, and ${ours1}`)]; };
 const VIEW = {
   0: () => H(bt('b1h'), bt('b1p')) + line('b-name', typing ? B.name : B.name = X.name(), two('назва бренду', 'brand name'), 'maxlength="40" autocapitalize="off" enterkeyhint="next"'),
   2: () => H(bt('b2h')) + `<div class="tiles jt">${CARDS.map(i => [JOBS[i], i]).map(([c, i]) => c.own ? `<label class="tile"><input type="radio" name="job" value="${i}" ${B.job === i ? 'checked' : ''}><span><i class="jp jp${c.t}" style="background-image:url(${IMG('ex-' + EX[c.t].k + 0)})"></i>${two(c.uk, c.en)}</span></label>` : '').join('')}</div><div class="rows chips">${JOBS.map((c, i) => c.own ? '' : `<label class="row"><input type="radio" name="job" value="${i}" ${B.job === i ? 'checked' : ''}><span>${two(c.uk, c.en)}</span></label>`).join('')}</div>` + line('b-own', B.own, two('або своїми словами', 'or in your own words'), 'maxlength="60" autocapitalize="off" enterkeyhint="next"'),
@@ -277,7 +278,7 @@ const VIEW = {
   7: () => H(bt('b7h')) + rows('money', MONEY.map(t2), B.money),
   8: () => { const t = tpl(); return `<h2 tabindex="-1">${t[0]}</h2><p id="b-why" role="status">${t[1]}</p>`; },
   9: () => H(two('куди вам написати?', 'where can we write to you?'), B.special ? two('зробимо сайт саме під вас, без готового шаблону. лишіть контакт, і ми напишемо.', 'we will make the site just for you, with no ready template. leave a contact and we will write to you.') : two('контакт потрібен, щоб надіслати вам прототип або відповідь. з чого почати, оберете далі.', 'we need a contact to send you the prototype or a reply. next you choose how to begin.')) + line('b-mail', mail, two('email або telegram', 'email or telegram'), 'autocapitalize="none" enterkeyhint="send"') + `<p class="note">${pv() || two('ми отримаємо ваш контакт і відповіді з брифу.', 'we will get your contact and your answers from the brief.')}</p>`,
-  10: () => B.special ? H(two('дякуємо!', 'thank you!'), two('напишемо вам і разом вирішимо, яким буде ваш особливий сайт.', 'we will write to you and work out your special site together.')) + `${pv() && `<p class="note">${pv()}</p>`}` : H(two('дякуємо! що далі?', 'thank you! what’s next?'), why()) + `<div class="ways">${ways().map(w => `<button type="button" class="way" data-way="${w[0]}">${ico(WIC[w[0]])}<b>${w[1]}</b><small>${w[2]}</small><svg class="ic" aria-hidden="true"><use href="#arr"/></svg></button>`).join('')}</div>`,
+  10: () => B.special ? H(two('дякуємо!', 'thank you!'), two('напишемо вам і разом вирішимо, яким буде ваш індивідуальний дизайн.', 'we will write to you and work out your custom design together.')) + `${pv() && `<p class="note">${pv()}</p>`}` : H(two('дякуємо! що далі?', 'thank you! what’s next?'), why()) + `<div class="ways">${ways().map(w => `<button type="button" class="way" data-way="${w[0]}">${ico(WIC[w[0]])}<b>${w[1]}</b><small>${w[2]}</small><svg class="ic" aria-hidden="true"><use href="#arr"/></svg></button>`).join('')}</div>`,
   11: () => B.way === 'pay' ? H(two('замовити старт', 'order the start')) + `<dl class="sum">${[...(extra() ? [[two(TYPES[0].uk, TYPES[0].en), cost(0, 1, true)], [two('адмінка', 'admin panel'), O.admN ? '$' + O.admN : two('ціна окремо', 'priced separately')], ...(O.admN ? [[two('разом', 'total'), cost(0)]] : [])] : [[two('сайт', 'site'), two(TYPES[kind()].uk, TYPES[kind()].en)], [two('ціна', 'price'), cost(kind())]]), ...(B.goals.length > 1 ? [[two('на сайті', 'on the site'), B.goals.map(g => two(GOALS[g].uk, GOALS[g].en)).join(', ')]] : []), [two('за основу', 'based on'), typeNow()], [two(`аванс ${O.part}%`, `deposit, ${O.part}%`), cost(kind(), adv())]].map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><p class="note" id="b-note" role="status">${(S.ord === sig() ? two('замовлення надіслано. рахунок на аванс прийде на ваш контакт.', 'the order is sent. the invoice for the deposit will come to your contact.') : two('зараз нічого не списується: рахунок на аванс надішлемо на ваш контакт, решту сплачуєте потім.', 'nothing is charged now: we will send the invoice for the deposit to your contact, the rest you pay later.')) + (pv() && ' ' + pv())}</p>`
     : B.way === 'proto' ? H(two('так виглядатиме прототип', 'this is how the prototype will look'), two('запит надіслано. ми зробимо прототип і надішлемо особисте посилання: перший екран і один розділ живі, решта відкриється після старту.', 'the request is sent. we will make the prototype and send you a personal link: the first screen and one section are live, the rest opens once we start.') + (pv() && ' ' + pv()))
     : H(two('напишемо вам', 'we will write to you'), two('запит надіслано. відповімо на запитання там, де ви лишили контакт.', 'the request is sent. we will answer your questions at the contact you left.') + (pv() && ' ' + pv())),
@@ -285,7 +286,7 @@ const VIEW = {
   13: () => H(two('що показати на сайті?', 'what should the site show?'), two('натисніть на картинку, щоб приміряти своє фото. воно лишається у вашому браузері, оригінали попросимо окремо.', 'tap a picture to try your own photo. it stays in your browser, we will ask for the originals separately.')) + `<div class="rows">${[0, 1, 2].map(j => `<div class="good">${phV(j)}${own('n' + j, itn(j), two('назва', 'name'), 'maxlength="28"')}${own('p' + j, itp(j), two('ціна, ₴', 'price, ₴'), 'maxlength="14"')}</div>`).join('')}</div>`,
   14: () => H(two('як із вами зв’язатися?', 'how can people reach you?'), two('це побачать відвідувачі сайту. можна пропустити.', 'visitors of the site will see this. you can skip it.')) + reachV(),
   15: () => H(two('яка адреса в сайту?', 'what address will the site have?'), two('входити нікуди не треба: домен підключимо після оплати й запишемо на вас.', 'no sign-ins needed: we connect the domain after the payment and register it to you.')) + domV(),
-  16: () => H(two('ваш сайт готовий', 'your site is ready'), S.seen ? two('щось не так? поверніться назад і змініть.', 'something is off? go back and change it.') : two('відкрийте його на весь екран і поклацайте, як звичайний відвідувач.', 'open it full screen and click around like any visitor.') + (exact() ? '' : ' ' + ours())) + (S.seen ? again() : '') + '',
+  16: () => H(two('ваш сайт готовий', 'your site is ready'), S.seen ? two('щось не так? поверніться назад і змініть.', 'something is off? go back and change it.') : two('відкрийте його на весь екран і подивіться, як звичайний відвідувач.', 'open it full screen and look around like any visitor.') + (exact() ? '' : ' ' + ours())) + (S.seen ? again() : '') + '',
   17: () => H(two('зробіть сайт своїм', 'make the site yours')) + `<dl class="sum">${[[two('сайт', 'site'), two('лендінг', 'landing page')], [two('за основу', 'based on'), typeNow()], ...(site() ? [[two('адреса', 'address'), esc(site())]] : []), ...(S.dom === 1 ? [[two('новий домен', 'new domain'), two('ціна окремо', 'priced separately')]] : []), ...(extra() ? [[two('адмінка', 'admin panel'), O.admN ? '$' + O.admN : two('ціна окремо', 'priced separately')]] : []), [two('до оплати', 'to pay'), full()]].map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>` + (todo().length ? `<p id="b-todo">${two('решту зробимо разом: ', 'we will do the rest together: ')}${todo().map(k => two(...MORE[k].n)).join(', ')}.</p>` : '') + again() + `<p class="note">${two('зараз нічого не списується: рахунок надішлемо на ваш контакт.', 'nothing is charged now: we will send the invoice to your contact.') + (pv() && ' ' + pv())}</p>`,
   19: () => { const [h, to] = sentTo(), px = Math.max(15, Math.min(WIDE.matches ? 48 : 34, (WIDE.matches ? Math.max(440, W3 * .36) : W3 - 48) / (to.length * .58))); return `<h2 tabindex="-1" role="status">${h} <span class="adr" style="font-size:${px.toFixed(1)}px">${esc(to)}</span></h2>${pv() && `<p class="note">${pv()}</p>`}`; },
   /* після замовлення: це кінець шляху, назад у кроки не ведемо. чого бракує, людина може додати просто тут, або не додавати */
@@ -312,7 +313,7 @@ function saveMore() { const k = S.open; if (!k || !MORE[k].ok()) return; if (bus
   ST.send('more', { what: k, value: k === 'url' && S.dom === 2 ? { dom: 2, url: '' } : v }).then(() => true, () => false).then(y => { busy = false; if (B.step !== at) return; if (!y) { if (!m.isConnected) draw(0); const m1 = q.querySelector('.mb'), e1 = m1.querySelector('.sv'), er1 = m1.querySelector('.er'); m1.inert = false; e1.disabled = false; e1.textContent = two('зберегти', 'save'); er1.textContent = two('не збереглося. спробуйте ще раз або напишіть нам: ', 'it was not saved. try again or write to us: ') + ST.links[0][3]; er1.hidden = false; X.sized(); place(); return; }
     if (!B.ok.includes(k)) B.ok.push(k); if (k === 'name') X.setName(B.name.trim()); unfold(null); paint(); X.keep(B); q.querySelector(`[data-more="${k}"]`)?.focus({ preventScroll: true }); }); }
 const thumb = j => (S.it[j].img || dish(j) ? `<i class="fo" style="${S.it[j].img ? `background-image:url(${S.it[j].img})` : dish(j)}"></i>` : `<i class="ob o-${C(cat()).k}${j}"><i class="os"></i><i class="oc"></i></i>`) + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
-const again = () => `<div class="ways"><button type="button" class="way lite" data-way="look">${ico('phone')}<b>${two('ще раз поклацати сайт', 'click through the site again')}</b><svg class="ic" aria-hidden="true"><use href="#arr"/></svg></button></div>`;
+const again = () => `<div class="ways"><button type="button" class="way lite" data-way="look">${ico('phone')}<b>${two('ще раз подивитись сайт', 'see the site again')}</b><svg class="ic" aria-hidden="true"><use href="#arr"/></svg></button></div>`;
 /* що людина пропустила: зробимо разом після замовлення */
 const todo = () => Object.keys(MORE).filter(k => MORE[k].need());
 const mine = () => go(17);
@@ -331,7 +332,12 @@ async function bake(j) {
 function look1() {
   const mineAll = B.step > 11, d = { name: B.name.trim(), say: (S.say ?? B.own).trim(), home: cat() === 4, client: { name: B.name.trim(), contact: mail.trim() } }; if (mineAll) { S.seen = true; d.about = S.about.trim(); d.reach = [S.tel, S.mail, S.ig].map(x => x.trim()).filter(Boolean); d.title = what(); }
   clearTimeout(reelT);
-  SITE.open(EX[B.pick], mineAll ? two('перегляд', 'preview') : two('приклад', 'example'), mineAll ? Promise.all([0, 1, 2].filter(j => itn(j).trim()).map(async j => ({ n: itn(j).trim(), p: itp(j).trim(), im: await bake(j) }))).then(items => ({ ...d, items })) : Promise.resolve(d), mineAll ? { t: two('зробити своїм', 'make it mine'), f: mine } : B.step === 8 ? { t: two('хочу такий', 'I want this'), f: next } : null, () => { draw(0); play(); (mineAll ? $('b-next') : $('b-live')).focus({ preventScroll: true }); });
+  SITE.open(EX[B.pick], mineAll ? two('перегляд', 'preview') : two('приклад', 'example'), mineAll ? Promise.all([0, 1, 2].filter(j => itn(j).trim()).map(async j => ({ n: itn(j).trim(), p: itp(j).trim(), im: await bake(j) }))).then(items => ({ ...d, items })) : Promise.resolve(d), mineAll ? { t: two('зробити своїм', 'make it mine'), f: mine } : B.step === 8 ? { t: t2(NEXT[8]), f: next } : null, () => { draw(0); play(); (mineAll ? $('b-next') : $('b-live')).focus({ preventScroll: true }); });
+}
+/* після вибору справи сайт займає весь екран, ніби людина вже на ньому. під ним заголовок і три кнопки; крок 8 у самому брифі лишається під ним як запасний вигляд */
+function own8() {
+  clearTimeout(reelT); if (!on || !HTMLDialogElement.prototype.showModal) return;
+  SITE.mine(EX[B.pick], tpl(), Promise.resolve({ name: B.name.trim(), say: (S.say ?? B.own).trim(), home: cat() === 4, client: { name: B.name.trim(), contact: mail.trim() } }), [{ t: two('назад', 'back'), f: () => go(2, -1) }, { t: t2(NEXT[8]), f: next }, { t: $('b-more').textContent, f: () => $('b-more').click() }]);
 }
 /* фото зменшуємо просто тут, у браузері. нікуди не надсилаємо */
 function photo(j, f) {
@@ -343,7 +349,7 @@ function photo(j, f) {
 function ways() {
   const pay = ['pay', two('замовити старт', 'order the start'), two(`рахунок на ${O.part}%, і ми починаємо`, `an invoice for ${O.part}%, and we begin`)], pr = ['proto', two('отримати прототип', 'get a prototype'), two('живий сайт, безкоштовно', 'a live site, free of charge')], tk = ['talk', two('поговорити', 'talk to us'), two('відповімо на ваші запитання', 'we will answer your questions')];
   /* лендінг людина може зібрати сама до кінця: її сайт замінює прототип */
-  const td = ['today', two('зробити сайт сьогодні', 'make the site today'), two('додаєте своє, клацаєте сайт, лишається оплата', 'add your own, click through the site, then only pay')];
+  const td = ['today', two('зробити сайт сьогодні', 'make the site today'), two('додаєте своє, дивитесь сайт, лишається оплата', 'add your own, look at the site, then only pay')];
   return B.money === 0 ? [tk, ['today', td[1], two(`якщо ціна ${full()} вам підходить`, `if the price of ${full()} works for you`)]] : B.money === 3 ? [tk, pr] : kind() ? [pay, pr, tk] : [td, tk];
 }
 const base = () => two(`лендінг коштує ${cost(0, 1, true)}`, `a landing page is ${cost(0, 1, true)}`) + more();
@@ -353,7 +359,7 @@ function why() {
   if (buy() && B.money === 1) return two(`за цей бюджет почнемо з лендінгу за ${cost(0, 1, true)}${more()}. магазин коштує ${cost(1)}.`, `with this budget we start with a landing page for ${cost(0, 1, true)}${more()}. a store is ${cost(1)}.`);
   return deal() + '.';
 }
-const NEXT = { 8: ['хочу такий', 'I want this'], 9: ['надіслати', 'send'], 15: ['зібрати сайт', 'build the site'], 17: ['замовити', 'order'] };
+const NEXT = { 8: ['хочу цей сайт', 'i want this site'], 9: ['надіслати', 'send'], 15: ['зібрати сайт', 'build the site'], 17: ['замовити', 'order'] };
 /* «хочу такий» у конструкторі: вибраний тип сайту й адмінка одразу позначені в брифі, доки людина сама не відповіла інакше */
 const pre = {};
 function take({ type, adm }) {
@@ -376,7 +382,7 @@ function draw(focus) {
   q.querySelector('h2').focus({ preventScroll: true }); X.align();
 }
 /* запитання, вимкнені в адмінці, пропускаємо в обидва боки */
-function go(s, d = 1) { if (s > 2) fetch1(B.pick); if (s === 4 || s === 5) ADMV.warm(B.pick); while (s === 1 || s > 0 && s <= N && O['q' + s] === false) s += d < 0 ? -1 : 1; post.end(); document.activeElement?.blur?.(); B.step = s; if (s !== 8) scrollTo3(s === 13 || s === 14 ? 1 : 0); X.keep(B); draw(d); paint(); play(2600); }
+function go(s, d = 1) { if (s > 2) fetch1(B.pick); if (s === 4 || s === 5) ADMV.warm(B.pick); while (s === 1 || s > 0 && s <= N && O['q' + s] === false) s += d < 0 ? -1 : 1; post.end(); document.activeElement?.blur?.(); B.step = s; if (s !== 8) scrollTo3(s === 13 || s === 14 ? 1 : 0); X.keep(B); draw(d); paint(); play(2600); if (s === 8) own8(); }
 /* назва необов'язкова: без неї макети стоять із «ваш бренд» */
 const need = { 2: () => cat() >= 0, 4: () => B.goals.length, 5: () => B.have.length, 6: () => B.adm >= 0, 7: () => B.money >= 0 };
 /* помилка стоїть окремим рядком над кнопками й нічого не накриває */
@@ -384,7 +390,7 @@ function warn(s) { const e = $('b-miss'); if (e.textContent === s) return; e.tex
 function next() {
   const s = B.step; if (need[s] && !need[s]()) { warn(two('оберіть варіант', 'choose an option')); return; }
   if (s === 0) X.setName(B.name.trim());
-  if (s === 2) { B.pick = near(); go(8); spinAll(); return; }
+  if (s === 2) { B.pick = near(); go(8); return; }
   if (s === N) { X.setType(kind()); X.setAdm(extra()); go(9); return; }
   /* хто вже лишив контакт, бачить його в полі й може виправити. лист летить ще раз, лише якщо контакт змінився */
   /* шаблон уже знає головну дію: магазин продає, майстер і психолог записують. людина міняє це на наступному кроці */
@@ -399,7 +405,7 @@ function next() {
 }
 form.addEventListener('submit', e => { e.preventDefault(); next(); });
 $('b-back').addEventListener('click', () => { const s = B.step; go(s === 12 ? 10 : s === 9 ? (B.special ? 8 : 7) : s === 4 ? 8 : s - 1, -1); });
-/* «хочу особливий»: без шаблону, решти запитань і оплати, одразу до контакту. інші приклади гортаються пальцем або дотиком до сусіднього телефона */
+/* «індивідуальний дизайн»: без шаблону, решти запитань і оплати, одразу до контакту. */
 $('b-more').addEventListener('click', () => { B.special = true; go(9); });
 $('b-edit').addEventListener('click', () => go(B.step > 11 ? 12 : 0, -1));
 /* кнопка є лише для тих, хто вимкнув рух у системі: сам сайт у них не гортається */
@@ -423,14 +429,12 @@ q.addEventListener('input', e => { const i = e.target, v = +i.value; if (i.type 
   else if (i.name === 'have') { const none = HAVE.length - 1; B.have = i.checked ? (v === none ? [none] : [...B.have.filter(x => x !== none), v]) : B.have.filter(x => x !== v); q.querySelectorAll('input').forEach((x, j) => x.checked = B.have.includes(j)); }
   else if (i.name) { B[i.name] = v; delete pre[i.name]; if (i.name === 'job') { B.what = JOBS[v].cat; S.it = [{}, {}, {}]; S.say = null; if (B.own.trim()) was = B.own; B.own = ''; $('b-own').value = ''; ownLook(); B.pick = near(); fetch1(B.pick); paint(); aim(); } }
   X.keep(B); });
-let laterT = 0;
-function pick(i) { scrollTo3(0); B.pick = i; clearTimeout(laterT); laterT = setTimeout(paint, 80); /* екран дальнього телефона міняємо вже на ходу */ fetch1(i); const [h, p] = tpl(); q.querySelector('h2').textContent = h; $('b-why').textContent = p; X.sized(); place(); X.keep(B); play(2100); }
-/* телефони можна гортати пальцем убік, а дотик до середнього гортає сам сайт */
+/* дотик до телефона гортає сам сайт, пальцем телефон можна повернути */
 stage.addEventListener('pointerdown', e => { if (!reel() || e.target === live) return; clearTimeout(reelT); hold = { x: e.clientX, d: 0 }; X.wake(); });
 addEventListener('pointermove', e => { if (hold) { hold.d = e.clientX - hold.x; X.wake(); } }, { passive: true });
-addEventListener('pointerup', e => { if (!hold) return; const d = hold.d; hold = null; X.wake(); if (B.step !== 8) { if (Math.abs(d) < 8) roll(); else play(); return; } if (Math.abs(d) > 36) pick((B.pick + (d < 0 ? 1 : NX - 1)) % NX); else if (Math.abs(d) < 8) { const c = Z.x + W3 / 2 + sec.getBoundingClientRect().left, w = BW * U3 * T[F].g[2] / 2; if (e.clientX > c + w) pick((B.pick + 1) % NX); else if (e.clientX < c - w) pick((B.pick + NX - 1) % NX); else roll(); } else play(); });
+addEventListener('pointerup', e => { if (!hold) return; const d = hold.d; hold = null; X.wake(); if (Math.abs(d) < 8) roll(); else play(); });
 for (const k of ['pointercancel', 'blur']) addEventListener(k, () => { if (hold) play(2300); hold = null; X.wake(); });
 
 let said = false;
-return { warm: i => T[i].p.init(), hello: () => { if (!said) { said = true; if (!B.step) spinAll(); } }, fresh: () => { if (B.step || !ready || typing) return; const f = $('b-name'); if (f && f !== document.activeElement) f.value = B.name = X.name(); paint(); }, admin, edit: { bt: BT, jobs: JOBS, goals: GOALS, have: HAVE, adm: ADM, money: MONEY }, peek: s => { B.step = s; draw(0); paint(); }, col: () => B.step ? '#E6EBF0' : O.in1, tick, state: () => B, kept: () => ({ mail, S: { ...S, open: null, it: S.it.map(g => ({ n: g.n, p: g.p })) } }), load: (d, x) => { if (!d) return; if (x) { Object.assign(S, x.S); mail = x.mail; } if (d.adm === undefined && d.step > 5) d = { ...d, step: d.step > 6 ? d.step + 1 : 6 }; Object.assign(B, d); if (!d.goals) goals(d.goal >= 0 ? [d.goal] : []); if (B.what >= 0 && !job()) B.job = [6, 7, 9, 8, 2, 5][B.what] ?? -1; if (B.what >= 0) B.own = ''; if (B.step === 3) B.step = 2; if (B.step === 18 && B.left) ; else if (B.step > 11 || B.step === 11 && B.way === 'pay' && !kind()) B.step = 10; if (B.step === 1) B.step = 0; }, show: v => { if (on === v) return; on = v; if (v) { heat(); play(); } else { clearTimeout(reelT); if (part) scrollTo3(0); } }, resize: () => { ready = false; draw(0); }, start: set => { if (set) take(set); } };
+return { warm: i => T[i].p.init(), hello: () => { if (!said) { said = true; if (!B.step) spinAll(); } }, fresh: () => { if (B.step || !ready || typing) return; const f = $('b-name'); if (f && f !== document.activeElement) f.value = B.name = X.name(); paint(); }, admin, edit: { bt: BT, jobs: JOBS, goals: GOALS, have: HAVE, adm: ADM, money: MONEY }, peek: s => { B.step = s; draw(0); paint(); }, col: () => B.step ? '#E6EBF0' : O.in1, tick, state: () => B, kept: () => ({ mail, S: { ...S, open: null, it: S.it.map(g => ({ n: g.n, p: g.p })) } }), load: (d, x) => { if (!d) return; if (x) { Object.assign(S, x.S); mail = x.mail; } if (d.adm === undefined && d.step > 5) d = { ...d, step: d.step > 6 ? d.step + 1 : 6 }; Object.assign(B, d); if (!d.goals) goals(d.goal >= 0 ? [d.goal] : []); if (B.what >= 0 && !job()) B.job = [6, 7, 9, 8, 2, 5][B.what] ?? -1; if (B.what >= 0) B.own = ''; if (B.step === 3 || B.step === 8) B.step = 2; if (B.step === 18 && B.left) ; else if (B.step > 11 || B.step === 11 && B.way === 'pay' && !kind()) B.step = 10; if (B.step === 1) B.step = 0; }, show: v => { if (on === v) return; on = v; if (v) { heat(); play(); } else { clearTimeout(reelT); if (part) scrollTo3(0); } }, resize: () => { ready = false; draw(0); }, start: set => { if (set) take(set); } };
 };

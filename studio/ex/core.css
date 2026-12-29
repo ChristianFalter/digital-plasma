@@ -178,4 +178,10 @@ font:400 18px/1.4 var(--fb,Onest),system-ui,sans-serif;color:var(--ink);-webkit-
 .bg #ph{position:absolute!important}
 .nd .pin{cursor:auto;touch-action:auto;-webkit-user-select:auto;user-select:auto}
 .hi{cursor:pointer;-webkit-tap-highlight-color:transparent}.hi rect{fill:transparent}@media(hover:hover){.hi .hv{transition:fill .2s}.hi:hover .hv{fill:color-mix(in srgb,var(--on) 12%,transparent)}}.hi:active .hv{fill:color-mix(in srgb,var(--on) 18%,transparent)}
+/* знак «гортай вниз» на першому екрані: ходить угору-вниз, стоїть в одному рядку з головною кнопкою, на комп'ютері посередині */
+.ct{align-items:center}.ct .bt{padding:0 clamp(16px,6.2vw,24px)}.tp .sd{flex:none;width:44px;height:44px;margin-right:auto;padding:0;display:grid;place-items:center;border:0;border-radius:min(22px,var(--rb,22px));background:var(--sdb,var(--paper));color:var(--sdc,var(--ink));cursor:pointer;pointer-events:auto;transition:opacity .25s,visibility .25s;animation:sd 1.8s ease-in-out infinite}.sd svg{width:24px;height:24px}.tp .sd.off{opacity:0;visibility:hidden;animation-play-state:paused}
+@keyframes sd{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
+@media(min-width:900px) and (min-aspect-ratio:1/1){.tp .sd{position:absolute;left:50%;margin:0 0 0 -22px}}
+@media(max-width:340px){.ct .bt{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){.tp .sd{animation:none}}
 html,body{margin:0;overflow-x:clip}

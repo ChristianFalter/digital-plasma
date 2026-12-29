@@ -354,12 +354,24 @@ html.nos{overflow:hidden}
 /* поки сайт вантажиться, на телефоні вже видно його перший екран */
 @media(max-aspect-ratio:4/5){#sitev .xf{background:var(--wall) var(--shot) 50% 100%/cover}}#sitev .fm.ph .xf{background:var(--wall) var(--shot) 50% 100%/cover}
 @media(min-width:760px){#sitev .dv{display:flex}#sitev .vb .ad{display:none}#sitev .fm.ph{padding:8px 0 24px}#sitev .fm.ph .xf{width:393px;height:min(100%,852px);border-radius:44px}}
+/* «це ваш сайт»: сайт від краю до краю, під ним світла смуга з нашими кнопками. кути сайту внизу круглі: їх малює смуга, бо маска над рухомою сценою гальмує iPhone */
+#sitev.own{background:#E6EBF0;color:#0E0805}#sitev.own::backdrop{background:#E6EBF0}
+#sitev .un{flex:none;position:relative;display:grid;gap:12px;padding:12px var(--side) max(16px,env(safe-area-inset-bottom,0px));text-align:center}
+#sitev .un::before,#sitev .un::after{content:"";position:absolute;bottom:calc(100% - .5px);left:0;width:24px;height:24px;pointer-events:none;background:radial-gradient(circle 24px at 24px 0,transparent 23.5px,#E6EBF0 24px)}#sitev .un::after{left:auto;right:0;transform:scaleX(-1)}
+#sitev .tt h2{font:600 24px/28px var(--sans);letter-spacing:-.04em}#sitev .tt p{margin-top:2px;font:400 15px/20px var(--sans);letter-spacing:-.005em;text-wrap:balance}
+#sitev .ac{display:grid;grid-template-columns:auto 1fr auto;gap:8px}#sitev .ac button{height:56px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#0E0805;font:600 17px/19px var(--sans);letter-spacing:-.015em;text-wrap:balance;cursor:pointer;transition:transform .25s var(--ease)}#sitev .ac button:active{transform:scale(.97)}#sitev .ac .yes{background:#0E0805;color:#fff;padding:0 12px}#sitev .ac .sp{width:min-content;font-size:15px;line-height:17px;padding:0 16px}#sitev .ac button:focus-visible{outline:2px solid #0E0805;outline-offset:3px}
+@media(max-width:400px){#sitev .ac{gap:6px}#sitev .ac button{padding:0 14px;font-size:16px}#sitev .ac .yes{padding:0 6px}#sitev .ac .sp{padding:0 12px;font-size:14px}}
+@media(max-width:350px){#sitev .ac button{padding:0 11px;font-size:15px}#sitev .ac .sp{padding:0 10px;font-size:13px}}
+@media(max-height:640px){#sitev .un{padding-top:10px;gap:8px}#sitev .tt h2{font-size:22px;line-height:24px}#sitev .tt.ex p{display:none}}
+#sitev.own[open] .fm{animation:own .5s var(--ease)}#sitev.own[open] .un{animation:own2 .4s .12s var(--ease) backwards}@keyframes own{from{opacity:0;transform:scale(.94)}}@keyframes own2{from{opacity:0;transform:translate3d(0,24px,0)}}@media(prefers-reduced-motion:reduce){#sitev.own[open] .fm,#sitev.own[open] .un{animation:none}}
+@media(min-width:760px){#sitev .un{grid-template-columns:1fr auto;align-items:center;text-align:left;padding:16px var(--side)}#sitev .un .dv{display:none}#sitev .ac{grid-template-columns:auto auto auto}#sitev .ac button,#sitev .ac .yes,#sitev .ac .sp{width:auto;padding:0 28px;font-size:17px}#sitev.own .fm.ph{background:#cfd6de}}
+@media(min-width:1180px){#sitev .un{grid-template-columns:1fr auto 1fr}#sitev .un .dv{display:flex;position:static;transform:none;--lt:#0E0805;--dk:#E6EBF0}#sitev .ac{justify-self:end}}
 /* готові сайти в телефонах брифу: знімок, а назва й фраза живі. розміри в em телефона */
 .ex .exn{position:absolute;left:6%;right:6%;top:8.75%;transform:translateY(-50%);display:flex;align-items:center;gap:.5em;white-space:nowrap;font-family:var(--fd),var(--sans);font-weight:var(--fw)!important;letter-spacing:-.02em;line-height:1.2}.ex-home .exn{right:18%}.ex .exn span{overflow:hidden;text-overflow:ellipsis}.ex .exn svg{width:1.2em;height:1.2em;flex:none}.ex-barber .exn svg{width:.67em;height:.67em}
 .ex .exh{position:absolute;left:2.52em;right:2.52em;top:11.8em}.ex .exh b,.ex .exh p{position:static!important}.ex .exh b{display:block;font-family:var(--fd),var(--sans);font-weight:var(--fw)!important;letter-spacing:var(--ls);line-height:var(--lh);white-space:nowrap!important}.ex .exh p{white-space:normal;margin-top:.67em;font-family:var(--bf),var(--sans);font-size:1.89em;line-height:1.4;max-width:25ch;font-weight:400;letter-spacing:0;text-wrap:pretty}.ex-barber .exh p{font-size:1.79em}
 .ex .exg{position:absolute;left:6%;top:15%;font-family:var(--fd),var(--sans);font-weight:var(--fw)!important;letter-spacing:var(--ls);line-height:1.1}
 .ex .exc{position:absolute;left:2.52em;right:2.52em;top:20em;display:grid;grid-template-columns:1fr 1fr;gap:.84em}.ex .exc>div{position:relative;height:22.6em;border-radius:2.52em;overflow:hidden;background:var(--k)}.ex .exc b,.ex .exc span,.ex .exc p{font-family:var(--bf),var(--sans);font-size:1.89em;line-height:1.25;letter-spacing:0}.ex .exc b{position:absolute;left:.89em;right:.6em;top:.78em;font-weight:600;overflow-wrap:anywhere}.ex .exc span{position:absolute;left:.89em;top:2.05em}.ex .exc .ob{left:1.2em;top:6em;width:15.8em;height:15.8em}.ex .exc .foto{left:0;right:0;top:7.2em;bottom:0;border-radius:0}.ex .exc p{align-self:end;padding:0 0 .6em .4em;overflow-wrap:anywhere}
-#b-live{position:absolute;z-index:8;height:44px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#0E0805;font:600 17px/44px var(--sans);letter-spacing:-.012em;white-space:nowrap;cursor:pointer;transform:translate(-50%,-50%);box-shadow:0 6px 20px rgba(14,8,5,.22)}#b-live[hidden]{display:none}#b-live:active{transform:translate(-50%,-50%) scale(.97)}#b-live:focus-visible{outline:2px solid #0E0805;outline-offset:3px}
+#b-live{position:absolute;z-index:8;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 22px;border:0;border-radius:999px;background:#0E0805;color:#fff;font:600 17px/24px var(--sans);letter-spacing:-.012em;white-space:nowrap;cursor:pointer;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #E6EBF0,0 10px 24px 4px rgba(14,8,5,.24)}#b-live .ic{width:24px;height:24px}#b-live[hidden]{display:none}#b-live:active{transform:translate(-50%,-50%) scale(.97)}#b-live:focus-visible{outline:2px solid #0E0805;outline-offset:6px}
 @supports(corner-shape:superellipse(2)){#sitev .fm.ph .xf{corner-shape:superellipse(2);border-radius:81px}.ex .exc>div{corner-shape:superellipse(2);border-radius:4.6em}}
 
 /* адмінка власника. окрема від сторінки: власні спокійні кольори, які палітри не чіпають */
@@ -565,6 +577,13 @@ html.nos{scrollbar-gutter:stable}
 @supports(corner-shape:superellipse(2)){.adb{border-radius:59px}}
 .adb.mini .a-wrap{padding:16px 16px 32px}.adb.mini header,.adb.mini .a-lead,.adb.mini .a-more,.adb.mini .a-flt{display:none}.adb.mini h1{margin:0 0 12px 4px;font-size:28px;line-height:32px;letter-spacing:-.035em}
 #sitev .xf.adv{overflow-y:auto;overscroll-behavior:contain}#sitev .fm.ph .xf.adv,#sitev .xf.adv{background:radial-gradient(90% 380px at 50% 0,#4a2a12,rgba(14,8,5,0) 72%) no-repeat,#0e0805}
+/* «створити сайт»: на телефоні одна кнопка на всю ширину внизу екрана. #alt лише тримає під неї місце на першому екрані */
+.dock{display:none}
+@media not all and (min-width:900px) and (min-aspect-ratio:1/1){
+:root{--dock:max(16px,env(safe-area-inset-bottom,0px))}#f-hero{--lift:var(--dock)}#alt{visibility:hidden}
+.dock{display:flex;justify-self:stretch;position:fixed;z-index:8;left:var(--side);right:var(--side);bottom:var(--dock);opacity:0;visibility:hidden;transform:translate3d(0,24px,0);transition:background-color var(--fast),color var(--fast),opacity .2s,transform .35s var(--ease),visibility 0s .35s}.dock.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}.dock.on:active{transform:scale(.98)}.dock:focus-visible{outline:2px solid currentColor;outline-offset:-6px}
+.pl{padding-bottom:calc(68px + var(--dock))}
+}
 /* приклад адмінки в конструкторі на телефоні: вікно спереду сайту, поруч перемикач */
 .strip{display:contents}.adx,#admW{display:none}
 @media not all and (min-width:900px) and (min-aspect-ratio:1/1){

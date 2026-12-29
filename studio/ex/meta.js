@@ -33,7 +33,7 @@ window.EXM = [
    "js/barber.js",
    "js/c-UWI74HZ7.js",
    "js/c-WS3UAHBF.js",
-   "js/c-BPT7MQYE.js",
+   "js/c-RWZDJYY5.js",
    "js/c-VHNSBD2M.js",
    "img/barber/plate.webp",
    "img/barber/a00.webp",
@@ -66,10 +66,10 @@ window.EXM = [
    "core.css",
    "js/home.js",
    "js/c-WS3UAHBF.js",
-   "js/c-PVGWEIAE.js",
-   "js/c-BPT7MQYE.js",
+   "js/c-N63W3W3I.js",
+   "js/c-RWZDJYY5.js",
    "js/c-VHNSBD2M.js",
-   "js/c-JJPSVQ2V.js",
+   "js/c-KH5DOIPR.js",
    "js/c-PYO6QAZ4.js"
   ]
  },
@@ -102,7 +102,7 @@ window.EXM = [
    "core.css",
    "js/psy.js",
    "js/c-WS3UAHBF.js",
-   "js/c-BPT7MQYE.js",
+   "js/c-RWZDJYY5.js",
    "js/c-VHNSBD2M.js",
    "js/c-SN6M7JM5.js",
    "js/c-PYO6QAZ4.js"
@@ -141,7 +141,7 @@ window.EXM = [
    "js/rest.js",
    "js/c-UWI74HZ7.js",
    "js/c-WS3UAHBF.js",
-   "js/c-BPT7MQYE.js",
+   "js/c-RWZDJYY5.js",
    "js/c-VHNSBD2M.js"
   ],
   "p2": [
@@ -191,7 +191,7 @@ window.EXM = [
    "core.css",
    "js/remont.js",
    "js/c-WS3UAHBF.js",
-   "js/c-BPT7MQYE.js",
+   "js/c-RWZDJYY5.js",
    "js/c-VHNSBD2M.js"
   ],
   "p2": [
@@ -215,6 +215,8 @@ window.EXM = [
   "h": "ще одну?",
   "p": "кав’ярня, де друга чашка смачніша за першу",
   "css": {
+   "sdb": "var(--ink)",
+   "sdc": "var(--paper)",
    "fd": "Shantell Sans",
    "fb": "Onest",
    "fw": 700,
@@ -238,7 +240,7 @@ window.EXM = [
    "core.css",
    "js/kava.js",
    "js/c-WS3UAHBF.js",
-   "js/c-BPT7MQYE.js",
+   "js/c-RWZDJYY5.js",
    "js/c-VHNSBD2M.js"
   ],
   "p2": [
@@ -282,7 +284,7 @@ window.EXM = [
    "core.css",
    "js/negoda.js",
    "js/c-WS3UAHBF.js",
-   "js/c-BPT7MQYE.js",
+   "js/c-RWZDJYY5.js",
    "js/c-VHNSBD2M.js"
   ],
   "l": [

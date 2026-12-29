@@ -26,7 +26,7 @@ const EN = { adm: 'admin panel', admT: ': requests, texts and prices', h1: 'inst
   w4: 'works', wT: 'two brands of our own: Vohnyk lamps and Born to clothes. both sites are live and you can open them.', byeT: 'like what you see? take the short brief and we will show you a site for your business.', w1: 'structure', w2: 'look', w3: 'motion', s1: 'to fit your needs: first we decide what people see first and where they tap. no colour yet.', s2: 'then we pick the colour, the photos and the type for your brand. every layer has its place.', s3: 'then we bring it to life: the page scrolls, the buttons answer a tap. drag the site sideways and it turns.',
   vT: 'our own lamp brand. on its site you can light the lamp before you buy it. try it here.', lev: 'brightness', bT: 'a clothing brand we co-own. people try a t-shirt on different body types on the site and buy it in the store.', see: 'view the site', up: 'back to top', shop: 'store', lgF: 't-shirt',
   w7: 'why us', v1: 'see the site before you pay', v1t: 'type the name, pick your business and scroll the finished site right away.', v2: 'first edits are free', v2t: 'the first round of edits has no limit, after that it is $50 an hour.', v3: 'one price, no “from”', v3x: 'from', v3t: 'you see the price right here on the page, before we even talk.', v4: 'domain and site in your accounts', v4t: 'everything is registered to you, and we never ask for passwords.', v5: 'posts for your social media', v5t: 'a video and three pictures are already in the price of the site. more is $50 an hour.', v6: 'quick support', v6t: 'write whenever it suits you: telegram, viber or email.', v6a: 'can we change the main photo?', v6b: 'yes, on it already.',
-  bH: 'build your site', nameA: 'brand name', lgT: 'type of site', lgP: 'colours', want: 'i want this', alt: 'start the brief', briefA: 'brief', edit: 'change answers', more: 'i want a special one', backA: 'back', rollA: 'scroll the site in the phone', ct: 'contact us', ctP: 'write wherever it suits you.', mailW: 'email', shut: 'close' };
+  bH: 'build your site', nameA: 'brand name', lgT: 'type of site', lgP: 'colours', want: 'i want this', alt: 'create a site', briefA: 'brief', edit: 'change answers', more: 'custom design', backA: 'back', rollA: 'scroll the site in the phone', ct: 'contact us', ctP: 'write wherever it suits you.', mailW: 'email', shut: 'close' };
 const UK = { ph: 'ваш бренд', big: 'сайти швидкого приготування' };
 all('[data-t]').forEach(e => UK[e.dataset.t] = e.textContent); all('[data-p]').forEach(e => UK[e.dataset.p] = e.placeholder); all('[data-a]').forEach(e => UK[e.dataset.a] ??= e.getAttribute('aria-label'));
 /* скло: шари додаються сюди один раз */
@@ -650,6 +650,13 @@ const pic0 = n => { const m = new Image(); m.fetchPriority = 'low'; m.src = IMG(
 /* лого одне на всю сторінку й висить на місці; змінюється лише його колір, коли під ним проходить межа поля */
 const HOME = document.querySelector('.home');
 function logo() { const y = SY + 38, p = PALS[A.pal], id = y >= at.bye.a ? 'bye' : y >= at.works.a ? P2.hd : y >= at.how.a + XD || y < at.plus.a ? P1.hd : y >= at.brief.a ? 'brief' : PILE.under(SY - at.brief.a + VH) ? 'brief' : 'plus', c = { bye: '#E6EBF0', brief: '#0E0805', frame: '#0E0805', works: '#0E0805', lamp: '#fff', born: '#fff', how: p.lt, look: p.lt, serv: p.lt, build: p.lt, plus: p.lt }[id] || p.word; if (HOME._c !== c) HOME.style.color = HOME._c = c; const aw = id === 'brief' && y < at.how.a && SY > at.brief.a + 14 && at.brief.h < VH * 1.2 && SY < at.how.a - 60 || id === 'plus' && PILE.past(SY - at.brief.a + VH); if (HOME._a !== aw) { HOME._a = aw; HOME.classList.toggle('away', aw); } }
+/* «створити сайт» на телефоні завжди внизу екрана: на першому екрані й на перевагах. далі ховається, бо в брифі, кроках, конструкторі й роботах є свої кнопки.
+   на картці кнопка бере колір її тексту, а напис колір самої картки, тож видно її всюди */
+const DOCK = $('dock'), PKS = {}; all('.pl').forEach(e => { PKS[e.style.getPropertyValue('--pc').trim()] = e.style.getPropertyValue('--pk').trim(); });
+function dock() {
+  const h = innerHeight, v = h - 44, on = !WIDE.matches && at.brief && at.brief.a - SY > h + 40; if (DOCK._on !== on) { DOCK._on = on; DOCK.classList.toggle('on', !!on); } if (!on) return;
+  const c = SY + v < at.plus.a ? '' : under(SY + v, v), p = PALS[A.pal], ink = c && (PKS[c] || p.lt); if (DOCK._c === c + ink) return; DOCK._c = c + ink; DOCK.style.background = ink; DOCK.style.color = c;
+}
 /* колір рядка стану = поле сцени, що зараз угорі */
 /* смуги Safari на iPhone. theme-color він уже не читає: колір бере з найближчого до краю fixed-елемента завширшки з екран,
    і тримає його, доки той елемент існує. тож угорі й унизу стоять дві невидимі смужки (фон обрізано по тексту, якого немає),
@@ -671,7 +678,7 @@ const rgb = c => { c = c.trim(); const m = /^#(..)(..)(..)$/.exec(c); return m ?
 const dim = (c, k) => { const a = rgb(c), b = [14, 8, 5]; return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(',')})`; };
 let last2 = '';
 function theme() {
-  logo(); let c = under(SY + 6, 6), d = under(SY + VH - 6, VH - 6); if (SHEET.on) { c = dim(c, .5); d = WIDE.matches ? dim(d, .5) : PALS[A.pal].lt; }
+  logo(); dock(); let c = under(SY + 6, 6), d = under(SY + VH - 6, VH - 6); if (SHEET.on) { c = dim(c, .5); d = WIDE.matches ? dim(d, .5) : PALS[A.pal].lt; }
   const ch = edge('t', c); if (edge('b', d) || ch) { if (hand.matches && performance.now() - lastTouch > 600 && performance.now() - lastMove > 400 && !SHEET.on && SY < VH) nudge(); }
   if (last2 !== c) { last2 = c; const m = document.querySelector('meta[name=theme-color]'), n = m.cloneNode(); n.content = c; m.replaceWith(n); root.style.background = c; }
 }
@@ -812,7 +819,7 @@ let w0 = 0, h0 = 0; const onSize = () => { const w = (root.clientWidth - AW), h 
 /* після клавіатури бриф вертається рівно на своє місце */
 if (window.KB) KB.done = k => { if (k === 'brief' && at.brief && Math.abs(scrollY - at.brief.a - 1) > 3 && Math.abs(scrollY - at.brief.a) < 140) goTo(at.brief.a + 1); };
 const BR = window.makeBrief({ ADMV: ADM, O, $, cl, ss, esc, two, calm, WIDE, PALS, TYPES, IMG, Phone, rot, em, bx, tx, tr, nm, bar, cta, fitSet, BAG, USER, touch, wake, reach: REACH, linkUp, vh: () => VH, keep: () => { last1 = ''; save(); ends(); wake(); }, sized: () => { if (at.brief && Math.abs($('brief').offsetHeight - at.brief.h) > 1) measure(); }, align: () => { if (at.brief && Math.abs(scrollY - at.brief.a - 1) > 3) goTo(at.brief.a + 1); }, name: () => A.name.trim(), picked: () => picked.pal ? PALS[A.pal].uk : '', setName: n => { if (n === A.name.trim()) return; stop(); A.name = n; all('.name').forEach(e => e.value = n); rename(); }, setAdm: v => { if (v !== !!A.adm) { A.adm = v; colours(); lateDue = true; } }, setType: i => { if (i === A.type) return; stop(); picked.type = true; change({ type: i }, { fl: false }); } });
-$('alt').addEventListener('click', e => toBrief(e));
+for (const k of ['alt', 'dock']) $(k).addEventListener('click', e => toBrief(e));
 $('admSee').addEventListener('click', () => BR.admin(admD(), A.adm ? null : { t: two('додати адмінку', 'add the admin panel'), f: () => { stop(); A.adm = true; colours(); late(); wake(); } }, () => $('admSee').focus({ preventScroll: true })));
 $('adm').addEventListener('change', e => { stop(); A.adm = e.target.checked; colours(); late(); wake(); });
 /* адмінка: змінює слова, ціни й кольори в живих списках, а тут сторінка перемальовується під них */

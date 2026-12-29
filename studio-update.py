@@ -169,7 +169,7 @@ for d, _, fs in os.walk(src):
         if p not in SKIP and p not in out: out[p] = open(os.path.join(d, f), 'rb').read()
 out['brief.js'] = swap(out['brief.js'], "href: 'goods.css' }", f"href: 'goods.css?v={tag(out['goods.css'])}' }}", 'brief.js, goods.css')
 I('<link rel="stylesheet" href="style.css">', f'<link rel="stylesheet" href="style.css?v={tag(out["style.css"])}">', 'стилі')
-for f in ('air.js', 'kb.js', 'ex/meta.js', 'site.js', 'brief.js', 'app.js'): I(f'<script src="{f}"></script>', f'<script src="{f}?v={tag(out[f])}"></script>', f)
+for f in ('air.js', 'kb.js', 'ex/meta.js', 'site.js', 'adm.js', 'brief.js', 'app.js'): I(f'<script src="{f}"></script>', f'<script src="{f}?v={tag(out[f])}"></script>', f)
 I('<script src="site.js?', f'<script>window.STUDIO={json.dumps(conf, ensure_ascii=False)}</script>\n<script src="send.js?v={tag(out["send.js"])}"></script>\n<script src="site.js?', 'налаштування')
 if not preview: I('</body>', '<script src="/site.js" defer></script>\n</body>', 'лічильник')
 out['index.html'] = s

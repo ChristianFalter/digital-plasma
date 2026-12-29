@@ -3,7 +3,7 @@
    makeBrief(X) отримує від app.js спільні речі: палітри, клас Phone, помічники екрана. стан B = відповіді людини.
    кроки: 0 назва, 2 справа, 8 сайт, 4 дія, 5 що є, 6 адмінка, 7 бюджет, 9 контакт, 10 що далі, 12–18 «сайт сьогодні» */
 window.makeBrief = X => {
-const { O, $, cl, ss, esc, two, calm, WIDE, PALS, TYPES, IMG, Phone, rot, em, bx, tx, tr, nm, bar, cta, fitSet, BAG, USER, touch } = X;
+const { ADMV, O, $, cl, ss, esc, two, calm, WIDE, PALS, TYPES, IMG, Phone, rot, em, bx, tx, tr, nm, bar, cta, fitSet, BAG, USER, touch } = X;
 const PW = 420, PH = 912, BW = 451, BH = 943;
 
 /* ---------- що питаємо ---------- */
@@ -29,7 +29,7 @@ const ADM = [['ми самі, з адмінкою', 'we will, with an admin pane
 /* слова запитань. власник міняє їх в адмінці, новий рядок = перенос у заголовку */
 const BT = { b1h: ['як називається ваш бренд?', 'what is your brand called?'], b1p: ['оберіть справу й одразу побачите свій сайт. ще немає назви? просто йдіть далі.', 'pick your business and see your site right away. no name yet? just go on.'],
   b2h: ['яка у вас справа?', 'what is your business?'], b4h: ['що людина має зробити на сайті?', 'what should people do on the site?'],
-  b4p: ['можна обрати кілька.', 'choose as many as you like.'], b5h: ['що у вас уже є?', 'what do you already have?'], b5p: ['можна обрати кілька.', 'choose as many as you like.'], b6h: ['хто мінятиме тексти й ціни на сайті?', 'who will change texts and prices on the site?'], b6p: ['в адмінці це робиться без розробника.', 'with an admin panel you do it without a developer.'], b7h: ['який бюджет плануєте?', 'what budget do you have in mind?'], th: ['ось ваш сайт', 'here is your site'], tp: ['тексти, ціни й фото додасте потім.', 'you add your texts, prices and photos later.'], tn: ['ось найближчий', 'here is the closest'], to: ['або такий', 'or this one'] };
+  b4p: ['можна обрати кілька.', 'choose as many as you like.'], b5h: ['що у вас уже є?', 'what do you already have?'], b5p: ['можна обрати кілька.', 'choose as many as you like.'], b6h: ['хто мінятиме тексти й ціни на сайті?', 'who will change texts and prices on the site?'], b6p: ['в адмінці це робиться без розробника, там же всі заявки.', 'with an admin panel you do it without a developer, and all requests are there too.'], b7h: ['який бюджет плануєте?', 'what budget do you have in mind?'], th: ['ось ваш сайт', 'here is your site'], tp: ['тексти, ціни й фото додасте потім.', 'you add your texts, prices and photos later.'], tn: ['ось найближчий', 'here is the closest'], to: ['або такий', 'or this one'] };
 const bt = k => t2(BT[k]).replace(/\n+/g, '<br>');
 const B = { step: 0, name: '', what: -1, own: '', job: -1, goal: -1, goals: [], have: [], adm: -1, money: -1, pick: 0, way: '', sent: false, special: false };
 /* дій на сайті може бути кілька: goals стоять у порядку вибору, головна кнопка бере першу. «купити» будь-де в наборі = магазин */
@@ -111,7 +111,17 @@ const closed = () => [0, 1, 2].map(j => `<i style="${bx(24, 24 + j * 296, 372, 2
 
 /* ---------- три телефони ---------- */
 const T = [0, 1, 2].map(i => { const e = document.createElement('div'); e.className = 'slab tr'; e.innerHTML = '<div class="ly scr"></div><div class="bez"></div><div class="ly shine"></div>'; stage.append(e); const p = new Phone(e); return { p, e, scr: e.firstChild, v: null, g: [0, 0, 1, 0, 0, 0, 1], kick: 0, kv: 0, spin: 0, sv: 0, st: 0, wait: 0, h: '' }; });
-const live = Object.assign(document.createElement('button'), { id: 'b-live', type: 'button', hidden: true }); stage.append(live); live.addEventListener('click', () => look1());
+const live = Object.assign(document.createElement('button'), { id: 'b-live', type: 'button', hidden: true }); stage.append(live); live.addEventListener('click', () => B.step === 6 ? admin(admD(), B.adm === 0 ? null : { t: two('хочу з адмінкою', 'I want it'), f: () => { B.adm = 0; draw(0); X.keep(B); } }, () => { draw(0); live.focus({ preventScroll: true }); }) : look1());
+/* запитання про адмінку показує саму адмінку: на комп'ютері ціле вікно, на телефоні її верх на ширину екрана. замовлення в ній про справу людини */
+const desk = Object.assign(document.createElement('div'), { className: 'adb' }); desk.setAttribute('aria-hidden', 'true'); desk.inert = true; stage.append(desk);
+const admD = () => ({ k: B.pick, name: B.name.trim() || X.name() || EX[B.pick].name }), admin = (d, pay, back) => SITE.board(el => ADMV.live(el, d), two('показ', 'preview'), pay, back);
+let deskH = '';
+function table() {
+  const on6 = B.step === 6 && Z.h > 110; desk.classList.toggle('on', on6); if (!on6) return on6;
+  const w = WIDE.matches, W = w ? 1080 : 377, bw = w ? Math.min(Z.w, Z.h * 1.36, 1000) : Math.min(W3 - 48, 480), k = bw / W, bh = w ? Math.min(Z.h * .92, bw * .74) : Z.h - 22, h = ADMV.html(admD()); desk.classList.toggle('mini', !w); desk.classList.toggle('low', !w && bh < 178);
+  if (h !== deskH) { deskH = h; desk.innerHTML = `<div class="adv">${h}</div>`; } Object.assign(desk.firstChild.style, { width: W + 'px', transform: `scale(${k})` });
+  Object.assign(desk.style, { width: bw + 'px', height: bh + 'px', left: W3 / 2 + Z.x - bw / 2 + 'px', top: H3 / 2 + Z.y - (w ? bh / 2 : Z.h / 2) + 'px' }); return on6;
+}
 /* телефонів завжди три, хоч скільки буде шаблонів: SL = який шаблон у якому телефоні, F = телефон попереду.
    поруч стоять сусідні шаблони; той, що йде за спину, міняє екран дорогою */
 let SL = [0, 1, 2], F = 0; const NX = EX.length;
@@ -142,14 +152,14 @@ function place() {
 }
 /* куди має стати кожен телефон: [x, y, розмір, rx, ry, rz, видимість] */
 function aim() {
-  seat();
+  seat(); const tb = table();
   if (B.step === 19) { post.aim(); return; }
   const { w, h, x, y } = Z, sp = B.special && B.step > 8 /* особливий сайт: телефон стоїть тилом, готового шаблону на ньому немає */, solo = B.step > N + 1 || B.step > 2 && B.step < 8, wide = WIDE.matches, tiny = h < 96;
   T.forEach((t, i) => { const d = (i - F + 4) % 3 - 1;
     if (!B.step) { const s = Math.min(h * (wide ? .86 : .97) / (BH * U3), w * (wide ? .36 : .56) / (BW * U3), .96), side = i - 1; t.g = [x + side * Math.min(w * (wide ? .31 : .36), BW * U3 * s * .92), y + (side ? h * .03 : 0), s * (side ? .82 : 1), 5, side ? side * -26 : -10, side * 5, 1]; t.z = side ? 1 : 3; }
-    else { const try1 = B.step === 8 || B.step === 11 && B.way === 'proto', s = Math.min(h * (wide ? .96 : .98) / (BH * U3), w * (wide ? .42 : .7) / (BW * U3), wide ? 1 : try1 ? 1.24 : 1.02) * (try1 ? wide ? .97 : .92 : 1), near = d === 0; t.g = [x + d * (wide ? Math.min(w * .31, BW * U3 * s * 1.02) : Math.max(w * .4, BW * U3 * s * .86)) * (solo ? 1.5 : 1), y - (try1 ? h * (wide ? .012 : .04) : 0), near ? s : s * .8, near ? 3 : 5, near ? (sp ? 206 : solo ? -14 : -7) : d * -30, 0, solo && (!near || h < 64) || h < (sp ? 110 : 72) ? 0 : 1]; t.z = near ? 3 : 1; }
+    else { const try1 = B.step === 8 || B.step === 11 && B.way === 'proto', s = Math.min(h * (wide ? .96 : .98) / (BH * U3), w * (wide ? .42 : .7) / (BW * U3), wide ? 1 : try1 ? 1.24 : 1.02) * (try1 ? wide ? .97 : .92 : 1), near = d === 0; t.g = [x + d * (wide ? Math.min(w * .31, BW * U3 * s * 1.02) : Math.max(w * .4, BW * U3 * s * .86)) * (solo ? 1.5 : 1), y - (try1 ? h * (wide ? .012 : .04) : 0), near ? s : s * .8, near ? 3 : 5, near ? (sp ? 206 : solo ? -14 : -7) : d * -30, 0, tb || solo && (!near || h < 64) || h < (sp ? 110 : 72) ? 0 : 1]; t.z = near ? 3 : 1; }
     if (t._z !== t.z) { t._z = t.z; for (const e of [t.e, t.p.sh, t.p.cv]) e.style.zIndex = t.z; } });
-  live.hidden = !(B.step === 8 || B.step === 11 && B.way === 'proto') || h < 200; if (!live.hidden) { live.textContent = two('поклацати сайт', 'try the site'); const g = T[F].g; live.style.left = W3 / 2 + g[0] + 'px'; live.style.top = H3 / 2 + g[1] + BH * U3 * g[2] / 2 + (WIDE.matches ? 6 : 0) + 'px'; }
+  if (tb) { live.hidden = false; live.textContent = two('поклацати адмінку', 'try the admin panel'); live.style.left = W3 / 2 + x + 'px'; live.style.top = parseFloat(desk.style.top) + parseFloat(desk.style.height) + 'px'; } else live.hidden = !(B.step === 8 || B.step === 11 && B.way === 'proto') || h < 200; if (!tb && !live.hidden) { live.textContent = two('поклацати сайт', 'try the site'); const g = T[F].g; live.style.left = W3 / 2 + g[0] + 'px'; live.style.top = H3 / 2 + g[1] + BH * U3 * g[2] / 2 + (WIDE.matches ? 6 : 0) + 'px'; }
   if (!T[0].v || calm.matches) T.forEach(t => { t.v = [...t.g]; }); X.wake();
 }
 function spinAll() { if (!calm.matches) T.forEach((t, i) => { t.wait = .05 + ((i - F + 4) % 3) * .12; t.st += 360; }); }
@@ -366,7 +376,7 @@ function draw(focus) {
   q.querySelector('h2').focus({ preventScroll: true }); X.align();
 }
 /* запитання, вимкнені в адмінці, пропускаємо в обидва боки */
-function go(s, d = 1) { if (s > 2) fetch1(B.pick); while (s === 1 || s > 0 && s <= N && O['q' + s] === false) s += d < 0 ? -1 : 1; post.end(); document.activeElement?.blur?.(); B.step = s; if (s !== 8) scrollTo3(s === 13 || s === 14 ? 1 : 0); X.keep(B); draw(d); paint(); play(2600); }
+function go(s, d = 1) { if (s > 2) fetch1(B.pick); if (s === 4 || s === 5) ADMV.warm(B.pick); while (s === 1 || s > 0 && s <= N && O['q' + s] === false) s += d < 0 ? -1 : 1; post.end(); document.activeElement?.blur?.(); B.step = s; if (s !== 8) scrollTo3(s === 13 || s === 14 ? 1 : 0); X.keep(B); draw(d); paint(); play(2600); }
 /* назва необов'язкова: без неї макети стоять із «ваш бренд» */
 const need = { 2: () => cat() >= 0, 4: () => B.goals.length, 5: () => B.have.length, 6: () => B.adm >= 0, 7: () => B.money >= 0 };
 /* помилка стоїть окремим рядком над кнопками й нічого не накриває */
@@ -422,5 +432,5 @@ addEventListener('pointerup', e => { if (!hold) return; const d = hold.d; hold =
 for (const k of ['pointercancel', 'blur']) addEventListener(k, () => { if (hold) play(2300); hold = null; X.wake(); });
 
 let said = false;
-return { warm: i => T[i].p.init(), hello: () => { if (!said) { said = true; if (!B.step) spinAll(); } }, fresh: () => { if (B.step || !ready || typing) return; const f = $('b-name'); if (f && f !== document.activeElement) f.value = B.name = X.name(); paint(); }, edit: { bt: BT, jobs: JOBS, goals: GOALS, have: HAVE, adm: ADM, money: MONEY }, peek: s => { B.step = s; draw(0); paint(); }, col: () => B.step ? '#E6EBF0' : O.in1, tick, state: () => B, kept: () => ({ mail, S: { ...S, open: null, it: S.it.map(g => ({ n: g.n, p: g.p })) } }), load: (d, x) => { if (!d) return; if (x) { Object.assign(S, x.S); mail = x.mail; } if (d.adm === undefined && d.step > 5) d = { ...d, step: d.step > 6 ? d.step + 1 : 6 }; Object.assign(B, d); if (!d.goals) goals(d.goal >= 0 ? [d.goal] : []); if (B.what >= 0 && !job()) B.job = [6, 7, 9, 8, 2, 5][B.what] ?? -1; if (B.what >= 0) B.own = ''; if (B.step === 3) B.step = 2; if (B.step === 18 && B.left) ; else if (B.step > 11 || B.step === 11 && B.way === 'pay' && !kind()) B.step = 10; if (B.step === 1) B.step = 0; }, show: v => { if (on === v) return; on = v; if (v) { heat(); play(); } else { clearTimeout(reelT); if (part) scrollTo3(0); } }, resize: () => { ready = false; draw(0); }, start: set => { if (set) take(set); } };
+return { warm: i => T[i].p.init(), hello: () => { if (!said) { said = true; if (!B.step) spinAll(); } }, fresh: () => { if (B.step || !ready || typing) return; const f = $('b-name'); if (f && f !== document.activeElement) f.value = B.name = X.name(); paint(); }, admin, edit: { bt: BT, jobs: JOBS, goals: GOALS, have: HAVE, adm: ADM, money: MONEY }, peek: s => { B.step = s; draw(0); paint(); }, col: () => B.step ? '#E6EBF0' : O.in1, tick, state: () => B, kept: () => ({ mail, S: { ...S, open: null, it: S.it.map(g => ({ n: g.n, p: g.p })) } }), load: (d, x) => { if (!d) return; if (x) { Object.assign(S, x.S); mail = x.mail; } if (d.adm === undefined && d.step > 5) d = { ...d, step: d.step > 6 ? d.step + 1 : 6 }; Object.assign(B, d); if (!d.goals) goals(d.goal >= 0 ? [d.goal] : []); if (B.what >= 0 && !job()) B.job = [6, 7, 9, 8, 2, 5][B.what] ?? -1; if (B.what >= 0) B.own = ''; if (B.step === 3) B.step = 2; if (B.step === 18 && B.left) ; else if (B.step > 11 || B.step === 11 && B.way === 'pay' && !kind()) B.step = 10; if (B.step === 1) B.step = 0; }, show: v => { if (on === v) return; on = v; if (v) { heat(); play(); } else { clearTimeout(reelT); if (part) scrollTo3(0); } }, resize: () => { ready = false; draw(0); }, start: set => { if (set) take(set); } };
 };

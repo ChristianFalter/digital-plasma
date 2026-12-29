@@ -83,7 +83,7 @@ function detail(r) {
 ${site ? `<section><h3 class="cap">залишили для сайту</h3>${rows([['фраза', esc(r.say)], ['про них', r.about && `<span class="txt">${esc(r.about)}</span>`, a['текст']], ['товари', r.it.length ? `<span class="its">${r.it.map(x => `<span>${esc(x[0])}<i>${esc(x[1])}${/^[\d\s.,]+$/.test(x[1]) ? ' ₴' : ''}</i></span>`).join('')}</span>` : ''], ['фото', photos(r), a['фото']], ['контакти', r.reach.map(esc).join('<br>'), a['контакти']], ['адреса', r.url ? esc(r.url) + (r.dom ? `<small>${esc(r.dom)}</small>` : '') : esc(r.dom), a['адреса']]])}</section>` : ''}
 ${m.length ? `<p class="gap sq wide"><b>бракує:</b> ${m.join(', ')}.</p>` : ''}
 ${r.ed.length ? `<section class="wide"><h3 class="cap">правки</h3>${edits(r.ed)}</section>` : ''}
-<p class="meta wide">${[r.n && 'заявка №' + esc(r.n), esc(when(r.at)), r.lang && 'мова: ' + esc(r.lang), a['назва'] && 'назву додано ' + esc(when(a['назва']))].filter(Boolean).join(', ')}</p>`;
+<p class="meta wide">${[r.n && 'заявка №' + esc(r.n), esc(when(r.at)), r.lang && 'мова: ' + esc(r.lang), a['назва'] && 'назву додано ' + esc(when(a['назва']))].filter(Boolean).join(', ')}</p>${r.id ? `<button type="button" class="del wide" data-del="${esc(r.id)}">видалити заявку</button>` : ''}`;
 }
 const sub = r => [r.job, r.way].filter(Boolean).map(esc).join(', ');
 const card = r => { const on = r.id === open; return `<article class="card sq ${on ? 'on' : ''}" data-id="${esc(r.id)}"><div class="hd"><button type="button" class="open" aria-expanded="${on}" aria-label="${esc(name(r))}, подробиці"></button>${pic(r)}<span><span class="nm ${r.name ? '' : 'no'}">${esc(name(r))}</span><span class="sub">${sub(r)}</span><span class="sub">${esc(when(r.at))}</span></span><span class="bt">${pill(r)}${sum(r)}</span></div><div class="more"><div><div class="det">${wide.matches ? '' : detail(r)}</div></div></div></article>`; };
@@ -116,7 +116,7 @@ function toast(t, undo) { const e = $('toast'); e.replaceChildren(Object.assign(
 
 /* ---------- вхід ---------- */
 function gate(text, o = {}) {
-  session++; R = []; LONE = []; PH.clear(); open = null; busy = null; first = true; flt = ''; for (const i of ['list', 'lone', 'side', 'lead', 'flt']) $(i).replaceChildren(); $('toast').classList.remove('on');
+  session++; R = []; LONE = []; PH.clear(); open = null; busy = null; first = true; flt = ''; for (const i of ['list', 'lone', 'side', 'lead', 'flt']) $(i).replaceChildren(); $('toast').classList.remove('on'); $('ask').close();
   $('app').hidden = true; $('gate').hidden = false; document.title = 'вхід'; $('gh').textContent = o.h || 'вхід'; $('gp').textContent = text || 'увійдіть своїм акаунтом Google.'; $('gp').className = o.bad ? 'bad' : ''; $('gother').hidden = !o.other; $('gbtn').hidden = !!o.other; if (!o.other) button();
 }
 let gis = false;
@@ -154,11 +154,36 @@ async function setStatus(r, to, inSide, undo) {
   r.s = was; draw(); focus(); if (!x || x.error === 'not_found') await load(true); if (me === session) { const n = R.find(q => q.id === r.id); toast(n?.s === to ? `${name(r)}: ${to}` : 'статус не зберігся. спробуйте ще раз'); }
 }
 
+/* ---------- видалення: лише після підтвердження у вікні. рядок зникає з таблиці разом із правками, які видно на картці ---------- */
+let doomed = null;
+function askDelete(r) {
+  doomed = r.id; const n = r.ed.length; $('askh').textContent = r.name ? `видалити «${r.name}»?` : 'видалити заявку без назви?';
+  $('askp').textContent = `${r.to ? r.to + '\n' : ''}заявка зникне зі сторінки й з таблиці${n ? `, разом із нею ${n} ${plural(n, 'правка', 'правки', 'правок')}` : ''}. повернути її звідси не вийде.`;
+  $('aske').textContent = ''; wait(false); $('ask').showModal(); $('askno').focus();
+}
+const wait = on => { $('askyes').disabled = $('askno').disabled = on; $('askyes').textContent = on ? 'видаляю…' : 'видалити'; };
+async function remove() {
+  const r = R.find(q => q.id === doomed), me = session; if (busy) return; if (!r) return $('ask').close(); busy = r.id; wait(true); $('aske').textContent = '';
+  let x = null; try { x = await call('delete', { id: r.id, edits: [...new Set(r.ed.map(e => e.id).filter(Boolean))] }); } catch (_) {} if (me !== session) return; busy = null;
+  if (x?.error === 'auth') return denied(x);
+  const gone = x?.ok || x?.error === 'not_found'; if (gone) { R = R.filter(q => q.id !== r.id); PH.delete(r.id); if (open === r.id) open = null; if (flt && !all().includes(flt)) flt = ''; draw(); }
+  /* перечитуємо таблицю: показати, що лишилося, а якщо відповідь загубилася, то чи рядок справді зник */
+  await load(true); if (me !== session) return; wait(false);
+  if (gone || !R.some(q => q.id === r.id)) { $('ask').close(); toast(x?.error === 'not_found' ? 'цієї заявки в таблиці вже не було' : 'заявку видалено'); ($('list').querySelector('.open') || $('out')).focus({ preventScroll: true }); }
+  else { $('aske').textContent = 'не видалилося. спробуйте ще раз.'; $('askyes').focus(); }
+}
+$('askyes').addEventListener('click', remove);
+$('askno').addEventListener('click', () => $('ask').close());
+/* поки видаляємо, вікно не закрити: Esc і дотик повз нього чекають відповіді */
+$('ask').addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+$('ask').addEventListener('click', e => { if (e.target === $('ask') && !busy) $('ask').close(); });
+
 document.addEventListener('change', e => { const id = e.target.dataset?.st, r = id && R.find(r => r.id === id); if (r) setStatus(r, e.target.value, !!e.target.closest('#side')); });
 document.addEventListener('click', e => {
-  const q = s => e.target.closest(s), f = q('[data-f]'), c = q('[data-copy]'), o = q('.open');
+  const q = s => e.target.closest(s), f = q('[data-f]'), c = q('[data-copy]'), o = q('.open'), x = q('[data-del]');
   if (f) { flt = f.dataset.f; draw(); const w = $('flt'), b = w.querySelector('[aria-pressed=true]'); b.focus({ preventScroll: true }); const a = b.offsetLeft - w.offsetLeft; if (a - 24 < w.scrollLeft || a + b.offsetWidth + 24 > w.scrollLeft + w.clientWidth) w.scrollTo({ left: a - w.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); }
   else if (c) (navigator.clipboard?.writeText(c.dataset.copy) ?? Promise.reject()).then(() => toast('контакт скопійовано'), () => toast('не вдалося скопіювати'));
+  else if (x) { const r = R.find(r => r.id === x.dataset.del); if (r && !busy) askDelete(r); }
   else if (o) pick(o.closest('.card').dataset.id);
   else if (q('[data-again]')) load();
 });

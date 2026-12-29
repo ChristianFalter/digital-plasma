@@ -55,6 +55,8 @@ for sel,v,name in [('.dlm', '16px', '--squircle'), ('.dlm button', '10px', '--sq
     if n!=1: sys.exit(f'Squircle: «{sel}» з радіусом {v} знайдено {n} разів')
 # край 24 у розрахунку масштабу; колір смуги браузера разом із темою
 sub('pad=mob?16:32;','pad=24;')
+# карта зсуває вміст ліворуч, щоб останній заголовок стояв по центру: лівий край колонок не ближче 24
+sub('{const v=Math.min(1,ctScaleOf(m,c.k)*c.k);c.tx-=Math.max(0,h.x*c.k+ctAll(h)*v-Math.max(...m.nodes.map(n=>n.x+n.w))*c.k)/2}','{const v=Math.min(1,ctScaleOf(m,c.k)*c.k),x0=Math.min(...m.nodes.map(n=>n.x))*c.k+c.tx;c.tx-=Math.min(Math.max(0,x0-24),Math.max(0,h.x*c.k+ctAll(h)*v-Math.max(...m.nodes.map(n=>n.x+n.w))*c.k)/2)}')
 sub("document.body.classList.toggle('day',theme==='day');","document.body.classList.toggle('day',theme==='day');document.querySelector('meta[name=theme-color]').content=theme==='day'?'#F4F4F6':'#05070d';")
 # прев'ю лише для переглянутих картинок
 i=s.index('const SZ=')+9; j=s.index(';\nconst VARS=',i); SZ=json.loads(s[i:j])

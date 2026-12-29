@@ -398,7 +398,9 @@ html.nos{overflow:hidden}
 @media(min-width:1340px){#adm-p{left:auto;width:440px;box-shadow:-1px 0 0 var(--al)}#adm-p .look{display:none}}
 
 /* клавіатура: поле у фокусі на 16 від неї, телефони на цей час відступають */
-.kbs{transition:translate .4s cubic-bezier(.2,.8,.2,1)!important}
+.kbs{transition:translate .3s cubic-bezier(.2,.8,.2,1)!important}
+/* поки людина пише, «далі» немає: далі веде стрілка на клавіатурі, після галочки кнопка вертається */
+#bnav{transition:opacity .2s}html[data-kb=brief] #bnav{opacity:0;pointer-events:none;transition:none}
 .space,#trio,.btop,#adm-tab{transition:opacity .25s}.home{transition:color .2s,opacity .25s}
 html[data-kb] #adm-tab{opacity:0;pointer-events:none}
 html[data-kb=hero] #pin .space,html[data-kb=brief] #trio{opacity:0}

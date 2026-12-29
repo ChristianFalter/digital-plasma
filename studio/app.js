@@ -679,7 +679,7 @@ const dim = (c, k) => { const a = rgb(c), b = [14, 8, 5]; return `rgb(${a.map((x
 let last2 = '';
 function theme() {
   logo(); dock(); const bot = Math.max(VH, innerHeight) - 6; /* низ видимого екрана, а не svh: зі згорнутою панеллю Safari він нижче */ let c = under(SY + 6, 6), d = under(SY + bot, bot); if (SHEET.on) { c = dim(c, .5); d = WIDE.matches ? dim(d, .5) : PALS[A.pal].lt; }
-  const ch = edge('t', c); if (edge('b', d) || ch) { if (hand.matches && performance.now() - lastTouch > 600 && performance.now() - lastMove > 400 && !SHEET.on && SY < VH) nudge(); }
+  const ch = edge('t', c); if (edge('b', d) || ch) { if (hand.matches && performance.now() - lastTouch > 600 && performance.now() - lastMove > 400 && !SHEET.on && !document.documentElement.dataset.kb && SY < VH) nudge(); }
   if (last2 !== c) { last2 = c; const m = document.querySelector('meta[name=theme-color]'), n = m.cloneNode(); n.content = c; m.replaceWith(n); root.style.background = c; }
 }
 /* поки сторінка стоїть, Safari смуги не перечитує: на першому екрані, де колір міняється сам, зсуваємо її на піксель і назад */

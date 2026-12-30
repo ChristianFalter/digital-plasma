@@ -141,7 +141,7 @@ for p, t in out.items():
     t = re.sub(r'(?m)^\s*/\*.*?\*/', '', t, flags=re.S | re.M)  # коментарі на своїх рядках не рахуємо
     if re.search(r'(?<!hello@)alcorithm\.co|claude\.ai|header\.js|<site-header|href="/"', t): raise SystemExit(f'{p}: є посилання на корінь alcorithm.co, його розділ або claude.ai')
 
-dst = preview or 'studio'; keep = {'config.json', 'send.js', 'thumb.png'}
+dst = preview or 'studio'; keep = {'config.json', 'send.js', 'thumb.png', 'privacy/index.html'}
 if preview:
     if os.path.exists(dst) and os.listdir(dst): raise SystemExit(f'{dst}: папка має бути порожня')
 else:

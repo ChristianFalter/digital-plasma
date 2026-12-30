@@ -1,5 +1,5 @@
 /* адмінка, яку отримує клієнт: той самий вигляд, що на сторінці заявок студії, але із замовленнями його справи.
-   усі люди, контакти й замовлення вигадані, нічого не зберігається. тут лише показ: бриф, конструктор і перегляд на весь екран.
+   усі люди, контакти й замовлення вигадані, нічого не зберігається. тут лише показ: картка «зручна адмінка» і перегляд на весь екран.
    makeAdm({two, esc, IMG}) → { html(d, st), live(el, d) }. d = { k: номер прикладу або -1 = посуд у кольорах палітри, pal: назва палітри, name } */
 window.makeAdm = ({ two, esc, IMG }) => {
 const W = [['Оля', 'Olia', 'olia'], ['Тарас', 'Taras', 'taras'], ['Марта', 'Marta', 'marta'], ['Ігор', 'Ihor', 'ihor'], ['Леся', 'Lesia', 'lesia']];
@@ -45,5 +45,5 @@ function live(el, d) {
     draw(); el.querySelector(`[data-${f}="${x[f]}"]`)?.focus({ preventScroll: true }); });
   el.addEventListener('input', e => { const k = e.target.dataset.v; if (!k) return; if (k[0] === 'p') e.target.value = e.target.value.replace(/\D/g, ''); st.v[k] = e.target.value; });
 }
-return { html, live, warm: k => [0, 1, 2].forEach(j => { new Image().src = IMG('ad-' + D[k].k + j); }) };
+return { html, live };
 };

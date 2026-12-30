@@ -23,7 +23,7 @@ const TEES = [{ k: 'black', c: '#22282a', uk: 'чорна', en: 'black' }, { k: 
 const EN = { h1: 'instant websites, alcorithm studio', big: 'instant websites', askP: '', ph: 'your brand', w0: 'how it works', h1a: 'you give us information about the brand', h2a: 'we choose the goal of the site', h3a: 'we choose the visual style', h4a: 'we connect the services', h5a: 'we show it to the world', w5: 'services', w6: 'world', lang: 'language', cred: '3D model:', credB: ', modified',
   w4: 'our work', wT: 'two brands of our own: Vohnyk lamps and Born to clothes. both sites are live and you can open them.', byeT: 'like what you see? take the short brief and we will show you a site for your business.', w1: 'goal', w2: 'look',
   vT: 'our own lamp brand. on its site you can light the lamp before you buy it. try it here.', lev: 'brightness', bT: 'a clothing brand we co-own. people try a t-shirt on different body types on the site and buy it in the store.', see: 'view the site', up: 'back to top', shop: 'store', lgF: 't-shirt',
-  w7: 'why us', v1: 'see the site before you pay', v1t: 'pick your business and scroll the finished site right away.', v3: 'one fixed price', v3t: 'you know it before we start, and it does not grow along the way.', v5: 'posts for your social media', v6: 'quick support', v6t: 'write whenever it suits you: telegram, viber or email.', v6a: 'can we change the main photo?', v6b: 'yes, on it already.',
+  w7: 'why us', v1: 'see the site before you pay', v1t: 'pick your business and scroll the finished site right away.', v8: 'change anything', v8t: 'blocks, texts and any visual elements can be added, removed and moved. 2 rounds of changes are free.', v7: 'a handy admin panel', v7t: 'texts, prices and requests in one place.', v7b: 'see the admin panel', v3: 'one fixed price', v3t: 'you know it before we start, and it does not grow along the way.', v5: 'posts for your social media', v6: 'quick support', v6t: 'write whenever it suits you: telegram, viber or email.', v6a: 'can we change the main photo?', v6b: 'yes, on it already.',
   alt: 'create a site', briefA: 'brief', backA: 'back', rollA: 'scroll the site in the phone' };
 const UK = { ph: 'ваш бренд', big: 'сайти швидкого приготування' };
 all('[data-t]').forEach(e => UK[e.dataset.t] = e.textContent); all('[data-p]').forEach(e => UK[e.dataset.p] = e.placeholder); all('[data-a]').forEach(e => UK[e.dataset.a] ??= e.getAttribute('aria-label'));
@@ -387,77 +387,64 @@ const scenes = l => l.map((id, i) => ({ id, bk: $('b-' + id), fr: $('f-' + id), 
 const field = (n, l) => ({ SC: scenes(l), g: $('g' + n), d: $('d' + n) }), P1 = field(1, PART1), P2 = field(2, PART2);
 const paintBg = (e, c) => { if (e._c !== c) e.style.backgroundColor = e._c = c; };
 const visible = (e, on) => { if (e._on !== on) { e._on = on; e.style.visibility = on ? 'visible' : 'hidden'; } };
-/* салют у WebGL2: кожен промінь = тривимірна крапля з круглим кінцем, кожен папірець крутиться у просторі. точка зору та сама, що в телефона (1500 px),
-   тож усе стоїть в одній сцені з ним. ракети злітають, розкриваються кулею, кінці промінців осипаються, далі злітає наступна. малюється, лише поки сцену видно */
+/* конфеті у WebGL2: папірці вилітають із-за телефона, гальмують об повітря, кружляють і падають. точка зору та сама, що в телефона (1500 px),
+   тож усе стоїть в одній сцені з ним. перший залп великий, далі менші, тож у повітрі завжди щось летить. малюється, лише поки сцену видно.
+   місце папірця рахується з часу, а не накопичується, тому кількість завжди обмежена */
 const FEST = (() => {
-  const c = $('fest'), TAU = Math.PI * 2, UP = .5, LIFE = 4.3, P3 = 1500; let gl = null, G = null, dead = false, t = 0, on = false, key = '', L = null, n = 0;
-  const out = (x, p = 3) => 1 - (1 - cl(x)) ** p, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), far = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+  const c = $('fest'), TAU = Math.PI * 2, PER = 2.9, AIR = 9, DRAG = 2.1, P3 = 1500, MAX = 460; let gl = null, G = null, dead = false, t = 0, on = false, key = '', L = null;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), far = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }, col3 = h => rgb(h).map(x => x / 255);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const HEAD = `#version 300 es
 precision highp float;uniform vec4 V;uniform vec4 M;`, PROJ = `vec4 pr(vec3 p){vec3 q=vec3(p.x*M.x+p.z*M.y,p.y,p.z*M.x-p.x*M.y);q=vec3(q.x,q.y*M.z-q.z*M.w,q.z*M.z+q.y*M.w);W=vec3(q.x,-q.y,q.z);float w=(${P3}.-q.z)/${P3}.;return vec4(q.x/V.x,(-q.y-V.z*w)/V.y,-q.z/4000.,w);}`;
-  const VR = HEAD + `layout(location=0)in vec4 a;layout(location=1)in vec4 A;layout(location=2)in vec4 B;layout(location=3)in vec4 C;out vec3 N,W;out vec3 K;${PROJ}
-void main(){vec3 d=B.xyz-A.xyz;float l=length(d);vec3 x=l>.01?d/l:vec3(0.,-1.,0.),u=normalize(cross(x,abs(x.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),v=cross(x,u),m=x*a.y+(u*cos(a.w)+v*sin(a.w))*a.z;float r=mix(A.w,B.w,a.x);gl_Position=pr(mix(A.xyz,B.xyz,a.x)+m*r);N=vec3(m.x,-m.y,m.z);K=C.rgb;}`;
-  const LIT = `vec3 lit(vec3 k,vec3 n,vec3 w){vec3 l=vec3(-.43,.74,.52),v=normalize(vec3(-w.xy*.6,1500.-w.z)),h=normalize(l+v);float d=dot(n,l)*.5+.5,s=pow(max(dot(n,h),0.),38.),f=pow(1.-max(dot(n,v),0.),3.);return k*(.60+.52*d*d+.10*f)+vec3(1.)*(s*.42+f*.05);}`;
-  const FR = HEAD + `in vec3 N,W,K;out vec4 o;${LIT}void main(){o=vec4(min(lit(K,normalize(N),W),1.),1.);}`;
+  /* папір матовий: відблиск слабкий, щоб від кружляння нічого не блимало */
+  const LIT = `vec3 lit(vec3 k,vec3 n,vec3 w){vec3 l=vec3(-.43,.74,.52),v=normalize(vec3(-w.xy*.6,1500.-w.z)),h=normalize(l+v);float d=dot(n,l)*.5+.5,s=pow(max(dot(n,h),0.),14.);return k*(.68+.42*d*d)+vec3(1.)*s*.10;}`;
   /* папірці: 0 прямокутник, 1 стрічка-серпантин, 2 трикутник, 3 кружечок */
   const VC = HEAD + `layout(location=0)in vec2 a;layout(location=1)in vec4 A;layout(location=2)in vec4 B;layout(location=3)in vec4 C;out vec3 W,K;out vec3 u;${PROJ}
 void main(){vec3 p;float k=C.w;if(k<.5)p=vec3(a.x*1.1,a.y*.72,a.x*a.x*.42);else if(k<1.5){float q=a.x*5.4;p=vec3(a.x*2.5+a.y*.34,sin(q)*.62,cos(q)*.62);}else if(k<2.5)p=vec3(a.x*(1.-a.y)*.55,a.y*.86,a.y*a.y*.2);else p=vec3(a*.66,a.x*a.x*.24);p*=A.w;p+=2.*cross(B.xyz,cross(B.xyz,p)+B.w*p);gl_Position=pr(A.xyz+p);K=C.rgb;u=vec3(a,k);}`;
   const FC = HEAD + `in vec3 W,K,u;out vec4 o;${LIT}void main(){if(u.z>2.5&&dot(u.xy,u.xy)>1.)discard;vec3 n=normalize(cross(dFdx(W),dFdy(W)));o=vec4(min(lit(K,n.z<0.?-n:n,W),1.),1.);}`;
   function init() {
     gl = c.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'default' }); if (!gl) { dead = true; return; }
-    const prog = (v, f) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return { p, V: gl.getUniformLocation(p, 'V'), M: gl.getUniformLocation(p, 'M') }; };
-    const mesh = (pr, vs, sz, ix, max) => { const va = gl.createVertexArray(), ib = gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vs), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, sz, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, max * 48, gl.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(i + 1, 1); } return { pr, va, ib, ni: ix.length, d: new Float32Array(max * 12), n: 0, max }; };
-    const S = 14, RG = [[0, -1, 0], [0, -.7, .714], [0, 0, 1], [1, 0, 1], [1, .38, .925], [1, .71, .704], [1, .92, .39], [1, 1, 0]], v = [], ix = [];
-    for (const r of RG) for (let i = 0; i <= S; i++) v.push(...r, i / S * TAU); for (let j = 0; j < RG.length - 1; j++) for (let i = 0; i < S; i++) { const a = j * (S + 1) + i, b = a + S + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
-    const w = [], jx = [], Q = 18; for (let i = 0; i <= Q; i++) w.push(i / Q * 2 - 1, -1, i / Q * 2 - 1, 1); for (let i = 0; i < Q; i++) jx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
-    G = { ray: mesh(prog(VR, FR), v, 4, ix, 700), bit: mesh(prog(VC, FC), w, 2, jx, 260) }; gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+    const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VC], [gl.FRAGMENT_SHADER, FC]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const w = [], ix = [], Q = 18; for (let i = 0; i <= Q; i++) w.push(i / Q * 2 - 1, -1, i / Q * 2 - 1, 1); for (let i = 0; i < Q; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
+    const va = gl.createVertexArray(), ib = gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(w), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, MAX * 48, gl.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(i + 1, 1); }
+    G = { p, V: gl.getUniformLocation(p, 'V'), M: gl.getUniformLocation(p, 'M'), va, ib, ni: ix.length, d: new Float32Array(MAX * 12), n: 0 }; gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
   }
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); G = null; dead = true; }); c.addEventListener('webglcontextrestored', () => { dead = false; key = ''; wake(); });
-  /* промені рівно розходяться кулею */
-  const ball = k => Array.from({ length: k }, (_, i) => { const y = 1 - 2 * (i + .5) / k, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r, i % 2 ? .7 : 1]; });
-  function lay() { /* місця вибухів під цей екран: над текстом, збоку й під ним, щоб промені не заважали читати */
+  /* звідки летить і куди дістає: рахуємо під цей екран від самого телефона. T = прямокутник тексту, на ньому папірців немає */
+  function lay() {
     const w = WIDE.matches, d = Math.min(devicePixelRatio || 1, 2), p = PALS[A.pal], H = VH + XD; c.width = Math.round(VW * d); c.height = Math.round(H * d);
-    const C = ['#FFC928', '#FF5A1F', '#E0338A', '#2F6BFF', '#17A673', '#FFFFFF'].filter(x => far(x, p.field) > 120), ink = p.word, s = $('f-world').querySelector('.step'), y0 = topIn(s, $('pin')), y1 = y0 + s.offsetHeight, k = K.world.m[0], ph = w ? 0 : (k[1] + .5) * VH - BH * U * k[2] / 2;
-    const B = w ? [{ x: .66, y: y0 * .49 / VH, r: Math.min(y0 * .4, VW * .15), n: 46, d: 0, s: .15 }, { x: .905, y: y0 * .42 / VH, r: Math.min(y0 * .27, VW * .085), n: 30, d: .7 }, { x: .475, y: y0 * .3 / VH, r: Math.min(y0 * .2, VW * .06), n: 26, d: 1.35, s: -.12 }, { x: .88, y: (y1 + VH) / 2 / VH, r: Math.min((VH - y1) * .5, VW * .08), n: 30, d: 2 }, { x: .57, y: (y1 + VH * 1.04) / 2 / VH, r: Math.min((VH - y1) * .36, VW * .055), n: 26, d: 2.7 }]
-      : [{ x: .5, y: (ph + 12) / VH, r: Math.min(ph - 52, VW * .36), n: 42, d: 0 }, { x: .13, y: (ph + 96) / VH, r: VW * .14, n: 24, d: .8 }, { x: .88, y: (ph + 60) / VH, r: VW * .13, n: 24, d: 1.6 }, { x: .9, y: (ph + (y0 - ph) * .66) / VH, r: VW * .11, n: 22, d: 2.4 }];
-    seed = 7; for (const b of B) { b.s = (b.s || 0) * VW; /* ракета летить повз текст */ b.x = b.x * VW - VW / 2; b.y = b.y * VH; b.B = ball(b.n); b.w = b.r * (w ? .05 : .056); }
-    L = { d, B, C, ink, u: w ? Math.min(VH / 840, VW / 1434) : VW / 420, H, N: w ? 26 : 15 };
-    /* кольори й папірці для кожного залпу рахуються з його номера, тож нічого не накопичується */
-    L.at = new Map();
+    const C = ['#FFC928', '#FF5A1F', '#E0338A', '#2F6BFF', '#17A673'].filter(x => far(x, p.field) > 120), s = $('f-world').querySelector('.step'), q = [s.querySelector('h3'), s.querySelector('ol')], k = K.world[w ? 'd' : 'm'][0], ph = BH * U * k[2], x0 = w ? k[0] * VW : 0, y0 = k[1] * VH;
+    let sx = 0; for (let n = q[0]; n && n !== PIN; n = n.offsetParent) sx += n.offsetLeft; const pw = Math.max(...q.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; })), mid = w ? sx + pw / 2 : VW / 2, ty = topIn(q[0], PIN), tb = topIn(q[1], PIN) + q[1].offsetHeight;
+    L = { d, C, ink: p.word, H, u: w ? Math.min(VH / 840, VW / 1434) * 1.15 : Math.max(.8, VW / 420), x: x0, y: y0 - ph * .3, up: y0 + VH / 2 - ph / 2, ph, half: BW * U * k[2] / 2, N: w ? [170, 80] : [96, 46], T: [mid - VW / 2, pw / 2 + 14, ty - VH / 2 - 10, tb - VH / 2 + 10], at: new Map() };
   }
-  const col3 = h => rgb(h).map(x => x / 255);
-  function volley(i, k) { /* i = місце, k = котрий раз */
-    const id = i + k * 8; let v = L.at.get(id); if (v) return v; if (L.at.size > 24) L.at.delete(L.at.keys().next().value); seed = 101 + id * 7919; for (let q = 0; q < 4; q++) rnd();
-    const C = L.C, a = i === 0 && k % 2 === 0 ? L.ink : C[(i * 2 + k + (i ? 1 : 0)) % C.length]; let b = C[(i * 2 + k * 3 + 2) % C.length]; if (b === a) b = C[(C.indexOf(a) + 1) % C.length]; if (i && (i + k) % 3 === 1) b = L.ink;
-    v = { a: col3(a), b: col3(b), y: rnd() * TAU, x: (rnd() - .5) * .8, s: (rnd() - .5) * 60, F: Array.from({ length: Math.round(L.N * (i ? .8 : 1.5)) }, (_, j) => { const f = rnd() * TAU, z = rnd() * 1.6 - .8, q = Math.sqrt(1 - z * z), ax = rnd() * TAU, az = rnd() * 2 - 1, ar = Math.sqrt(1 - az * az);
-      return { d: [Math.cos(f) * q, Math.sin(f) * q * .9 - .25, z], v: 1.1 + rnd() * 1.5, k: [0, 1, 0, 2, 3][j % 5], c: col3(j % 4 === 3 ? L.ink : C[j % C.length]), m: (5.5 + rnd() * 4) * L.u, ax: [Math.cos(ax) * ar, Math.sin(ax) * ar, az], w: 2 + rnd() * 4, p: rnd() * TAU, g: 52 + rnd() * 44 }; }) }; L.at.set(id, v); return v;
+  /* залп k. кольори й шлях кожного папірця рахуються з його номера */
+  function volley(k) {
+    let v = L.at.get(k); if (v) return v; if (L.at.size > 8) L.at.delete(L.at.keys().next().value); seed = 101 + k * 7919; for (let q = 0; q < 4; q++) rnd();
+    const w = WIDE.matches, C = [...L.C, L.ink], n = L.N[k ? 1 : 0], sd = k % 2 ? -1 : 1;
+    v = Array.from({ length: n }, (_, j) => {
+      /* куди долетить: більшість збоку від телефона, решта над ним. бічні залпи йдуть то ліворуч, то праворуч */
+      const s = k && rnd() < .5 ? sd : (w ? j % 3 : j % 2) ? 1 : -1, q = rnd(), side = rnd() < .8, tx = side ? s * mix(L.half * .9, w ? VW * (s > 0 ? .72 : .32) : VW * .56, q) : (rnd() * 2 - 1) * L.half, ty = side ? -mix(L.up * 1.05, -L.ph * .12, q ** 1.4 * rnd() ** .5) - L.ph * .2 : -L.up * (.35 + rnd() * .75) - L.ph * .2;
+      const az = rnd() * 2 - 1, ax = rnd() * TAU, ar = Math.sqrt(1 - az * az);
+      return { x: s * L.half * .45 * rnd(), y: rnd() * L.ph * .08, tx, ty, z: (rnd() - .62) * 260, l: rnd() ** 1.6 * (k ? .9 : .28), k: [0, 0, 1, 2, 0, 3, 1][j % 7], c: col3(C[Math.floor(rnd() * C.length)]), m: (6.2 + rnd() * 4.6) * L.u, ax: [Math.cos(ax) * ar, Math.sin(ax) * ar, az], w: (1.1 + rnd() * 1.5) * (rnd() < .5 ? -1 : 1), p: rnd() * TAU, g: (46 + rnd() * 48) * L.u, a: (9 + rnd() * 17) * L.u, f: .9 + rnd() * .9 };
+    }); L.at.set(k, v); return v;
   }
-  const put = (m, a, b, c) => { if (m.n >= m.max) return; m.d.set(a, m.n * 12); m.d.set(b, m.n * 12 + 4); m.d.set(c, m.n * 12 + 8); m.n++; };
-  function shell(b, i, T) {
-    const q = T - b.d; if (q < 0) return; const per = LIFE + (i ? .5 + i * .35 : .3), k = calm.matches ? 0 : Math.floor(q / per);
-    for (const j of [k, k - 1]) { if (j < 0) continue; const s = q - j * per, v = volley(i, j), R = b.r, cy = b.y - VH / 2, ca = [...v.a, 0], cb = [...v.b, 0];
-      if (j === k) {
-        if (s < UP) { const e = out(s / UP, 2), y = mix(L.H / 2 + 60, cy, e), y2 = Math.min(L.H / 2 + 90, y + (1 - e) * 260 + 14), sx = b.s + v.s, x = b.x + sx * (1 - e); put(G.ray, [b.x + sx * (1 - out(s / UP - .12, 2)), y2, 0, b.w * .12], [x, y, 0, b.w * .75], cb); }
-        else { const z = s - UP, e = out(z / .95, 4), late = out((z - .12) / 1.2), eat = ss(1.75, 2.75, z), fall = Math.max(0, z - 1.9), drop = fall * fall * 46 * L.u, sm = 1 - ss(2.9, 3.75, z);
-          if (sm > 0) { const a = v.y + z * .22, cs = Math.cos(a), sn = Math.sin(a), cx = Math.cos(v.x), sx = Math.sin(v.x); b.B.forEach(([x, y, zz, l], m) => { const x1 = x * cs + zz * sn, z1 = zz * cs - x * sn, y2 = y * cx - z1 * sx, z2 = z1 * cx + y * sx, r1 = R * l * e, r0 = mix(R * (.14 + .14 * l) * late, r1, eat), w = b.w * (l < 1 ? .74 : 1) * Math.min(1, z * 9) * sm, dy = drop * (.7 + .6 * ((m * .618) % 1));
-              put(G.ray, [b.x + x1 * r0, cy + y2 * r0 + dy, z2 * r0, w * mix(.16, 1, eat)], [b.x + x1 * r1, cy + y2 * r1 + dy, z2 * r1, w], l < 1 ? cb : ca); });
-            const h = R * .085 * out(z / .4) * (1 - ss(1.3, 1.9, z)); if (h > .2) put(G.ray, [b.x, cy, 0, h], [b.x, cy, 0, h], cb); } }
-      }
-      /* папірці летять від вибуху, гальмують об повітря й кружляють униз */
-      const z = s - UP; if (z > 0) for (const f of v.F) { const D = 2.6, e = (1 - Math.exp(-D * z)) / D, y = cy + f.d[1] * R * f.v * D * e * .62 + f.g * L.u * (z - e), m = f.m * Math.min(1, z * 6) * (1 - ss(per + 1.2, per + 2.4, z)); if (y > L.H / 2 + 30 || m < .1) continue; const a = f.p + f.w * z * .5 + f.w * e * 2, h = Math.sin(a);
-        put(G.bit, [b.x + f.d[0] * R * f.v * D * e * .62 + Math.sin(z * 1.3 + f.p) * 9 * L.u, y, f.d[2] * R * f.v * e, m], [f.ax[0] * h, f.ax[1] * h, f.ax[2] * h, Math.cos(a)], [...f.c, f.k]); }
-    }
+  function fly(f, z) {
+    if (z <= 0 || G.n >= MAX) return; const e = 1 - Math.exp(-DRAG * z), fall = f.g * (z - e / DRAG), sw = 1 - Math.exp(-z), x = L.x + f.x + f.tx * e + Math.sin(z * f.f + f.p) * f.a * sw, y = L.y + f.y + f.ty * e + fall - Math.abs(Math.cos(z * f.f + f.p)) * f.a * .5 * sw;
+    if (y > L.H - VH / 2 + 30) return; const [mx, hw, y0, y1] = L.T, dx = Math.abs(x - mx) - hw, dy = Math.max(y0 - y, y - y1), clear = ss(0, 34, Math.max(dx, dy)), m = f.m * Math.min(1, z * 5) * (1 - ss(AIR - 1.6, AIR, z)) * clear; if (m < .3) return;
+    const a = f.p + f.w * (z * .8 + e * 1.6), h = Math.sin(a), o = G.n++ * 12; G.d.set([x, y, f.z * e, m, f.ax[0] * h, f.ax[1] * h, f.ax[2] * h, Math.cos(a), ...f.c, f.k], o);
   }
   function paint() {
-    G.ray.n = G.bit.n = 0; L.B.forEach((b, i) => shell(b, i, t)); gl.viewport(0, 0, c.width, c.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const a = tx0 * .07, b = -ty0 * .05; for (const m of [G.ray, G.bit]) { if (!m.n) continue; gl.useProgram(m.pr.p); gl.uniform4f(m.pr.V, VW / 2, L.H / 2, (VH - L.H) / 2, 0); gl.uniform4f(m.pr.M, Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)); gl.bindVertexArray(m.va); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.d.subarray(0, m.n * 12)); gl.drawElementsInstanced(gl.TRIANGLES, m.ni, gl.UNSIGNED_SHORT, 0, m.n); }
+    G.n = 0; if (calm.matches) for (const f of volley(0)) fly(f, 1.3 + f.l * 4); else { const k = Math.floor(t / PER); for (let i = k; i >= 0 && t - i * PER < AIR + 1; i--) for (const f of volley(i)) fly(f, t - i * PER - f.l); }
+    gl.viewport(0, 0, c.width, c.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (!G.n) return;
+    const a = tx0 * .07, b = -ty0 * .05; gl.useProgram(G.p); gl.uniform4f(G.V, VW / 2, L.H / 2, (VH - L.H) / 2, 0); gl.uniform4f(G.M, Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)); gl.bindVertexArray(G.va); gl.bindBuffer(gl.ARRAY_BUFFER, G.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.d.subarray(0, G.n * 12)); gl.drawElementsInstanced(gl.TRIANGLES, G.ni, gl.UNSIGNED_SHORT, 0, G.n);
   }
-  return { busy: false, warm() { if (G || dead) return; try { init(); lay(); t = 1.2; paint(); } catch (e) { console.warn(e); dead = true; } key = ''; }, tick(dt, r, next) {
-    const live = r > .4 && next < .95; if (!live || dead) { this.busy = false; if (on && r < .3) { on = false; key = ''; } return; }
-    if (!G) { try { init(); } catch (e) { console.warn(e); dead = true; } if (dead) return; }
-    const k = VW + 'x' + VH + A.pal; if (!on) { on = true; t = calm.matches ? 1.7 : 0; } else if (calm.matches && key === k) { this.busy = false; return; } else if (!calm.matches) t += dt;
-    if (key !== k) { key = k; lay(); if (calm.matches) for (const b of L.B) b.d = 0; } paint(); this.busy = !calm.matches; } };
+  /* warm готує шейдер наперед, але полотно лишає порожнім: якщо рух колись знову не запуститься, застиглої картинки не буде */
+  return { busy: false, warm() { if (G || dead) return; try { init(); if (G) { lay(); t = 1; paint(); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); } } catch (e) { console.warn(e); dead = true; } key = ''; }, tick(dt, live) {
+    if (!live || dead) { this.busy = false; on = false; return; }
+    if (!G) { try { init(); } catch (e) { console.warn(e); dead = true; } if (dead) { this.busy = false; return; } }
+    const k = VW + 'x' + VH + A.pal + $('f-world').querySelector('h3').textContent.length; if (!on) { on = true; t = 0; } else if (calm.matches && key === k) { this.busy = false; return; } else t += dt;
+    if (key !== k) { key = k; lay(); } paint(); this.busy = !calm.matches; } };
 })();
 /* колір наступної сцени росте кругом з-за телефона; це одне коло, яке лише збільшується */
 let RB = 240;
@@ -477,16 +464,19 @@ function fields(P, X, Y, io) {
     const fz = i === top && r > 0 ? 0 : 4; if (c.fr._z !== fz) c.fr.style.zIndex = c.fr._z = fz;
     if (c.id === 'hero' && me) { opa(c.fr, io); const t = `translate3d(0,${((1 - io) * 44).toFixed(1)}px,0)`; if (c.fr._t !== t) c.fr.style.transform = c.fr._t = t; } });
 }
+/* адмінка на картці: та сама, що відкриє кнопка, і про ту саму справу. знімки замовлень вантажимо, лише коли картки вже близько */
+let admOn = false, admH = '';
+function admCard(on) { admOn ||= !!on; if (!admOn) return; const e = $('admPic'), h = BR.sample(); if (h !== admH) { admH = h; e.innerHTML = `<div class="adv">${h}</div>`; } e.firstChild.style.transform = `scale(${(e.clientWidth / 377).toFixed(4)})`; }
 /* переваги: увесь стос = один закріплений шар #pp, а картки в ньому рухає лише transform. складена картка стоїть і більше не чіпається.
    раніше кожна картка була окремим sticky, і на iPhone вони під час скролу тремтіли одна відносно одної на кілька пікселів.
    жодних змін прозорості щокадру: заголовок і корінець міняються місцями одним переходом, коли картку накрили */
 const PILE = (() => {
-  const C = all('.pl'), HOLD = [.2, .1, .1], REST = .3; let G = [], seen = '', q = -1, tab = 0, pt = 0;
-  let k = ''; function pics() { const p = PALS[A.pal].k; if (k === p) return; const bg = (q, n) => { $('pile').querySelector(q).style.backgroundImage = `url(${IMG(n)})`; }; if (!k) { bg('.a1 .l', 'ex-barber0'); bg('.a1 .c', 'ex-home0'); bg('.a1 .r', 'ex-psy0'); } k = p; bg('.posts .v', p + 's'); bg('.posts .q2', p + 's'); }
+  const C = all('.pl'), HOLD = [.2, .1, .1, .1, .1], REST = .3; let G = [], seen = '', q = -1, tab = 0, pt = 0;
+  let k = ''; function pics() { const p = PALS[A.pal].k; if (k === p) return; const bg = (q, n) => { $('pile').querySelector(q).style.backgroundImage = `url(${IMG(n)})`; }; if (!k) { bg('.a1 .l', 'ex-barber0'); bg('.a1 .c', 'ex-home0'); bg('.a1 .r', 'ex-psy0'); } k = p; bg('.posts .v', p + 's'); bg('.posts .q2', p + 's'); bg('.mv .m1', p + 's'); }
   /* назва людини в малюнках: кожне місце має свою ширину й найбільший кегль */
-  function word(e, n) { const q = [e.parentNode.clientWidth * (e.closest('.c') ? .82 : .8), e.closest('.c') ? 34 : 44]; e.textContent = n; e.style.fontSize = '50px'; e.style.fontSize = Math.min(q[1], q[0] / (e.offsetWidth || 1) * 50).toFixed(1) + 'px'; }
+  function word(e, n) { const q = [e.parentNode.clientWidth * (e.closest('.c') ? .82 : .8), e.closest('.c') ? 34 : Math.min(44, e.parentNode.clientHeight * .66)]; e.textContent = n; e.style.fontSize = '50px'; e.style.fontSize = Math.min(q[1], q[0] / (e.offsetWidth || 1) * 50).toFixed(1) + 'px'; }
   return {
-    fresh() { pics(); const n = shown(), id = n + VW + VH; if (seen !== id) { seen = id; all('.nmx').forEach(e => word(e, n)); } },
+    fresh() { pics(); const n = shown(), id = n + VW + VH; if (seen !== id) { seen = id; all('.nmx').forEach(e => word(e, n)); } admCard(); },
     past: d => G.length > 0 && d > G[G.length - 1].t - 38,
     /* яка картка під лого, коли стос їде вгору: 1 світла, 0 темна, -1 жодної */
     under(d) { for (let i = G.length; i--;) if (d > G[i].t - 39) return C[i].style.getPropertyValue('--pk').trim() === '#EEF5FF' ? 0 : 1; return -1; },
@@ -498,7 +488,7 @@ const PILE = (() => {
     at(v) { if (!G.length) return ''; const top = pt + Math.max(0, G[0].s - SY) - Math.max(0, SY + VH - at.brief.a); for (let i = C.length; i--;) if (v >= top + i * tab + (G[i].y ?? 1) * (G[i].h + XD) * (i ? 1 : 0)) return (C[i]._pc ||= C[i].style.getPropertyValue('--pc').trim()); return ''; },
     stops: () => G.map(g => g.s),
     tick(on, dt) {
-      if (!on || !G.length) { if (this.on) { this.on = false; q = -1; C.forEach(e => e.classList.remove('in')); } return false; } this.on = true;
+      if (!on || !G.length) { if (this.on) { this.on = false; q = -1; C.forEach(e => e.classList.remove('in')); } return false; } if (!this.on) { this.on = true; admCard(true); }
       q = q < 0 || calm.matches || Math.abs(SY - q) > VH ? SY : q + (SY - q) * (1 - Math.exp(-dt * 26)); if (Math.abs(SY - q) < .3) q = SY;
       { const h = $('plusH'), o = ss(6, 74, at.plus.a + h.offsetTop - SY); opa(h, o); }
       const px = devicePixelRatio || 1;
@@ -549,7 +539,7 @@ function brand(now, dt) {
   /* новий сайт з'являється, коли телефон стоїть тилом */
   if (swap && Math.cos(ry * RAD) < -.05) { const f = swap; swap = null; f(); }
   const R = rot(rx, ry, v[5], v[2] * hk); PH1.pose(X, Y, 0, R); fields(P1, X, Y, io);
-  FEST.tick(dt, P1.tx === 6 ? 1 : 0, 0);
+  FEST.tick(dt, P1.SC[P1.tx].id === 'world'); /* за назвою, а не за номером: 30.12 одну сцену прибрали, номер зсунувся, і салют застиг */
   /* поки людина гортає «вигляд», шари відходять один від одного, а щойно зупиниться, лягають на місце */
   { const w = ss(at.look.a - VH * .5, at.look.a, S) * (1 - ss(at.look.b, at.look.b + VH * .3, S)), sp = calm.matches ? 0 : cl(Math.abs(S - lastS) / Math.max(dt, .004) / VH * .8) * w; lastS = S; lift += (sp - lift) * (1 - Math.exp(-dt * (sp > lift ? 5 : 4))); if (lift < .002) lift = 0; }
   layers(live(), R); opa($('bez1'), 1 - ss(.01, .12, lift)); gleam($('shine'), ry);
@@ -723,6 +713,7 @@ let w0 = 0, h0 = 0; const onSize = () => { const w = (root.clientWidth - AW), h 
 /* після клавіатури бриф вертається рівно на своє місце */
 if (window.KB) KB.done = k => { if (k === 'brief' && at.brief && at.brief.h < VH * 1.2 /* довгий список справ лишаємо там, де людина його спинила */ && Math.abs(scrollY - at.brief.a - 1) > 3 && Math.abs(scrollY - at.brief.a) < (KB.slid ? VH * .8 : 140)) goTo(at.brief.a + 1); };
 const BR = window.makeBrief({ ADMV: ADM, O, $, esc, two, calm, WIDE, IMG, Phone, rot, em, bx, fitSet, touch, total, usd, pg, roll, count, countSet, wake, vh: () => VH, keep: () => { last1 = ''; save(); ends(); wake(); }, sized: () => { if (at.brief && Math.abs($('brief').offsetHeight - at.brief.h) > 1) measure(); }, align: () => { if (at.brief && Math.abs(scrollY - at.brief.a - 1) > 3) goTo(at.brief.a + 1); } });
+$('admSee').addEventListener('click', () => BR.board(() => $('admSee').focus({ preventScroll: true })));
 for (const k of ['alt', 'dock', 'go5']) $(k).addEventListener('click', e => toBrief(e));
 /* адмінка: змінює слова, ціни й кольори в живих списках, а тут сторінка перемальовується під них */
 const SHOT = { 'o.picV': 'phone-vohnyk', 'o.picB': 'phone-born' }, LNK = [['#f-lamp .go a', 'urlV'], ['#f-born .go a', 'urlB'], ['#f-born .go a:nth-child(2)', 'urlS']];

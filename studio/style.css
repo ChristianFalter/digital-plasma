@@ -387,7 +387,7 @@ html.kb-hi .home,.home.away,html.kb-hi .btop,#bq .kb-cut{opacity:0}#bq>*{transit
 
 /* справа й шаблон */
 #brief[data-s="8"] #bq p{min-height:2lh}
-#b-next:disabled{background:#CBD2DA;color:#69717B;cursor:default;transform:none}
+#b-next.wait{padding:0 12px}#b-next:disabled{background:#CBD2DA;color:#69717B;cursor:default;transform:none}
 /* сторінки й магазин: рахунок у брифі */
 .calc{display:grid}.r9{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:6px 0;text-align:left;font:600 17px/24px var(--sans);letter-spacing:-.012em}label.r9{cursor:pointer}.r9 b{display:block;font-weight:600}.r9 small{display:block;font:400 15px/20px var(--sans);letter-spacing:-.005em;opacity:.78}
 .cnt{flex:none;display:flex;align-items:center}.cnt output{min-width:40px;text-align:center;font:600 20px/24px var(--sans);font-variant-numeric:tabular-nums}.cnt button{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--sf);color:inherit;cursor:pointer;transition:opacity .2s,transform .25s var(--ease)}.cnt button:active{transform:scale(.94)}.cnt button:disabled{opacity:.4;cursor:default;transform:none}.cnt svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.cnt button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -512,7 +512,7 @@ html.nos{scrollbar-gutter:stable}
 #brief[data-s="2"] #bnav{position:sticky;bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:2}#brief[data-s="2"] #bnav::before{content:"";position:absolute;z-index:-1;left:calc(var(--side)*-1);right:calc(var(--side)*-1);top:-40px;bottom:-40px;pointer-events:none;background:var(--pa);-webkit-mask:linear-gradient(transparent,rgba(0,0,0,.5) 28px,rgba(0,0,0,.86) 48px,#000 72px);mask:linear-gradient(transparent,rgba(0,0,0,.5) 28px,rgba(0,0,0,.86) 48px,#000 72px)}
 }
 @media(min-width:600px) and (max-aspect-ratio:1/1){.cats{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:350px){.cat span{padding:16px}.cat .gi{left:16px;top:16px}.cat b{font-size:16px}}
+@media(max-width:350px){#b-next.wait{font-size:16px}.cat span{padding:16px}.cat .gi{left:16px;top:16px}.cat b{font-size:16px}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){.cats{grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(88px,calc((var(--vh) - 404px)/3),136px)}.cat span{padding:14px}.cat .gi{left:14px;top:14px}.cat .ok{right:8px;top:8px;width:28px;height:28px}.cat b{font-size:16px}}
 /* крок 5: та сама «створити сайт», на телефоні на всю ширину внизу екрана */
 #go5{margin-top:20px;background:var(--sw);color:var(--sf)}
@@ -543,3 +543,6 @@ html.nos{scrollbar-gutter:stable}
 
 #bq{--bgap:var(--body-gap)}@media(max-height:640px) and (max-width:899px){#bq{--bgap:8px}}@media(min-width:900px) and (min-aspect-ratio:1/1){#bq{--bgap:20px}}
 :is(#brief[data-s="2"],#brief[data-s="q"],#brief[data-s="9"]) #bq>:is(h2+:not(p),h2+p+*){margin-top:calc(32px - var(--bgap))}
+
+.tx h3[data-t="v5"]{font-size:min(calc(8.6*var(--vw)),38px);line-height:1}@media(min-width:900px) and (min-aspect-ratio:1/1){.tx h3[data-t="v5"]{font-size:min(calc(4.4*var(--vw)),76px);max-width:9em}
+#brief[data-s="2"] #bq h2{font-size:clamp(38px,calc(2.9*var(--vw)),56px);line-height:1.05}.cats{grid-auto-rows:clamp(80px,calc((var(--vh) - 452px)/3),136px)}}

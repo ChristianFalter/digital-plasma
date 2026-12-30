@@ -10,11 +10,11 @@ const BW = 451, BH = 943;
 const HAVE = [['логотип', 'a logo'], ['фото', 'photos'], ['тексти', 'texts'], ['домен', 'a domain'], ['старий сайт', 'an old site'], ['поки нічого', 'nothing yet']];
 /* слова запитань. власник міняє їх в адмінці, новий рядок = перенос у заголовку */
 const BT = {
-  b2h: ['яка у вас справа?', 'what is your business?'], b5h: ['що у вас уже є?', 'what do you already have?'], b5p: ['можна обрати кілька.', 'choose as many as you like.'], b6h: ['скільки сторінок?', 'how many pages?'], b6s: ['магазин', 'store'], b6d: ['каталог, кошик, оплата карткою', 'catalogue, cart, card payments'], b6m: ['треба більше? обговоримо.', 'need more? let’s talk.'], b7n: ['отримати безкоштовний прототип', 'get a free prototype'], th: ['це ваш сайт', 'this is your site'], tp: ['блоки, тексти й будь-які візуальні елементи можна додавати, прибирати й переміщати. 2 ітерації безкоштовно.', 'blocks, texts and any visual elements can be added, removed and moved. 2 rounds of changes are free.'], tn: ['це найближчий сайт', 'this is the closest site'] };
+  b2h: ['створимо сайт зараз?', 'shall we make your site now?'], b2p: ['оберіть свою нішу.', 'choose your niche.'], b5h: ['що у вас уже є?', 'what do you already have?'], b5p: ['можна обрати кілька.', 'choose as many as you like.'], b6h: ['скільки сторінок?', 'how many pages?'], b6s: ['магазин', 'store'], b6d: ['каталог, кошик, оплата карткою', 'catalogue, cart, card payments'], b6m: ['треба більше? обговоримо.', 'need more? let’s talk.'], b7n: ['отримати безкоштовний прототип', 'get a free prototype'], th: ['це ваш сайт', 'this is your site'], tp: ['блоки, тексти й будь-які візуальні елементи можна додавати, прибирати й переміщати. 2 ітерації безкоштовно.', 'blocks, texts and any visual elements can be added, removed and moved. 2 rounds of changes are free.'], tn: ['це найближчий сайт', 'this is the closest site'] };
 const bt = k => t2(BT[k]).replace(/\n+/g, '<br>');
 /* what = чия справа (номер із cat), own = своїми словами, job = картка, pages і shop = з чого складається ціна */
 const B = { step: 2, what: -1, own: '', job: -1, have: [], pages: 1, shop: false, pick: 0, sent: false };
-/* справи: own мають свій готовий сайт і стоять картками з його картинкою. решта бере найближчий, і сторінка каже про це прямо.
+/* справи: own мають свій готовий сайт і стоять картками з його картинкою. pic = обкладинка справи, у якої свого сайту ще немає (img/job-*.webp). решта бере найближчий, і сторінка каже про це прямо.
    t = який шаблон, cat = чиї товари показувати, own = сайт саме про цю справу, g = «готового сайту для … ще немає».
    з'явився новий шаблон: додати його в ex/build.mjs і поставити тут t та own */
 /* картки стоять у цьому порядку: три ширші, під ними чотири з короткими словами. номери в JOBS не міняти: на них спираються слова адмінки й збережені відповіді */
@@ -24,12 +24,12 @@ const JOBS = [
   { uk: 'психолог', en: 'therapist', gUk: 'психолога', gEn: 'a therapist', t: 2, cat: 5, own: true },
   { uk: 'для дому', en: 'for home', gUk: 'речей для дому', gEn: 'things for home', t: 1, cat: 4, own: true },
   { uk: 'ресторан', en: 'restaurant', gUk: 'ресторану', gEn: 'a restaurant', t: 3, cat: 6, own: true },
-  { uk: 'салон краси', en: 'beauty salon', gUk: 'салону краси', gEn: 'a beauty salon', t: 0, cat: 5, own: false },
-  { uk: 'послуги', en: 'services', gUk: 'таких послуг', gEn: 'these services', t: 2, cat: 5, own: false },
+  { uk: 'салон краси', en: 'beauty salon', gUk: 'салону краси', gEn: 'a beauty salon', t: 0, cat: 5, own: false, pic: 'salon', wall: '#EE9FB0' },
+  { uk: 'послуги', en: 'services', gUk: 'таких послуг', gEn: 'these services', t: 2, cat: 5, own: false, pic: 'serv', wall: '#0E6A72' },
   { uk: 'одяг', en: 'clothes', gUk: 'одягу', gEn: 'clothes', t: 6, cat: 0, own: true },
-  { uk: 'косметика', en: 'skincare', gUk: 'косметики', gEn: 'skincare', t: 1, cat: 1, own: false },
-  { uk: 'прикраси', en: 'jewellery', gUk: 'прикрас', gEn: 'jewellery', t: 1, cat: 3, own: false },
-  { uk: 'їжа', en: 'food', gUk: 'їжі', gEn: 'food', t: 1, cat: 2, own: false },
+  { uk: 'косметика', en: 'skincare', gUk: 'косметики', gEn: 'skincare', t: 1, cat: 1, own: false, pic: 'care', wall: '#A9CDAF' },
+  { uk: 'прикраси', en: 'jewellery', gUk: 'прикрас', gEn: 'jewellery', t: 1, cat: 3, own: false, pic: 'gem', wall: '#6E1231' },
+  { uk: 'їжа', en: 'food', gUk: 'їжі', gEn: 'food', t: 1, cat: 2, own: false, pic: 'food', wall: '#EDBB55' },
   { uk: 'ремонт', en: 'renovation', gUk: 'ремонту', gEn: 'renovation', t: 4, cat: 7, own: true },
   { uk: 'кав’ярня', en: 'coffee shop', gUk: 'кав’ярні', gEn: 'a coffee shop', t: 5, cat: 8, own: true }
 ];
@@ -211,7 +211,7 @@ const tpl = () => { const k = KIND[B.pick], j = job(), ours1 = two('сцену �
 /* знімки на картках вантажаться, коли людина вже гортає сторінку, а не разом із першим екраном */
 let shots = false; const lit = () => { if (shots) return; shots = true; q.querySelectorAll('[data-im]').forEach(e => { e.style.backgroundImage = `url(${IMG(e.dataset.im)})`; }); };
 const VIEW = {
-  2: () => H(bt('b2h')) + `<div class="cats">${CARDS.map(i => { const c = JOBS[i]; return `<label class="cat ${c.own ? 'ph' : ''}"><input type="radio" name="job" value="${i}" ${B.job === i ? 'checked' : ''}><span>${c.own ? `<i class="im m${c.t}" data-im="ex-${EX[c.t].k}0" style="background-color:${EX[c.t].css.wall}${shots ? `;background-image:url(${IMG('ex-' + EX[c.t].k + 0)})` : ''}"></i>` : ico(ICS.job[i])}<b>${two(c.uk, c.en)}</b><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4L18 8"/></svg></span></label>`; }).join('')}</div>` + line('b-own', B.own, two('або своїми словами', 'or in your own words'), 'maxlength="60" autocapitalize="off" enterkeyhint="next"'),
+  2: () => H(bt('b2h'), bt('b2p')) + `<div class="cats">${CARDS.map(i => { const c = JOBS[i]; return `<label class="cat ${c.own || c.pic ? 'ph' : ''}"><input type="radio" name="job" value="${i}" ${B.job === i ? 'checked' : ''}><span>${c.own ? `<i class="im m${c.t}" data-im="ex-${EX[c.t].k}0" style="background-color:${EX[c.t].css.wall}${shots ? `;background-image:url(${IMG('ex-' + EX[c.t].k + 0)})` : ''}"></i>` : c.pic ? `<i class="im" data-im="job-${c.pic}" style="background-color:${c.wall}${shots ? `;background-image:url(${IMG('job-' + c.pic)})` : ''}"></i>` : ico(ICS.job[i])}<b>${two(c.uk, c.en)}</b><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4L18 8"/></svg></span></label>`; }).join('')}</div>` + line('b-own', B.own, two('або своїми словами', 'or in your own words'), 'maxlength="60" autocapitalize="off" enterkeyhint="next"'),
   5: () => H(bt('b5h'), bt('b5p')) + rows('have', HAVE.map(t2), B.have),
   6: () => H(bt('b6h')) + `<div class="calc"><p class="s9"><strong id="b-sum" role="status"></strong></p><div class="r9"><span><b id="b-pg"></b><small>${two(`наступні по ${usd(O.pn)}`, `each extra one ${usd(O.pn)}`)}</small></span>${X.count(B.pages)}</div><label class="r9"><input type="checkbox" role="switch" class="vh" name="shop" ${B.shop ? 'checked' : ''}><span><b>${bt('b6s')} +${usd(O.ps)}</b><small>${bt('b6d')}</small></span><i class="sw9"></i></label></div><p class="note" id="b-max">${bt('b6m')}</p>`,
   8: () => { const t = tpl(); return `<h2 tabindex="-1">${t[0]}</h2><p id="b-why" role="status">${t[1]}</p>`; },
@@ -234,7 +234,7 @@ function tag(first) {
   const e = $('b-sum'); if (!e) return; roll(e, total(B.pages, B.shop), first); $('b-pg').textContent = pg(B.pages); X.countSet(q.querySelector('.cnt'), B.pages); $('b-max').style.visibility = B.pages < O.pm ? 'hidden' : '';
 }
 /* далі без справи не йдемо: від неї залежить сайт. решту кроків можна пройти без відповіді */
-const gate = () => { $('b-next').disabled = B.step === 2 && cat() < 0; };
+const gate = () => { const n = $('b-next'), off = B.step === 2 && cat() < 0; n.disabled = off; if (B.step === 2) { n.textContent = off ? two('оберіть нішу, щоб продовжити', 'choose your niche to continue') : two('далі', 'next'); n.classList.toggle('wait', off); } else n.classList.remove('wait'); };
 let miss = false;
 function draw(focus) {
   const s = B.step; sec.dataset.s = s > N || s === 2 ? s : 'q'; q.innerHTML = VIEW[s](); const Q = [2, 8, 5, 6].filter(x => O['q' + x] !== false); cnt.textContent = s === 8 ? '' : s <= N ? two(`${Q.indexOf(s) + 1 || s} з ${Q.length}`, `${Q.indexOf(s) + 1 || s} of ${Q.length}`) : '';

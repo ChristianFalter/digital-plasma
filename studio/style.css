@@ -515,3 +515,7 @@ html.nos{scrollbar-gutter:stable}
 #go5{margin-top:20px;background:var(--sw);color:var(--sf)}
 @media not all and (min-width:900px) and (min-aspect-ratio:1/1){#go5{justify-self:stretch}#f-world{--lift:var(--dock)}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){#go5{margin-top:24px}}
+/* кнопка бота на екрані подяки: та сама головна кнопка, що й «далі» */
+#bq .tgo{pointer-events:auto;display:flex;align-items:center;justify-content:center;height:56px;padding:0 32px;border-radius:999px;background:var(--in);color:var(--pa);font-size:17px;font-weight:600;letter-spacing:-.012em;text-decoration:none;transition:transform .25s var(--ease)}#bq .tgo:active{transform:scale(.97)}
+@media(hover:hover){#bq .tgo:hover{transform:scale(1.01)}}
+@media(min-width:900px) and (min-aspect-ratio:1/1){#bq .tgo{justify-self:start}}

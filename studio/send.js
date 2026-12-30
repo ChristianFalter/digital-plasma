@@ -6,7 +6,8 @@ const S = window.STUDIO, KEY = 'studio-req', fresh = () => Array.from(crypto.get
 let was = null; try { was = JSON.parse(sessionStorage.getItem(KEY)); } catch {}
 if (!/^[0-9a-f]{16}$/.test(was?.id)) was = null;
 let id = was?.id || fresh();
-const put = who => { try { sessionStorage.setItem(KEY, JSON.stringify({ id, who })); } catch {} };
+const BOT = /^https:\/\/t\.me\/\w{5,32}\?start=[\w-]{8,64}$/; S.bot = BOT.test(was?.bot) ? was.bot : '';
+const put = who => { try { sessionStorage.setItem(KEY, JSON.stringify({ id, who, bot: S.bot })); } catch {} };
 S.send = async (kind, data) => {
   if (kind === 'brief' && was && was.who !== data.contact) id = fresh();
   if (kind === 'brief') was = null;
@@ -17,9 +18,11 @@ S.send = async (kind, data) => {
     const r = await fetch(S.endpoint, { method: 'POST', body: JSON.stringify({ kind, id, data }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', signal: stop.signal });
     const j = await r.json(); if (!j.ok) throw new Error('not saved');
     /* mailed: лист клієнтові справді пішов, лише тоді сторінка каже «лист надіслано» */
-    if (kind === 'brief') { S.mailed = j.mail === true; put(data.contact); }
+    if (kind === 'brief') { S.mailed = j.mail === true; S.bot = BOT.test('https://t.me/' + j.tg) ? 'https://t.me/' + j.tg : ''; put(data.contact); }
   } finally { clearTimeout(t); }
 };
+/* людина тисне кнопку бота: будимо скрипт, щоб він одразу почув «почати». не вийшло = відповідь прийде за кілька хвилин */
+S.wake = () => { if (!S.preview) fetch(S.endpoint, { method: 'POST', body: JSON.stringify({ kind: 'tg', id }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', keepalive: true }).catch(() => {}); };
 S.edits = d => S.send('edits', d); S.edits.pv = !!S.preview;
 const c = S.contact || {};
 /* [назва, іконка, адреса, як показати словами] */

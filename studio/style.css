@@ -29,7 +29,7 @@ a{color:inherit}fieldset{border:0}
 .pin{position:sticky;top:0;height:calc(var(--vh) + var(--xd));overflow:hidden;overflow:clip;-webkit-user-select:none;user-select:none}
 section{position:relative}
 .part>section{pointer-events:none}
-#hero{height:calc(var(--vh) + var(--xd) + 40px)}#how{height:calc(var(--vh)*2.1)}#frame,#look{height:calc(var(--vh)*1.8)}#serv,#world{height:calc(var(--vh)*2.2)}#works{height:calc(var(--vh)*1.7)}#lamp{height:calc(var(--vh)*2.9)}#born{height:calc(var(--vh)*2.5)}
+#hero{height:calc(var(--vh) + var(--xd) + 40px)}#how{height:calc(var(--vh)*1.05)}#frame,#look{height:calc(var(--vh)*.9)}#serv{height:calc(var(--vh)*1.1)}#world{height:calc(var(--vh)*1.6)}#works{height:calc(var(--vh)*1.7)}#lamp{height:calc(var(--vh)*2.9)}#born{height:calc(var(--vh)*2.5)}
 #works-part>.stage{height:calc(100% + var(--xd))}
 .bk{position:absolute;inset:0 0 var(--xd);color:var(--sw);visibility:hidden}
 /* поле сцени: суцільний колір і одне коло наступного кольору, яке росте з-за телефона */
@@ -516,7 +516,7 @@ html.nos{scrollbar-gutter:stable}
 @media(min-width:900px) and (min-aspect-ratio:1/1){.cats{grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(88px,calc((var(--vh) - 404px)/3),136px)}.cat span{padding:14px}.cat .gi{left:14px;top:14px}.cat .ok{right:8px;top:8px;width:28px;height:28px}.cat b{font-size:16px}}
 /* крок 5: та сама «створити сайт», на телефоні на всю ширину внизу екрана */
 #go5{margin-top:20px;background:var(--sw);color:var(--sf)}
-@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#go5{justify-self:stretch}#f-world{--lift:96px}}
+@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#go5{justify-self:stretch}#f-world,#f-born{--lift:96px}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){#go5{margin-top:24px}}
 /* кнопка бота на екрані подяки: та сама головна кнопка, що й «далі» */
 #bq .tgo{pointer-events:auto;display:flex;align-items:center;justify-content:center;height:56px;padding:0 32px;border-radius:999px;background:var(--in);color:var(--pa);font-size:17px;font-weight:600;letter-spacing:-.012em;text-decoration:none;transition:transform .25s var(--ease)}#bq .tgo:active{transform:scale(.97)}
@@ -540,3 +540,6 @@ html.nos{scrollbar-gutter:stable}
 @keyframes mvc{0%{transform:translate3d(60px,calc(var(--a) + 60px),0);opacity:0}10%,18%{transform:translate3d(0,calc(var(--a) + var(--g)),0);opacity:1;animation-timing-function:cubic-bezier(.5,0,.2,1)}38%,42%{transform:none;opacity:1}50%,100%{transform:translate3d(24px,24px,0);opacity:0}}
 @supports(corner-shape:superellipse(2)){.mv{corner-shape:superellipse(2);border-radius:52px}.mv i,.mv .m3 b{corner-shape:superellipse(1.48);border-radius:27px}}
 @media(prefers-reduced-motion:reduce){.mv *{animation:none!important}.mv .cur{opacity:0}}
+
+#bq{--bgap:var(--body-gap)}@media(max-height:640px) and (max-width:899px){#bq{--bgap:8px}}@media(min-width:900px) and (min-aspect-ratio:1/1){#bq{--bgap:20px}}
+:is(#brief[data-s="2"],#brief[data-s="q"],#brief[data-s="9"]) #bq>:is(h2+:not(p),h2+p+*){margin-top:calc(32px - var(--bgap))}

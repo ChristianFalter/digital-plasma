@@ -194,7 +194,7 @@ function fitWords() {
   document.querySelector('#b-works .big').dataset.n = t('w4'); /* два слова стають у два рядки */
   const w = WIDE.matches, set = (id, k, v) => { for (const e of [$('b-' + id), $('f-' + id)]) v === null ? e.style.removeProperty(k) : e.style.setProperty(k, v + 'px'); }, word = id => document.querySelector(`#b-${id} .big`);
   /* описи кроків однакової висоти, тож назва, опис і номери стоять на одному місці в усіх кроках */
-  if (!w) { for (const id of ['how', 'frame', 'look', 'serv', 'world', 'works', 'lamp', 'born']) set(id, '--lift', null); all('.big:not(.mine)').forEach(b => fit(b, VW - 48, b.classList.contains('lgo') ? Math.min(VW * .36, VH * .21) : b.dataset.n ? Math.min(VW * .52, VH * .3) : VW * .3, 200)); }
+  if (!w) { for (const id of ['how', 'frame', 'look', 'serv', 'world', 'works', 'lamp', 'born']) set(id, '--lift', null); all('.big:not(.mine)').forEach(b => fit(b, VW - 48, b.classList.contains('lgo') ? Math.min(VW * .18, VH * .105) : b.dataset.n ? Math.min(VW * .52, VH * .3) : VW * .3, 200)); }
   else for (const [ids, W] of [[['how', 'frame', 'look', 'serv', 'world'], .5], [['works'], .5], [['lamp'], 0], [['born'], .47]]) { /* велике слово з описом стоїть посередині екрана, навпроти телефона */
     const sh = $('f-' + ids[0]).querySelector('.step,.work,.say').offsetHeight, B = ids.map(word).filter(Boolean), top = W ? Math.max(...B.map(b => { fit(b, VW * W, VH * .27, 440); return b.offsetHeight; })) + 14 : 0, lift = Math.max(40, Math.round((VH - sh - top) / 2));
     ids.forEach(id => { set(id, '--lift', lift); set(id, '--steph', sh); $('b-' + id).classList.add('sb'); }); B.forEach(b => fit(b, VW * W, VH - lift - sh - 106, 440)); }
@@ -336,6 +336,8 @@ const K = {
 };
 /* дві окремі частини: спершу бренд людини аж до заявки, потім роботи зі своїм телефоном */
 const PART1 = ['hero', 'how', 'frame', 'look', 'serv', 'world'], PART2 = ['works', 'lamp', 'born'], ORDER = [...PART1, ...PART2], ONAXIS = ['hero', 'how', 'frame', 'look', 'serv', 'world', 'works', 'lamp'];
+/* у скільки разів коротше гортається крок 1–5, ніж решта сцен. висоти кроків у style.css (#how … #world) пораховані з цим самим числом */
+const STEP = .5, SHORT = ['how', 'frame', 'look', 'serv'];
 let VW = innerWidth, VH = innerHeight, XD = 0, keys = [], keys2 = [], at = {}, U = 1, lampR = null;
 /* заголовок першого екрана постійний; назва бренду живе лише в телефоні */
 const HERO = $('w-hero');
@@ -348,7 +350,7 @@ const setHero = z => { if (z) K.hero.m.forEach(k => { k[2] = z.s; k[1] = z.y; })
 function blocks() { for (const P of [P1, P2]) for (const c of P.SC) { const p = P === P1 ? PIN : PIN2, l = [c.fr?.querySelector('.ask,.step,.work,.say'), c.w?.classList.contains('big') ? c.w : null].filter(Boolean); c.q = c.fr && l.map(e => { let x = 0; for (let n = e; n && n !== p; n = n.offsetParent) x += n.offsetLeft; const y = topIn(e, p); return [x, y, x + e.offsetWidth, y + e.offsetHeight]; }).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]); } }
 function measure() {
   const w = WIDE.matches, W1 = k => K[k][w ? 'd' : 'm']; PILE.size();
-  at = {}; for (const id of [...ORDER, 'brief', 'plus', 'bye']) { const e = $(id), q = e.parentNode; at[id] = { a: e.offsetTop + (q.id === 'app' ? 0 : q.offsetTop), h: e.offsetHeight }; at[id].b = at[id].a + Math.max(0, at[id].h - VH); }
+  at = {}; for (const id of [...ORDER, 'brief', 'plus', 'bye']) { const e = $(id), q = e.parentNode; at[id] = { a: e.offsetTop + (q.id === 'app' ? 0 : q.offsetTop), h: e.offsetHeight }; at[id].b = at[id].a + Math.max(0, at[id].h - VH * (SHORT.includes(id) ? STEP : 1)); }
   const im = w ? { W: 1600, H: 1000, r: RECT.d } : { W: 900, H: 1800, r: RECT.m }, [ix, iy, iw, ih] = im.r;
   const wt = topIn(document.querySelector('#f-lamp .work'), $('pin2')), HX = VH + XD, k = Math.max(VW / im.W, HX / im.H, w ? 0 : (HX - wt + 46) / (im.H - iy - ih)), midx = (VW - im.W * k) / 2, ox = w ? Math.min(0, Math.max(VW - im.W * k, VW * .64 - (ix + iw / 2) * k)) : midx, mid = (VH - im.H * k) / 2;
   const oy = w ? mid : Math.min(0, Math.max(HX - im.H * k, wt - 46 - (iy + ih) * k));
@@ -356,7 +358,7 @@ function measure() {
   lampR = { x: (ox + (ix + iw / 2) * k) / VW - .5, y: (oy + (iy + ih / 2) * k) / VH - .5, sx: iw * k / (PW * U), h: ih / iw * PW };
   if (!w) { /* телефон: сайт стає рівно між словом і текстом */
     setHero(heroZone(HERO));
-    for (const [id, f, o] of [['how', 1.06, 1.04], ['frame', 1.16, .96], ['look', 1.16, .96], ['serv', 1.04, 1.07], ['world', 1.04, 1.02], ['works', 1.06, 1.03]]) { const z = zoneOf(id, id === 'world' ? { offsetTop: HERO.offsetTop, offsetHeight: VW * .3 } : document.querySelector(`#b-${id} .big`), f, o); W1(id).forEach(k => { k[2] = z.s; k[1] = z.y; }); }
+    for (const [id, f, o] of [['how', 1.06, 1.04], ['frame', 1.16, .96], ['look', 1.16, .96], ['serv', 1.04, 1.07], ['world', 1.04, 1.02], ['works', 1.04, .82]]) { const z = zoneOf(id, id === 'world' ? { offsetTop: HERO.offsetTop, offsetHeight: VW * .3 } : document.querySelector(`#b-${id} .big`), f, o); W1(id).forEach(k => { k[2] = z.s; k[1] = z.y; }); }
     const z = zoneOf('lamp', null, 1.05); for (const i of [0, 3]) { W1('lamp')[i][2] = z.s; W1('lamp')[i][1] = z.y; }
     const b = zoneOf('born', document.querySelector('#b-born .big'), 1.0, 1.02); W1('born').forEach(k => { k[2] = b.s * .94; k[1] = b.y + .01; });
     const mh = (b.q - b.y0) / .86; Object.assign(man.style, { height: mh + 'px', bottom: XD + VH - b.y0 - mh + 'px', left: VW * .4 - mh * .275 + 'px' });
@@ -449,8 +451,9 @@ void main(){vec3 p;float k=C.w;if(k<.5)p=vec3(a.x*1.1,a.y*.72,a.x*a.x*.42);else 
 /* колір наступної сцени росте кругом з-за телефона; це одне коло, яке лише збільшується */
 let RB = 240;
 function fields(P, X, Y, io) {
+  const V = P === P1 ? VH * STEP : VH;
   const { SC } = P; let top = 0;
-  SC.forEach((c, i) => { const q = c.id === 'how' ? +(S > at.plus.a + 8) : i ? cl((S - (at[c.id].a - VH * .66)) / (VH * .62)) : 1; /* між першим екраном і кроками лежать переваги й бриф: сцени міняються під ними */ c.r = q * q * (3 - 2 * q); if (c.r >= 1) top = i; });
+  SC.forEach((c, i) => { const q = c.id === 'how' ? +(S > at.plus.a + 8) : i ? cl((S - (at[c.id].a - V * .66)) / (V * .62)) : 1; /* між першим екраном і кроками лежать переваги й бриф: сцени міняються під ними */ c.r = q * q * (3 - 2 * q); if (c.r >= 1) top = i; });
   const nx = SC[top + 1], r = nx ? nx.r : 0; let g = col(SC[top].id), d = null, k = 0, tx = top;
   P.hd = SC[top].id; if (r > 0) { d = col(nx.id); k = r; if (P === P1) flood = null; } else if (P === P1 && flood) { if (top) flood = null; else { d = g; g = flood.old; k = flood.k; } }
   paintBg(P.g, g); if (d) { paintBg(P.d, d); const cx = VW / 2 + X, cy = VH / 2 + Y, R = Math.hypot(Math.max(cx, VW - cx), Math.max(cy, VH + XD - cy)) * 1.03 * k; if (r > 0 && nx.q && R >= .94 * Math.hypot(Math.max(cx - nx.q[0], nx.q[2] - cx), Math.max(cy - nx.q[1], nx.q[3] - cy))) tx = top + 1; if (r > 0 && R > Math.hypot(cx - 68, cy - 38)) P.hd = nx.id; P.d.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0) scale(${(R / RB).toFixed(4)})`; P.d._z = 1; } else if (P.d._z !== 0) { P.d._z = 0; P.d.style.transform = 'scale(0)'; }
@@ -541,23 +544,23 @@ function brand(now, dt) {
   const R = rot(rx, ry, v[5], v[2] * hk); PH1.pose(X, Y, 0, R); fields(P1, X, Y, io);
   FEST.tick(dt, P1.SC[P1.tx].id === 'world'); /* за назвою, а не за номером: 30.12 одну сцену прибрали, номер зсунувся, і салют застиг */
   /* поки людина гортає «вигляд», шари відходять один від одного, а щойно зупиниться, лягають на місце */
-  { const w = ss(at.look.a - VH * .5, at.look.a, S) * (1 - ss(at.look.b, at.look.b + VH * .3, S)), sp = calm.matches ? 0 : cl(Math.abs(S - lastS) / Math.max(dt, .004) / VH * .8) * w; lastS = S; lift += (sp - lift) * (1 - Math.exp(-dt * (sp > lift ? 5 : 4))); if (lift < .002) lift = 0; }
+  { const V = VH * STEP, w = ss(at.look.a - V * .5, at.look.a, S) * (1 - ss(at.look.b, at.look.b + V * .3, S)), sp = calm.matches ? 0 : cl(Math.abs(S - lastS) / Math.max(dt, .004) / VH * .8) * w; lastS = S; lift += (sp - lift) * (1 - Math.exp(-dt * (sp > lift ? 5 : 4))); if (lift < .002) lift = 0; }
   layers(live(), R); opa($('bez1'), 1 - ss(.01, .12, lift)); gleam($('shine'), ry);
 }
 /* шари екрана лежать в одній площині. коли вони розходяться, зсув у площині дає ту саму картину, що й відстань між ними */
 function layers(P, R) {
   if (!at.look) return;
-  const f = at.frame, l = at.look, p = (S - l.a) / Math.max(1, l.b - l.a), hw = at.how, sv = at.serv, wd = at.world;
+  const V = VH * STEP, f = at.frame, l = at.look, p = (S - l.a) / Math.max(1, l.b - l.a), hw = at.how, sv = at.serv, wd = at.world;
   /* поки телефон показує «про бренд» і «ціль», під ним лишається чистий колір бренду, і на кроці стилю на нього по черзі лягають фото, слова й кнопки */
-  const bare = ss(l.a - VH * .9, l.a - VH * .62, S), near = S > l.a - VH * .9 && S < l.b + VH * .1, [o1, o2, o3] = [.02, .2, .42].map(o => mix(1, ss(o - .2, o + .14, p), bare));
+  const bare = ss(l.a - V * .9, l.a - V * .62, S), near = S > l.a - V * .9 && S < l.b + V * .1, [o1, o2, o3] = [.02, .2, .42].map(o => mix(1, ss(o - .2, o + .14, p), bare));
   opa(P.pic, o1); opa(P.type, o2); opa(P.obj, o2); opa(P.ui, o3);
   hide(P.clean, !near); opa(P.clean, ss(0, .2, lift));
   /* кроки 1, 2, 4 і 5: своя сторінка заїжджає знизу */
-  const come = o => ss(o.a - VH * .5, o.a - VH * .05, S), part = (o, i, n) => calm.matches ? 1 : ss(i / n, (i + .7) / n, (S - o.a - VH * .02) / Math.max(1, (o.b - o.a) * .8));
-  if (slide(P, 'info', S > hw.a - VH * .6 && S < f.a + VH * .1, S > f.a ? 0 : ss(hw.a - VH * .44, hw.a - VH * .02, S))) P.vals.forEach((e, i) => opa(e, part(hw, i, P.vals.length)));
-  if (slide(P, 'goal', S > f.a - VH * .6 && S < l.a - VH * .2, come(f) * (1 - ss(l.a - VH * .6, l.a - VH * .3, S)))) { const k = calm.matches ? 1 : ss(f.a + VH * .12, f.a + VH * .3, S); opa(P.gl, k); }
-  if (slide(P, 'serv', S > sv.a - VH * .6 && S < wd.a + VH * .1, S > wd.a ? 0 : come(sv))) P.sws.forEach(([on, knob], i) => { const k = part(sv, i, P.sws.length); opa(on, k); if (knob._k !== k) { knob._k = k; knob.style.transform = `translate3d(${(k * 2.4).toFixed(3)}em,0,0)`; } });
-  if (slide(P, 'site', S > wd.a - VH * .6, come(wd))) { const [ct, ln, no] = P.go, q = calm.matches ? 1 : (S - wd.a + VH * .04) / Math.max(1, wd.b - wd.a), k = ss(0, .36, q), n = ss(.5, .72, q); opa(ct, ss(.2, .42, q)); opa(no, ss(0, .4, n)); if (ln._k !== k + n) { ln._k = k + n; ln.style.transform = `scaleX(${k.toFixed(4)})`; opa(ln, 1 - ss(.36, .46, q)); no.style.transform = `translate3d(0,${((1 - n) * 5).toFixed(3)}em,0)`; } }
+  const come = o => ss(o.a - V * .5, o.a - V * .05, S), part = (o, i, n) => calm.matches ? 1 : ss(i / n, (i + .7) / n, (S - o.a - V * .02) / Math.max(1, (o.b - o.a) * .8));
+  if (slide(P, 'info', S > hw.a - VH * .6 && S < f.a + V * .1, S > f.a ? 0 : ss(hw.a - VH * .44, hw.a - VH * .02, S))) P.vals.forEach((e, i) => opa(e, part(hw, i, P.vals.length)));
+  if (slide(P, 'goal', S > f.a - V * .6 && S < l.a - V * .2, come(f) * (1 - ss(l.a - V * .6, l.a - V * .3, S)))) { const k = calm.matches ? 1 : ss(f.a + V * .12, f.a + V * .3, S); opa(P.gl, k); }
+  if (slide(P, 'serv', S > sv.a - V * .6 && S < wd.a + V * .1, S > wd.a ? 0 : come(sv))) P.sws.forEach(([on, knob], i) => { const k = part(sv, i, P.sws.length); opa(on, k); if (knob._k !== k) { knob._k = k; knob.style.transform = `translate3d(${(k * 2.4).toFixed(3)}em,0,0)`; } });
+  if (slide(P, 'site', S > wd.a - V * .6, come(wd))) { const [ct, ln, no] = P.go, q = calm.matches ? 1 : (S - wd.a + V * .04) / Math.max(1, wd.b - wd.a), k = ss(0, .36, q), n = ss(.5, .72, q); opa(ct, ss(.2, .42, q)); opa(no, ss(0, .4, n)); if (ln._k !== k + n) { ln._k = k + n; ln.style.transform = `scaleX(${k.toFixed(4)})`; opa(ln, 1 - ss(.36, .46, q)); no.style.transform = `translate3d(0,${((1 - n) * 5).toFixed(3)}em,0)`; } }
   if (P._l !== lift) { P._l = lift; const e = lift * (WIDE.matches ? 74 : 60), D = R[0] * R[4] - R[1] * R[3], a = (R[2] * R[4] - R[5] * R[1]) / D, b = (R[0] * R[5] - R[3] * R[2]) / D; for (const [k, z] of [['pic', .8], ['clean', .8], ['type', 1.7], ['obj', 2.4], ['ui', 3.1]]) P[k].style.transform = lift ? `translate3d(${(a * z * e).toFixed(2)}px,${(b * z * e).toFixed(2)}px,0)` : ''; }
 }
 /* одна сторінка в телефоні: q = 0 стоїть під екраном, 1 = на весь екран */
@@ -664,7 +667,7 @@ function rename() {
   const n = shown(), P = live(); P.type.querySelectorAll('.nm').forEach(b => b.dataset.n = n); fitSet(P); lateDue = true; PILE.fresh(); save(); wake();
 }
 const goTo = (y, smooth = true) => { if (lateDue) late(); scrollTo({ top: y, behavior: smooth && !calm.matches ? 'smooth' : 'auto' }); wake(); };
-all('.step li a').forEach(e => e.addEventListener('click', x => { x.preventDefault(); stop(); goTo(at[e.dataset.to].a + VH * .08); }));
+all('.step li a').forEach(e => e.addEventListener('click', x => { x.preventDefault(); stop(); goTo(at[e.dataset.to].a + VH * STEP * .08); }));
 all('.tobrief').forEach(x => x.addEventListener('click', e => toBrief(e)));
 /* вгору: коротке затемнення кольором першого екрана замість прокрутки всіх сцен назад. назва, кольори й відповіді лишаються */
 document.querySelector('.home').addEventListener('click', e => { e.preventDefault(); $('up').click(); });

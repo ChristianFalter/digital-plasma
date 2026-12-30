@@ -708,7 +708,19 @@ function redo(lang) {
   PH1.size(U, w ? 1.1 : 1, VW, VH); PH2.size(U, 1, VW, VH); 
   prepare(A); commit(A, false); fitWords(); measure(); late(); lateDue = false; if (!lang && writing()) { BR.resize(true); refit(); } else BR.resize(); for (const e of [...P1.SC, ...P2.SC]) for (const x of [e.w, e.fr]) if (x) x._t = ''; wake();
 }
-let w0 = 0, h0 = 0; const onSize = () => { const w = (root.clientWidth - AW), h = $('b-hero').offsetHeight; if (w === w0 && Math.abs(h - h0) < 2) return; w0 = w; h0 = h; room(); redo(); };
+/* блоки стоять за 100svh. Safari на iPhone інколи віддає замість нього висоту всього екрана (30.12.2026, його знімки: блок 912 за видимих 746), і низ блока ховається під панель.
+   svh не може бути більшим за видиме вікно: якщо більший, беремо справжню висоту. найменшу з бачених, щоб сцена не стрибала разом із панеллю Safari */
+const vhProbe = document.createElement('i'); vhProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:var(--svh);visibility:hidden;pointer-events:none'; document.body.append(vhProbe);
+let lowW = 0, lowH = 1e5; const typing = () => !!document.activeElement?.matches?.('input:not([type=radio]):not([type=checkbox]):not([type=range]),textarea');
+function trueVH() {
+  const css = vhProbe.offsetHeight, v = visualViewport, w = innerWidth; if (typing() || v && Math.abs(v.scale - 1) > .01) return; if (w !== lowW) { lowW = w; lowH = 1e5; }
+  const see = Math.floor(Math.min(innerHeight, v ? v.height : 1e5)); if (see > 200) lowH = Math.min(lowH, see);
+  const bad = css > lowH + 2, h = bad ? lowH + 'px' : ''; if (root.style.getPropertyValue('--vh') === h) return;
+  if (bad) { root.style.setProperty('--vh', h); root.style.setProperty('--xd', Math.max(64, Math.min(160, screen.height - lowH)) + 'px'); } else { root.style.removeProperty('--vh'); root.style.removeProperty('--xd'); }
+}
+trueVH();
+let w0 = 0, h0 = 0; const onSize = () => { trueVH(); const w = (root.clientWidth - AW), h = $('b-hero').offsetHeight; if (w === w0 && Math.abs(h - h0) < 2) return; const same = w === w0, y0 = scrollY, v0 = VH; let id = null; if (same && y0 > v0 * .5) for (const k of [...ORDER, 'plus', 'brief', 'bye']) if (at[k] && at[k].a <= y0 + 1 && (!id || at[k].a > at[id].a)) id = k; const part = id && (y0 - at[id].a) / v0;
+  w0 = w; h0 = h; room(); redo(); if (id && at[id]) scrollTo({ top: at[id].a + part * VH, behavior: 'instant' }); };
 /* друга стежка: бриф і три макети, див. brief.js */
 /* після клавіатури бриф вертається рівно на своє місце */
 if (window.KB) KB.done = k => { if (k === 'brief' && at.brief && at.brief.h < VH * 1.2 /* довгий список справ лишаємо там, де людина його спинила */ && Math.abs(scrollY - at.brief.a - 1) > 3 && Math.abs(scrollY - at.brief.a) < (KB.slid ? VH * .8 : 140)) goTo(at.brief.a + 1); };
@@ -726,7 +738,8 @@ const AD = window.makeAdmin?.({ UK, EN, PALS, O, SHA, edit: BR.edit, pic: k => I
   show: (id, i) => { stop(); if (id === 'brief') { goTo(at.brief.a + 1); BR.peek(i); return; } if (id === 'sh' || id === 'pal') { goTo(0); picked.pal = true; change({ pal: i }, { fade: true }); return; } if (id === 'bye') { goTo(at.bye.a); return; } goTo(id === 'hero' ? 0 : at[id].a + VH * (id === 'lamp' ? .5 : id === 'born' ? .4 : .08)); } });
 function boot(d) {
   if (d && typeof d.pal === 'number') { Object.assign(A, { name: '' /* назву бренду ніде не питаємо, тож і збережену колись не показуємо */, type: d.type === 1 ? 1 : 0, pal: d.pal | 0 }); picked = { ...d.picked }; if (d.L === 'en') L = 'en'; BR.load(d.brief); }
-  outfit(); room(); setLang(L); setTee(0, 1); AD?.boot(); w0 = (root.clientWidth - AW); h0 = VH; S = scrollY; addEventListener('resize', onSize);
+  outfit(); room(); setLang(L); setTee(0, 1); AD?.boot(); w0 = (root.clientWidth - AW); h0 = VH; S = scrollY; addEventListener('resize', onSize); if (window.visualViewport) visualViewport.addEventListener('resize', onSize);
+  ['pageshow', 'visibilitychange', 'focusout', 'scrollend'].forEach(n => document.addEventListener(n, () => setTimeout(onSize, 600))); addEventListener('pageshow', onSize); [300, 1200, 3000].forEach(t => setTimeout(onSize, t));
   /* шрифти не тримають першого екрана: він стоїть на системному, а решта підлаштується, коли вони прийдуть */
   const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Oswald:wght@700&family=Playfair+Display:wght@500&display=swap' });
   css.onload = () => Promise.all(['700 40px Oswald', '500 40px "Playfair Display"', '600 40px Inter'].map(f => document.fonts?.load(f, 'абвabc').catch(() => {}))).then(refit); document.head.append(css); document.fonts?.addEventListener?.('loadingdone', refit);

@@ -5,8 +5,8 @@
 --ground:#0E0805;--ink:#E6EBF0;--gold:#E8A91E;
 --bg:#E8963A;--fg:#1a0a02;--ac:#1a0a02;--on:#F8EDDF;--field:#E8A91E;--word:#140a02;--dk:#0e0502;--lt:#F8EDDF;--mid:#9a4206;
 --side:max(var(--screen-inset-x),env(safe-area-inset-left));--top:calc(var(--body-inset-y) + env(safe-area-inset-top,0px));--bot:calc(var(--screen-inset-bottom) + env(safe-area-inset-bottom,0px));
---vh:100vh;--xd:0px;--aw:0px;--vw:calc((100vw - var(--aw))/100);--fast:.35s;--ease:cubic-bezier(.22,.8,.24,1);--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
-@supports(height:1svh){:root{--vh:100svh}
+--svh:100vh;--vh:var(--svh);--xd:0px;--aw:0px;--vw:calc((100vw - var(--aw))/100);--fast:.35s;--ease:cubic-bezier(.22,.8,.24,1);--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
+@supports(height:1svh){:root{--svh:100svh}
 /* --xd = запас сцени нижче видимого екрана: коли смуги Safari ховаються чи просвічують, під ними лежить колір сцени, а не тло сторінки */
 @media(hover:none) and (pointer:coarse){:root{--xd:calc(100lvh - 100svh + 64px)}}}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
@@ -516,7 +516,7 @@ html.nos{scrollbar-gutter:stable}
 @media(min-width:900px) and (min-aspect-ratio:1/1){.cats{grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(88px,calc((var(--vh) - 404px)/3),136px)}.cat span{padding:14px}.cat .gi{left:14px;top:14px}.cat .ok{right:8px;top:8px;width:28px;height:28px}.cat b{font-size:16px}}
 /* крок 5: та сама «створити сайт», на телефоні на всю ширину внизу екрана */
 #go5{margin-top:20px;background:var(--sw);color:var(--sf)}
-@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#go5{justify-self:stretch}#f-world{--lift:var(--dock)}}
+@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#go5{justify-self:stretch}#f-world{--lift:96px}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){#go5{margin-top:24px}}
 /* кнопка бота на екрані подяки: та сама головна кнопка, що й «далі» */
 #bq .tgo{pointer-events:auto;display:flex;align-items:center;justify-content:center;height:56px;padding:0 32px;border-radius:999px;background:var(--in);color:var(--pa);font-size:17px;font-weight:600;letter-spacing:-.012em;text-decoration:none;transition:transform .25s var(--ease)}#bq .tgo:active{transform:scale(.97)}

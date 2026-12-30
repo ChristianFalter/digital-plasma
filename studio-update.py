@@ -52,7 +52,6 @@ function ship(ok) {
 """, 'надсилання')
 B("two('лист надіслано на', 'letter sent to')", "(ST.mailed ? two('лист надіслано на', 'letter sent to') : two('заявку надіслано. відповімо на', 'request sent. we will reply to'))", 'крок 19, пошта')
 B("two('напишемо вам на', 'we will write to')", "two('заявку надіслано. напишемо вам на', 'request sent. we will write to')", 'крок 19, телефон')
-B("two('напишемо в telegram', 'we will write on telegram')", "two('заявку надіслано. напишемо в telegram', 'request sent. we will write on telegram')", 'крок 19, telegram')
 B("two('це макет: форма поки нічого не надсилає.', 'this is a mockup: the form doesn’t send anything yet.')", "pv() || two('ми отримаємо ваш контакт і відповіді з брифу.', 'we will get your contact and your answers from the brief.')", 'крок 9')
 B("""<p class="note">${two('це макет: насправді нічого не надіслано.', 'this is a mockup: nothing was really sent.')}</p>`""", """${pv() && `<p class="note">${pv()}</p>`}`""", 'кроки 10 і 19, примітка', 2)
 B("B.sent = true; if (c === to) go(10); else { to = c; post.start(); } return; }", "mail = c; if (c === to && last === JSON.stringify(pack())) { go(10); return; } ship(() => { B.sent = true; const same = c === to; to = c; if (same) go(10); else post.start(); }); return; }", 'надіслати контакт')

@@ -184,4 +184,4 @@ font:400 18px/1.4 var(--fb,Onest),system-ui,sans-serif;color:var(--ink);-webkit-
 @media(min-width:900px) and (min-aspect-ratio:1/1){.tp .sd{position:absolute;left:50%;margin:0 0 0 -22px}}
 @media(max-width:340px){.ct .bt{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){.tp .sd{animation:none}}
-html,body{margin:0;overflow-x:clip}
+html,body{margin:0;overflow-x:clip}.x9 .he{height:380svh}.x9 .mtw{position:relative;height:calc(60svh + max(100svh,600px));margin-top:-160svh;pointer-events:none}.x9 .mt{position:sticky;top:0;opacity:0;visibility:hidden;transition:opacity .4s ease-out,visibility .4s}.x9 .mt.in9{opacity:1;visibility:visible;pointer-events:auto}@media(max-aspect-ratio:4/5) and (max-height:700px){.k-barber .wd p{max-width:17ch}}

@@ -21,8 +21,8 @@ function edge() {
   return seen || (known && kw === innerWidth ? known : guess());
 }
 /* що саме їде вгору разом із полем */
-const stage = e => { const a = e.closest('#adm-p .body,#sitev .st'); return a ? [...a.children].filter(x => x.tagName !== 'HEADER') : [e.closest('#ask,#panel,#bq')].filter(Boolean); };
-const kind = e => e.closest('#ask') ? 'hero' : e.closest('#bq') ? 'brief' : e.closest('#panel') ? 'build' : 'list';
+const stage = e => { const a = e.closest('#adm-p .body,#sitev .st'); return a ? [...a.children].filter(x => x.tagName !== 'HEADER') : [e.closest('#ask,#bq')].filter(Boolean); };
+const kind = e => e.closest('#ask') ? 'hero' : e.closest('#bq') ? 'brief' : 'list';
 const cur = s => { const m = /^\S+ (-?[\d.]+)px/.exec(getComputedStyle(s).translate); return m ? +m[1] : 0; };
 function place() {
   if (!el || !st.length) return; if (!el.isConnected) { off(); return; }
@@ -31,7 +31,7 @@ function place() {
   const raw = y - b, pan = sim || !vv ? 0 : vv.offsetTop, up = raw - pan; need = up > .5 && kind(el) !== 'list' ? Math.min(up, scrollY) : 0; if (need && !glide) { glide = { a: scrollY, t: performance.now() }; hot = glide.t + 1500; }
   dy = +(raw - need).toFixed(1); if (r.height > y - 8) dy = Math.round(8 - (r.top - c)); if (Math.abs(dy - at) < .3) dy = at; at = dy;
   st.forEach(s => { const v = `0px ${dy}px`; if (s.dataset.dy !== v) { s.dataset.dy = v; s.style.translate = v; } });
-  if (kind(el) === 'brief') { const h = st[0].getBoundingClientRect(); H.classList.toggle('kb-hi', h.top - c + dy < 76); [...st[0].children].forEach(x => x.classList.toggle('kb-cut', x.getBoundingClientRect().top - c + dy < 6 && !x.contains(el))); }
+  if (kind(el) === 'brief') { const h = st[0].getBoundingClientRect(); H.classList.toggle('kb-hi', h.top - c + dy < 76); [...st[0].children].forEach(x => x.classList.toggle('kb-cut', x.getBoundingClientRect().top - c + dy < 6 && !x.contains(el) && !x.matches('.cats'))); }
 }
 /* стежимо за полем, поки воно у фокусі: 1,5 с після кожної зміни щокадру, далі чотири рази на секунду */
 function look() {

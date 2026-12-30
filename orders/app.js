@@ -35,9 +35,9 @@ function request(o) {
   const look = o['за основу'] || o['тип'] || '';
   return { id: o['код'] || '', n: o['№'] || '', at: o['коли'] || '', s: status(o['статус']), raw: o['статус'] || '', way: o['далі'] || '', name: o['бренд'] || '', to: o['контакт'] || '', job: o['що продають'] || '', look: look.replace(/^як у прикладу\s*/, '').replace(/[«»]/g, ''), type: (m ? m[1] : old.replace(/, ціна індивідуальна$/, '')), sum,
     goal: o['на сайті'] || '', have: o['що вже є'] || '', adm: o['хто мінятиме'] || '', money: o['бюджет'] || '', color: o['колір'] || '', say: o['головна фраза'] || '', about: o['про них'] || '', it: goods(o['товари']), photo: o['фото'] || '',
-    reach: [o['телефон на сайт'], o['email на сайт'], o['instagram']].filter(Boolean), dom: o['адреса'] ? o['домен'] || '' : dm ? dm[1] : o['домен'] || '', url: o['адреса'] || (dm ? dm[2] : ''), add: later(o['додано пізніше']), lang: o['мова'] || '', ed: [] };
+    reach: [o['телефон на сайт'], o['email на сайт'], o['instagram']].filter(Boolean), dom: o['адреса'] ? o['домен'] || '' : dm ? dm[1] : o['домен'] || '', url: o['адреса'] || (dm ? dm[2] : ''), pages: o['сторінки'] || '', shop: o['магазин'] || '', add: later(o['додано пізніше']), lang: o['мова'] || '', ed: [] };
 }
-const edit = o => ({ id: o['код'] || '', n: o['заявка №'] || '', at: o['коли'] || '', to: o['контакт'] || '', text: o['правки'] || '', what: o['що міняємо'] || '', iter: o['ітерація'] || '1', h: o['години'] || '', sum: Number((o['сума, $'] || '').replace(/[^\d.]/g, '')) || 0 });
+const edit = o => ({ id: o['код'] || '', n: o['заявка №'] || '', at: o['коли'] || '', to: o['контакт'] || '', text: o['правки'] || '', what: o['що міняємо'] || '', sum: Number((o['сума, $'] || '').replace(/[^\d.]/g, '')) || 0 });
 /* чиї це правки: номер заявки з таблиці → той самий код → той самий контакт, якщо заявка з ним одна */
 const who = s => norm(s).replace(/^(https?:\/\/)?(t\.me\/|@)/, '').replace(/^\+?[\d\s()-]{7,}$/, x => x.replace(/\D/g, ''));
 function join(reqs, eds) {
@@ -55,7 +55,8 @@ function when(s) {
   const w = p.d === d0 ? 'сьогодні' : p.d === d1 ? 'вчора' : new Intl.DateTimeFormat('uk', { day: 'numeric', month: 'long', timeZone: 'UTC', ...(p.d.slice(0, 4) === d0.slice(0, 4) ? {} : { year: 'numeric' }) }).format(new Date(p.d + 'T12:00Z')).replace(/\s*р\.$/, '');
   return w + (p.t ? ', ' + p.t : '');
 }
-const name = r => r.name || 'ще без назви';
+/* назву бренду бриф більше не питає: заявка без назви зветься своєю справою */
+const name = r => r.name || r.job || 'без назви';
 /* куди веде «написати». адресу складаємо лише з перевірених знаків */
 function reach(to) {
   const s = to.trim(); let m;
@@ -75,18 +76,18 @@ const sum = r => r.sum ? `<span class="sum">${usd(r.sum)}</span>` : /enterprise|
 const rows = a => `<dl>${a.filter(x => x[1]).map(([k, v, add]) => `<div><dt>${k}</dt><dd>${v}${add ? `<br><em>додано ${esc(when(add))}</em>` : ''}</dd></div>`).join('')}</dl>`;
 const miss = r => r.way !== 'замовили сайт' ? [] : [[r.name, 'назва'], [r.about, 'текст про них'], [r.photo && r.photo !== '0', 'фото'], [r.reach.length, 'контакти на сайті'], [r.url || r.dom && !/^у мене є/.test(r.dom), 'адреса сайту']].filter(x => !x[0]).map(x => x[1]);
 const photos = r => { const n = /^\d+$/.test(r.photo) ? Math.min(+r.photo, 6) : 0; return !r.photo || r.photo === '0' ? '' : n && PH.get(r.id) !== 'no' ? `<span class="ph" data-ph="${esc(r.id)}" data-n="${n}">${n} фото</span>` : n ? `${n} фото` : esc(r.photo); };
-const edits = a => rows(a.map(e => ['ітерація ' + esc(e.iter), `<span class="txt">${esc(e.text)}</span><small>${[esc(e.what), e.h && `приблизно ${esc(e.h)} год`, e.sum ? usd(e.sum) : +e.iter > 1 ? 'суму ще не пораховано' : 'безоплатно'].filter(Boolean).join(', ')}. ${esc(when(e.at))}</small>`]));
+const edits = a => rows(a.map(e => [esc(e.what) || 'правка', `<span class="txt">${esc(e.text)}</span><small>${e.sum ? usd(e.sum) + '. ' : ''}${esc(when(e.at))}</small>`]));
 function detail(r) {
   const a = r.add, k = reach(r.to), m = miss(r), site = r.say || r.about || r.it.length || r.photo || r.reach.length || r.dom || r.url;
   return `<div class="act wide"><div class="who"><div><small>${k[0]}</small><b>${esc(r.to)}</b></div><button type="button" class="cp" data-copy="${esc(r.to)}" aria-label="скопіювати контакт">${I.copy}</button></div>${k[2] ? `<a class="cta" href="${esc(k[2])}" ${k[2].startsWith('https:') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${k[1]}</a>` : ''}</div>
-<section><h3 class="cap">обрали в брифі</h3>${rows([['справа', esc(r.job)], ['за основу', r.look && `сайт «${esc(r.look)}»`], ['дія на сайті', esc(r.goal)], ['уже є', esc(r.have)], ['хто міняє', esc(r.adm)], ['бюджет', esc(r.money)], ['колір', esc(r.color)], ['далі', esc(r.way)], ['порадили', esc(r.type) + (r.sum ? ', ' + usd(r.sum) : r.type ? ', ціна індивідуальна' : '')]])}</section>
+<section><h3 class="cap">обрали в брифі</h3>${rows([['справа', esc(r.job)], ['за основу', r.look && `сайт «${esc(r.look)}»`], ['дія на сайті', esc(r.goal)], ['уже є', esc(r.have)], ['сторінок', esc(r.pages)], ['магазин', esc(r.shop)], ['хто міняє', esc(r.adm)], ['бюджет', esc(r.money)], ['колір', esc(r.color)], ['далі', esc(r.way)], r.pages ? ['ціна', r.sum ? usd(r.sum) : ''] : ['порадили', esc(r.type) + (r.sum ? ', ' + usd(r.sum) : r.type ? ', ціна індивідуальна' : '')]])}</section>
 ${site ? `<section><h3 class="cap">залишили для сайту</h3>${rows([['фраза', esc(r.say)], ['про них', r.about && `<span class="txt">${esc(r.about)}</span>`, a['текст']], ['товари', r.it.length ? `<span class="its">${r.it.map(x => `<span>${esc(x[0])}<i>${esc(x[1])}${/^[\d\s.,]+$/.test(x[1]) ? ' ₴' : ''}</i></span>`).join('')}</span>` : ''], ['фото', photos(r), a['фото']], ['контакти', r.reach.map(esc).join('<br>'), a['контакти']], ['адреса', r.url ? esc(r.url) + (r.dom ? `<small>${esc(r.dom)}</small>` : '') : esc(r.dom), a['адреса']]])}</section>` : ''}
 ${m.length ? `<p class="gap sq wide"><b>бракує:</b> ${m.join(', ')}.</p>` : ''}
 ${r.ed.length ? `<section class="wide"><h3 class="cap">правки</h3>${edits(r.ed)}</section>` : ''}
 <p class="meta wide">${[r.n && 'заявка №' + esc(r.n), esc(when(r.at)), r.lang && 'мова: ' + esc(r.lang), a['назва'] && 'назву додано ' + esc(when(a['назва']))].filter(Boolean).join(', ')}</p>${r.id ? `<button type="button" class="del wide" data-del="${esc(r.id)}">видалити заявку</button>` : ''}`;
 }
-const sub = r => [r.job, r.way].filter(Boolean).map(esc).join(', ');
-const card = r => { const on = r.id === open; return `<div class="swp">${r.id ? `<button type="button" class="rub sq" data-del="${esc(r.id)}" aria-label="видалити заявку ${esc(name(r))}">${I.bin}<span>видалити</span></button>` : ''}<article class="card sq ${on ? 'on' : ''}" data-id="${esc(r.id)}"><div class="hd"><button type="button" class="open" aria-expanded="${on}" aria-label="${esc(name(r))}, подробиці"></button>${pic(r)}<span><span class="nm ${r.name ? '' : 'no'}">${esc(name(r))}</span><span class="sub">${sub(r)}</span><span class="sub">${esc(when(r.at))}</span></span><span class="bt">${pill(r)}${sum(r)}</span></div><div class="more"><div><div class="det">${wide.matches ? '' : detail(r)}</div></div></div></article></div>`; };
+const sub = r => [r.name && r.job, r.way].filter(Boolean).map(esc).join(', ');
+const card = r => { const on = r.id === open; return `<div class="swp">${r.id ? `<button type="button" class="rub sq" data-del="${esc(r.id)}" aria-label="видалити заявку ${esc(name(r))}">${I.bin}<span>видалити</span></button>` : ''}<article class="card sq ${on ? 'on' : ''}" data-id="${esc(r.id)}"><div class="hd"><button type="button" class="open" aria-expanded="${on}" aria-label="${esc(name(r))}, подробиці"></button>${pic(r)}<span><span class="nm ${r.name || r.job ? '' : 'no'}">${esc(name(r))}</span><span class="sub">${sub(r)}</span><span class="sub">${esc(when(r.at))}</span></span><span class="bt">${pill(r)}${sum(r)}</span></div><div class="more"><div><div class="det">${wide.matches ? '' : detail(r)}</div></div></div></article></div>`; };
 const cut = () => R.filter(r => !flt || r.s === flt);
 function side() {
   const e = $('side'), r = wide.matches && R.find(r => r.id === open); e.hidden = !r; if (!r) { e.innerHTML = ''; return; }
@@ -185,7 +186,7 @@ async function setStatus(r, to, inSide, undo) {
 /* ---------- видалення: лише після підтвердження у вікні. рядок зникає з таблиці разом із правками, які видно на картці ---------- */
 let doomed = null;
 function askDelete(r) {
-  doomed = r.id; const n = r.ed.length; $('askh').textContent = r.name ? `видалити «${r.name}»?` : 'видалити заявку без назви?';
+  doomed = r.id; const n = r.ed.length; $('askh').textContent = r.name || r.job ? `видалити «${name(r)}»?` : 'видалити заявку без назви?';
   $('askp').textContent = `${r.to ? r.to + '\n' : ''}заявка зникне зі сторінки й з таблиці${n ? `, разом із нею ${n} ${plural(n, 'правка', 'правки', 'правок')}` : ''}. повернути її звідси не вийде.`;
   $('aske').textContent = ''; wait(false); $('ask').showModal(); $('askno').focus();
 }

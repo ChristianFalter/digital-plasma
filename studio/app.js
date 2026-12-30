@@ -644,7 +644,7 @@ function lamp(v) { if (v === lastLvl) return; lastLvl = v; const st = [0, .3, .6
 function room() { if (!LATER.on) return; const w = WIDE.matches ? 'd' : 'm', r = $('room'); if (r.dataset.w === w) return; r.dataset.w = w; r.innerHTML = $('room2').innerHTML = [0, 1, 2, 3].map(i => `<img src="${IMG(w + i)}" alt="" decoding="async">`).join(''); lastLvl = -1; }
 /* усе, чого на першому екрані не видно (кімната з лампою, телефони нижче), готується по черзі вже після першої зміни кольору або щойно людина погортала */
 const LATER = { on: false, T: 0, jobs: [() => { LATER.on = true; room(); redo(); }, () => PH2.init(), () => FEST.warm(), ...[0, 1, 2].map(i => () => BR.warm(i)), ...SAT.map(p => () => WIDE.matches && p.init()), () => { for (const x of TEES) pic0('tee-' + x.k); }],
-  run() { clearTimeout(this.T); if (!this.jobs.length) return; if (scrollY < VH * .3 && (spinT || swap || intro < 1)) { this.T = setTimeout(() => this.run(), 160); return; } this.jobs.shift()(); wake(); const n = () => this.run(); this.T = setTimeout(() => window.requestIdleCallback ? requestIdleCallback(n, { timeout: 500 }) : n(), 60); },
+  run() { clearTimeout(this.T); if (!this.jobs.length) return; if (writing() || scrollY < VH * .3 && (spinT || swap || intro < 1)) { this.T = setTimeout(() => this.run(), 160); return; } this.jobs.shift()(); wake(); const n = () => this.run(); this.T = setTimeout(() => window.requestIdleCallback ? requestIdleCallback(n, { timeout: 500 }) : n(), 60); },
   soon(ms) { this.T = setTimeout(() => this.run(), ms); addEventListener('scroll', () => { if (!this.on) this.run(); }, { once: true, passive: true }); } };
 const pic0 = n => { const m = new Image(); m.fetchPriority = 'low'; m.src = IMG(n); };
 /* лого одне на всю сторінку й висить на місці; змінюється лише його колір, коли під ним проходить межа поля */
@@ -802,22 +802,28 @@ function tick() {
   let d = DEMO[di++ % DEMO.length]; if (d[1] === A.pal) d = DEMO[di++ % DEMO.length]; change({ type: picked.type ? A.type : d[0], pal: d[1] });
 }
 
-function setLang(l) { L = l; root.lang = l; all('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); all('[data-p]').forEach(e => e.placeholder = t(e.dataset.p)); all('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a))); SHEET.words(); $('l-uk').setAttribute('aria-pressed', l === 'uk'); $('l-en').setAttribute('aria-pressed', l === 'en'); controls(); redo(); }
+function setLang(l) { L = l; root.lang = l; all('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); all('[data-p]').forEach(e => e.placeholder = t(e.dataset.p)); all('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a))); SHEET.words(); $('l-uk').setAttribute('aria-pressed', l === 'uk'); $('l-en').setAttribute('aria-pressed', l === 'en'); controls(); redo(true); }
 $('l-uk').addEventListener('click', () => setLang('uk')); $('l-en').addEventListener('click', () => setLang('en'));
 /* нова версія сторінки не має стирати набране */
 function save() { const b = BR.state(); if (b.step === 18) window.STUDIO.keep({ ...A, L, picked, brief: b, more: BR.kept() }); }
 /* повна розкладка: старт, розмір, мова, шрифти */
 let redos = 0;
-function redo() {
+/* людина пише в полі: важке й повне перемалювання чекає, поки вона закінчить, інакше поле зникає під пальцями разом із клавіатурою.
+   ще 0,7 с після цього не чіпаємо, щоб клавіатура встигла сховатись, а форма вернутись на місце */
+let wrote = -1e4; const FLD = '#bq input:not([type=radio]):not([type=checkbox]):not([type=file]),#bq textarea,#panel .name', writing = () => !!document.activeElement?.matches?.(FLD) || performance.now() - wrote < 700;
+addEventListener('focusout', e => { if (e.target.matches?.(FLD)) wrote = performance.now(); });
+let fontT = 0; const refit = () => { clearTimeout(fontT); fontT = setTimeout(() => { if (spinT || swap || mixing || writing()) return refit(); if (LATER.on || PALS[A.pal].f !== 'calm') redo(); }, 120); };
+/* lang: змінились слова, тож форму збираємо наново навіть під час набору */
+function redo(lang) {
   redos++;
   VW = (root.clientWidth - AW); VH = $('b-hero').offsetHeight; XD = $('pin').offsetHeight - VH; const w = WIDE.matches; U = w ? Math.min(VH * .84 / BH, VW * .3 / BW) : Math.min(VH * .7 / BH, VW * .7 / BW); root.style.setProperty('--u', U + 'px'); root.style.setProperty('--un', U); RB = w ? 480 : 240; root.style.setProperty('--rb', RB + 'px');
   PH1.size(U, w ? 1.1 : 1, VW, VH); PH2.size(U, 1, VW, VH); SAT.forEach(s => s.size(U, w ? .95 : .1, VW, VH));
-  prepare(A); commit(A, false); fitWords(); measure(); late(); lateDue = false; BR.resize(); for (const e of [...P1.SC, ...P2.SC]) for (const x of [e.w, e.fr]) if (x) x._t = ''; wake();
+  prepare(A); commit(A, false); fitWords(); measure(); late(); lateDue = false; if (!lang && writing()) { BR.resize(true); refit(); } else BR.resize(); for (const e of [...P1.SC, ...P2.SC]) for (const x of [e.w, e.fr]) if (x) x._t = ''; wake();
 }
 let w0 = 0, h0 = 0; const onSize = () => { const w = (root.clientWidth - AW), h = $('b-hero').offsetHeight; if (w === w0 && Math.abs(h - h0) < 2) return; w0 = w; h0 = h; room(); redo(); };
 /* друга стежка: бриф і три макети, див. brief.js */
 /* після клавіатури бриф вертається рівно на своє місце */
-if (window.KB) KB.done = k => { if (k === 'brief' && at.brief && Math.abs(scrollY - at.brief.a - 1) > 3 && Math.abs(scrollY - at.brief.a) < 140) goTo(at.brief.a + 1); };
+if (window.KB) KB.done = k => { if (k === 'brief' && at.brief && Math.abs(scrollY - at.brief.a - 1) > 3 && Math.abs(scrollY - at.brief.a) < (KB.slid ? VH * .8 : 140)) goTo(at.brief.a + 1); };
 const BR = window.makeBrief({ ADMV: ADM, O, $, cl, ss, esc, two, calm, WIDE, PALS, TYPES, IMG, Phone, rot, em, bx, tx, tr, nm, bar, cta, fitSet, BAG, USER, touch, wake, reach: REACH, linkUp, vh: () => VH, keep: () => { last1 = ''; save(); ends(); wake(); }, sized: () => { if (at.brief && Math.abs($('brief').offsetHeight - at.brief.h) > 1) measure(); }, align: () => { if (at.brief && Math.abs(scrollY - at.brief.a - 1) > 3) goTo(at.brief.a + 1); }, name: () => A.name.trim(), picked: () => picked.pal ? PALS[A.pal].uk : '', setName: n => { if (n === A.name.trim()) return; stop(); A.name = n; all('.name').forEach(e => e.value = n); rename(); }, setAdm: v => { if (v !== !!A.adm) { A.adm = v; colours(); lateDue = true; } }, setType: i => { if (i === A.type) return; stop(); picked.type = true; change({ type: i }, { fl: false }); } });
 for (const k of ['alt', 'dock']) $(k).addEventListener('click', e => toBrief(e));
 $('admSee').addEventListener('click', () => BR.admin(admD(), A.adm ? null : { t: two('додати адмінку', 'add the admin panel'), f: () => { stop(); A.adm = true; colours(); late(); wake(); } }, () => $('admSee').focus({ preventScroll: true })));
@@ -835,7 +841,6 @@ function boot(d) {
   if (d && typeof d.pal === 'number') { Object.assign(A, { name: String(d.name || ''), type: d.type | 0, pal: d.pal | 0, adm: !!d.adm }); picked = { ...d.picked }; all('.name').forEach(e => e.value = A.name); if (d.L === 'en') L = 'en'; BR.load(d.brief, d.more); }
   outfit(); room(); setLang(L); setTee(0, 1); AD?.boot(); w0 = (root.clientWidth - AW); h0 = VH; S = scrollY; addEventListener('resize', onSize);
   /* шрифти не тримають першого екрана: він стоїть на системному, а решта підлаштується, коли вони прийдуть */
-  let fontT = 0; const refit = () => { clearTimeout(fontT); fontT = setTimeout(() => { if (spinT || swap || mixing) return refit(); if (LATER.on || PALS[A.pal].f !== 'calm') redo(); }, 120); };
   const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Oswald:wght@700&family=Playfair+Display:wght@500&display=swap' });
   css.onload = () => Promise.all(['700 40px Oswald', '500 40px "Playfair Display"', '600 40px Inter'].map(f => document.fonts?.load(f, 'абвabc').catch(() => {}))).then(refit); document.head.append(css); document.fonts?.addEventListener?.('loadingdone', refit);
   /* сайт виходить на сцену, щойно готові його три знімки. знімки першої зміни вантажимо одразу за ними */

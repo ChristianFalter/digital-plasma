@@ -39,7 +39,7 @@ B("оплати тут немає (30.12.2026, його слово): кінец�
 B('/* ---------- кроки ---------- */\n', """/* ---------- надсилання ---------- */
 const ST = window.STUDIO, pv = () => ST.preview ? two('це перегляд: насправді нічого не надсилається.', 'this is a preview: nothing is really sent.') : '';
 /* усе, що людина відповіла, словами для таблиці заявок. сума = та сама, що людина бачила на сторінці */
-const pack = () => ({ step: 'хочуть прототип', contact: mail.trim(), what: job()?.uk || B.own.trim(), have: B.have.map(i => HAVE[i][0]).join(', '), pages: B.pages, shop: B.shop ? 'так' : 'ні', sum: total(B.pages, B.shop), look: `як у прикладу «${KIND[B.pick][0]}»`, base: KIND[B.pick][0], lang: two('укр', 'eng') });
+const pack = () => ({ step: 'хочуть прототип', contact: mail.trim(), what: job()?.uk || B.own.trim(), have: B.have.map(i => HAVE[i][0]).join(', '), pages: B.pages, shop: B.shop ? 'так' : 'ні', sum: total(B.pages, B.shop), look: bare() ? '' : `як у прикладу «${KIND[B.pick]}»`, base: bare() ? '' : KIND[B.pick] /* прикладу людина не бачила = порожньо */, lang: two('укр', 'eng') });
 let busy = false, last = '' /* що вже збережено */;
 /* далі йдемо лише після відповіді, що заявка збережена */
 function ship(ok) {

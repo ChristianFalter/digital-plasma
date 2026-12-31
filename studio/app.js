@@ -17,7 +17,7 @@ const PALS = [
   { k: 'lilac', sh: 'wax', f: 'book', uk: 'бузок', en: 'lilac', bg: '#b9a2ee', fg: '#1f0c42', ac: '#26104C', on: '#ffffff', field: '#E2D4FF', word: '#26104C', dk: '#180932', lt: '#F0E8FF', mid: '#6a3ad8' }
 ];
 /* ціна: перша сторінка p1, кожна наступна pn, магазин ps до суми сторінок. pm = скільки сторінок рахуємо самі. числа стоять лише тут і в адмінці */
-const O = { p1: 1200, pn: 500, ps: 1500, pm: 10, q5: true, in1: '#FF5A1F', urlV: 'https://vohnyk.co/', urlB: 'https://bornto.co/', urlS: 'https://shop.bornto.co/', picV: null, picB: null };
+const O = { p1: 1200, pn: 100, ps: 1500, pm: 10, q5: true, in1: '#FF5A1F', urlV: 'https://vohnyk.co/', urlB: 'https://bornto.co/', urlS: 'https://shop.bornto.co/', picV: null, picB: null };
 const total = (pages, shop) => O.p1 + (pages - 1) * O.pn + (shop ? O.ps : 0);
 const TEES = [{ k: 'black', c: '#22282a', uk: 'чорна', en: 'black' }, { k: 'mint', c: '#66cdbd', uk: 'м’ятна', en: 'mint' }, { k: 'white', c: '#eeeeec', uk: 'біла', en: 'white' }];
 const EN = { h1: 'instant websites, alcorithm studio', big: 'instant websites', askP: '', ph: 'your brand', w0: 'how it works', h1a: 'you give us information about the brand', h2a: 'we choose the goal of the site', h3a: 'we choose the visual style', h4a: 'we connect the services', h5a: 'we show it to the world', w5: 'services', w6: 'world', lang: 'language', cred: '3D model:', credB: ', modified',

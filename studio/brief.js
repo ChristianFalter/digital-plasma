@@ -10,7 +10,7 @@ const BW = 451, BH = 943;
 const HAVE = [['логотип', 'a logo'], ['фото', 'photos'], ['тексти', 'texts'], ['домен', 'a domain'], ['старий сайт', 'an old site'], ['поки нічого', 'nothing yet']];
 /* слова запитань. власник міняє їх в адмінці, новий рядок = перенос у заголовку */
 const BT = {
-  b2h: ['створимо сайт зараз?', 'shall we make your site now?'], b2p: ['оберіть свою нішу.', 'choose your niche.'], b5h: ['що у вас уже є?', 'what do you already have?'], b5p: ['можна обрати кілька.', 'choose as many as you like.'], b6h: ['скільки сторінок?', 'how many pages?'], b6s: ['магазин', 'store'], b6d: ['каталог, кошик, оплата карткою', 'catalogue, cart, card payments'], b6m: ['треба більше? обговоримо.', 'need more? let’s talk.'], b7n: ['отримати безкоштовний прототип', 'get a free prototype'], th: ['це ваш сайт', 'this is your site'], tp: ['блоки, тексти й будь-які візуальні елементи можна додавати, прибирати й переміщати. 2 ітерації безкоштовно.', 'blocks, texts and any visual elements can be added, removed and moved. 2 rounds of changes are free.'] };
+  b2h: ['створимо сайт зараз?', 'shall we make your site now?'], b2p: ['оберіть свою нішу.', 'choose your niche.'], b2s: ['які саме послуги?', 'which services exactly?'], b5h: ['що у вас уже є?', 'what do you already have?'], b5p: ['можна обрати кілька.', 'choose as many as you like.'], b6h: ['скільки сторінок?', 'how many pages?'], b6s: ['магазин', 'store'], b6d: ['каталог, кошик, оплата карткою', 'catalogue, cart, card payments'], b6m: ['треба більше? обговоримо.', 'need more? let’s talk.'], b7n: ['отримати безкоштовний прототип', 'get a free prototype'], th: ['це ваш сайт', 'this is your site'], tp: ['блоки, тексти й будь-які візуальні елементи можна додавати, прибирати й переміщати. 2 ітерації безкоштовно.', 'blocks, texts and any visual elements can be added, removed and moved. 2 rounds of changes are free.'] };
 const bt = k => t2(BT[k]).replace(/\n+/g, '<br>');
 /* what = чия справа (номер із cat), own = своїми словами, job = картка, pages і shop = з чого складається ціна */
 const B = { step: 2, what: -1, own: '', job: -1, have: [], pages: 1, shop: false, pick: 0, sent: false };
@@ -33,16 +33,20 @@ const JOBS = [
   { uk: 'ремонт', en: 'renovation', t: 4, cat: 7, own: true },
   { uk: 'кав’ярня', en: 'coffee shop', t: 5, cat: 8, own: true }
 ];
-const job = () => JOBS[B.job];
+/* «послуги» самі нічого не кажуть, тож питаємо, які саме: слова йдуть у те саме поле (B.own), а далі людина йде шляхом своїх слів, з обкладинкою «послуг» */
+const SVC = 5, SV = [['клінінг', 'cleaning'], ['юрист', 'lawyer'], ['репетитор', 'tutor'], ['фотограф', 'photographer']], svc = () => B.job === SVC;
+/* слова людини про справу. саме слово «послуги» чи одна літера не відповідь */
+const word = () => { const s = B.own.trim(), l = s.replace(/[^\p{L}]+/gu, ' ').trim(); return l.replace(/ /g, '').length < 2 || /^((різні|інші|усі|всі|мої|наші|будь які|other|various|all|my|our) )?(послуг[аиу]|сервіси?|services?)$/i.test(l) ? '' : s; };
+const job = () => svc() && word() ? undefined : JOBS[B.job], what = () => B.job < 0 || svc() ? -1 : JOBS[B.job].cat;
 /* cat: 0 одяг, 1 косметика, 2 їжа, 3 прикраси, 4 для дому, 5 послуги, 6 ресторан, 7 ремонт, 8 кав'ярня, 9 = своїми словами й ні на що з цього не схоже */
-const WEAR = { test: s => /одяг|футбол(к|ок)|худі|світшот|сукн|плать|куртк|пальт|плащ|дощовик|білизн|джинс|clothes|clothing|apparel|fashion|t-?shirt|hoodie|dress|jacket/i.test(s) && !/ремонт|хімчист|прокат|оренд|пошит|ательє|постільн|repair|rental|tailor|dry.?clean/i.test(s) }, CUP = /кав.?ярн|кофейн|еспресо|(^|\s)кав[аиуі](?=$|[\s,.])|обсмаж|coffee|espresso/i, EAT = /ресторан|кафе|піцер|суші|бістро|бургер|пекарн|їдальн|кейтерин|restaurant|caf[eé]|pizz|sushi|bistro|burger|bakery|catering/i, FIX = { test: s => /ремонт|оздоблен|будівниц|дизайн.{0,3}інтер|плиточн|маляр|renovat|refurbish|interior/i.test(s) && !/авто|машин|телефон|ноутбук|технік|взутт|годинник|одяг|велосип|car\b|phone|laptop|shoe|bike/i.test(s) }, cat = () => B.what >= 0 ? B.what : B.own.trim() ? (WEAR.test(B.own) ? 0 : CUP.test(B.own) ? 8 : EAT.test(B.own) ? 6 : FIX.test(B.own) ? 7 : 9) : -1;
+const WEAR = { test: s => /одяг|футбол(к|ок)|худі|світшот|сукн|плать|куртк|пальт|плащ|дощовик|білизн|джинс|clothes|clothing|apparel|fashion|t-?shirt|hoodie|dress|jacket/i.test(s) && !/ремонт|хімчист|прокат|оренд|пошит|ательє|постільн|repair|rental|tailor|dry.?clean/i.test(s) }, CUP = /кав.?ярн|кофейн|еспресо|(^|\s)кав[аиуі](?=$|[\s,.])|обсмаж|coffee|espresso/i, EAT = /ресторан|кафе|піцер|суші|бістро|бургер|пекарн|їдальн|кейтерин|restaurant|caf[eé]|pizz|sushi|bistro|burger|bakery|catering/i, FIX = { test: s => /ремонт|оздоблен|будівниц|дизайн.{0,3}інтер|плиточн|маляр|renovat|refurbish|interior/i.test(s) && !/авто|машин|телефон|ноутбук|технік|взутт|годинник|одяг|велосип|car\b|phone|laptop|shoe|bike/i.test(s) }, cat = () => B.what >= 0 ? B.what : word() ? (WEAR.test(B.own) ? 0 : CUP.test(B.own) ? 8 : EAT.test(B.own) ? 6 : FIX.test(B.own) ? 7 : 9) : -1;
 /* готові сайти з templates/: ex/meta.js має їхні назви, слова й кольори, img/ex-* їхні екрани. порядок: 0 барбершоп, 1 глек, 2 психолог, 3 ресторан, 4 ремонт, 5 кав’ярня, 6 одяг */
 const EX = window.EXM, KIND = ['барбершоп', 'магазин кераміки', 'психолог', 'ресторан', 'ремонт квартир', 'кав’ярня', 'магазин одягу'];
 /* найближчий: одяг → одяг, кав’ярня → кав’ярня, інший заклад із їжею → ресторан, ремонт і оздоблення → ремонт, товари → магазин, розмова й порада → психолог, решта послуг → запис до майстра */
 const TALK = /псих|терап|консульт|коуч|юрист|адвокат|бухг|нотар|курс|навч|викла|репет|тренер|лікар|law|therap|coach|consult|tutor|course/i, near = () => { if (job()) return job().t; const c = cat(), w = B.own.toLowerCase(); return !c ? 6 : c > 0 && c < 5 ? 1 : c > 5 && c < 9 ? c - 3 : TALK.test(w) ? 2 : c === 9 && B.shop ? 1 : 0; };
-const exact = () => { const k = near(); return job() ? job().own : k === 1 ? false : k === 6 ? !cat() : k > 2 ? cat() === k + 3 : k ? /псих|терап/i.test(B.own) : /барбер|стриж|перукар/i.test(B.own); };
+const exact = () => { const k = near(); return job() ? job().own : k === 1 ? false : k === 6 ? !cat() : k > 2 ? cat() === k + 3 : k ? /псих|терап|psych|therap/i.test(B.own) && !/фізіо|physio/i.test(B.own) : /барбер|стриж|перукар|barber|haircut/i.test(B.own); };
 /* справу вже назвали, а свого сайту для неї немає */
-const bare = () => cat() >= 0 && !exact();
+const bare = () => cat() < 0 ? svc() : !exact();
 const N = 6, sec = $('brief'), form = $('bform'), q = $('bq'), nav = $('bnav'), zone = $('bzone'), stage = $('trio'), cnt = $('bcount'), t2 = a => two(a[0], a[1]);
 /* ---------- екран макета ---------- */
 /* екран готового сайту: знімок шаблону, а назва бренду й перша фраза живі. e = міра: 1em телефона = 10, сайт знято на ширині 400 */
@@ -61,10 +65,10 @@ let warm = false; const heat = () => { if (!warm) { warm = true; if (ready) pain
 const got = {}; function fetch1(i) { const m = EX[i]; if (got[i] || window.EXU) return; got[i] = true; for (const u of [...m.pre, ...(m[innerWidth >= innerHeight ? 'l' : 'p2'] || [])]) fetch('ex/' + u, { priority: 'low' }).catch(() => {}); }
 /* справа без свого сайту: її обкладинка з картки й назва, а для своїх слів самі слова на спокійному екрані */
 function cover() {
-  const c = job(), s = c ? two(c.uk, c.en) : B.own.trim(), long = Math.max(...s.split(/\s+/).map(w => w.length)), fs = Math.min(7.4, 64 / long, s.length > 40 ? 4.4 : s.length > 24 ? 5.4 : 9);
+  const c = JOBS[B.job], s = c && !(svc() && word()) ? two(c.uk, c.en) : B.own.trim(), long = Math.max(...s.split(/\s+/).map(w => w.length)), fs = Math.min(7.4, 64 / long, s.length > 40 ? 4.4 : s.length > 24 ? 5.4 : 9);
   return `<div class="pg"><div class="sc cvr${c ? c.ink ? '' : ' lt' : ' own'}"${c ? ` style="background:${c.wall}"` : ''}>${c ? `<i style="background-image:url(${IMG('job-' + c.pic)})"></i>` : ''}<div class="cvt"><b style="font-size:${fs.toFixed(2)}em">${esc(s)}</b></div></div></div>`;
 }
-const face = i => !warm ? '<div class="pg"></div>' : i === B.pick && bare() && (job() || B.step > 2) ? cover() : shown(i);
+const face = i => !warm ? '<div class="pg"></div>' : i === B.pick && bare() && (B.job >= 0 || B.step > 2) ? cover() : shown(i);
 /* ---------- три телефони ---------- */
 const T = [0, 1, 2].map(i => { const e = document.createElement('div'); e.className = 'slab tr'; e.innerHTML = '<div class="ly scr"></div><div class="bez"></div><div class="ly shine"></div>'; stage.append(e); const p = new Phone(e); return { p, e, scr: e.firstChild, v: null, g: [0, 0, 1, 0, 0, 0, 1], kick: 0, kv: 0, spin: 0, sv: 0, st: 0, wait: 0, h: '' }; });
 const live = Object.assign(document.createElement('button'), { id: 'b-live', type: 'button', hidden: true }); stage.append(live); live.addEventListener('click', () => own8());
@@ -217,7 +221,7 @@ const tpl = () => [bt('th'), bt('tp'), true];
 /* знімки на картках вантажаться, коли людина вже гортає сторінку, а не разом із першим екраном */
 let shots = false; const lit = () => { if (shots) return; shots = true; q.querySelectorAll('[data-im]').forEach(e => { e.style.backgroundImage = `url(${IMG(e.dataset.im)})`; }); };
 const VIEW = {
-  2: () => H(bt('b2h'), bt('b2p')) + `<div class="cats">${CARDS.map(i => { const c = JOBS[i]; return `<label class="cat ${c.own || c.pic ? 'ph' : ''}"><input type="radio" name="job" value="${i}" ${B.job === i ? 'checked' : ''}><span>${c.own ? `<i class="im m${c.t}" data-im="ex-${EX[c.t].k}0" style="background-color:${EX[c.t].css.wall}${shots ? `;background-image:url(${IMG('ex-' + EX[c.t].k + 0)})` : ''}"></i>` : c.pic ? `<i class="im" data-im="job-${c.pic}" style="background-color:${c.wall}${shots ? `;background-image:url(${IMG('job-' + c.pic)})` : ''}"></i>` : ico(ICS.job[i])}<b>${two(c.uk, c.en)}</b><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4L18 8"/></svg></span></label>`; }).join('')}</div>` + line('b-own', B.own, two('або своїми словами', 'or in your own words'), 'maxlength="60" autocapitalize="off" enterkeyhint="next"'),
+  2: () => H(bt('b2h'), bt('b2p')) + `<div class="cats">${CARDS.map(i => { const c = JOBS[i]; return `<label class="cat ${c.own || c.pic ? 'ph' : ''}"><input type="radio" name="job" value="${i}" ${B.job === i ? 'checked' : ''}><span>${c.own ? `<i class="im m${c.t}" data-im="ex-${EX[c.t].k}0" style="background-color:${EX[c.t].css.wall}${shots ? `;background-image:url(${IMG('ex-' + EX[c.t].k + 0)})` : ''}"></i>` : c.pic ? `<i class="im" data-im="job-${c.pic}" style="background-color:${c.wall}${shots ? `;background-image:url(${IMG('job-' + c.pic)})` : ''}"></i>` : ico(ICS.job[i])}<b>${two(c.uk, c.en)}</b><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4L18 8"/></svg></span></label>`; }).join('')}</div>` + `<div class="svc" id="b-svc" role="group" aria-labelledby="b-svq" ${svc() ? '' : 'hidden'}><p id="b-svq">${bt('b2s')}</p><div class="rows chips">${SV.map(t2).map(s => `<label class="row"><input type="radio" name="svc" value="${s}" ${B.own.trim() === s ? 'checked' : ''}><span>${s}</span></label>`).join('')}</div></div>` + line('b-own', B.own, two('або своїми словами', 'or in your own words'), 'maxlength="60" autocapitalize="off" enterkeyhint="next"'),
   5: () => H(bt('b5h'), bt('b5p')) + rows('have', HAVE.map(t2), B.have),
   6: () => H(bt('b6h')) + `<div class="calc"><p class="s9"><strong id="b-sum" role="status"></strong></p><div class="r9"><span><b id="b-pg"></b><small>${two(`наступні по ${usd(O.pn)}`, `each extra one ${usd(O.pn)}`)}</small></span>${X.count(B.pages)}</div><label class="r9"><input type="checkbox" role="switch" class="vh" name="shop" ${B.shop ? 'checked' : ''}><span><b>${bt('b6s')} +${usd(O.ps)}</b><small>${bt('b6d')}</small></span><i class="sw9"></i></label></div><p class="note" id="b-max">${bt('b6m')}</p>`,
   8: () => { const t = tpl(); return `<h2 tabindex="-1">${t[0]}</h2><p id="b-why" role="status">${t[1]}</p>`; },
@@ -242,7 +246,7 @@ function tag(first) {
 /* далі без справи не йдемо: від неї залежить сайт. решту кроків можна пройти без відповіді */
 const off = s => O['q' + s] === false || s === 8 && bare();
 const num = () => { const s = B.step, Q = [2, 8, 5, 6].filter(x => !off(x)), i = Q.indexOf(s) + 1; cnt.textContent = s === 8 || !i ? '' : two(`${i} з ${Q.length}`, `${i} of ${Q.length}`); };
-const gate = () => { num(); const n = $('b-next'), no = B.step === 2 && cat() < 0; n.disabled = no; if (B.step === 2) { n.textContent = no ? two('оберіть нішу, щоб продовжити', 'choose your niche to continue') : two('далі', 'next'); n.classList.toggle('wait', no); } else n.classList.remove('wait'); };
+const gate = () => { num(); const n = $('b-next'), no = B.step === 2 && cat() < 0; n.disabled = no; if (B.step === 2) { n.textContent = no ? svc() || B.own.trim() ? two('вкажіть, які саме послуги', 'name the service to continue') : two('оберіть нішу, щоб продовжити', 'choose your niche to continue') : two('далі', 'next'); n.classList.toggle('wait', no); } else n.classList.remove('wait'); };
 let miss = false;
 function draw(focus) {
   const s = B.step; sec.dataset.s = s > N || s === 2 ? s : 'q'; q.innerHTML = VIEW[s]();
@@ -261,7 +265,7 @@ function go(s, d = 1) { if (s > 2 && !bare()) fetch1(B.pick); let i = SEQ.indexO
 function warn(s) { const e = $('b-miss'); if (e.textContent === s) return; e.textContent = s; X.sized(); place(); }
 function next() {
   const s = B.step; if (s === 2 && cat() < 0) return;
-  if (s === 2) { B.pick = near(); go(8); return; }
+  if (s === 2) { if (!(bare() && B.job >= 0)) B.pick = near(); go(8); return; }
   if (s === 9) { const r = reach($('b-mail').value); if (!r.v) { wrong(r.bad); touch ? $('b-mail').blur() : $('b-mail').focus(); return; } const c = mail = r.v; mail = c; if (c === to && last === JSON.stringify(pack())) { go(10); return; } ship(() => { B.sent = true; const same = c === to; to = c; if (same) go(10); else post.start(); }); return; }
   go(SEQ[SEQ.indexOf(s) + 1]);
 }
@@ -277,16 +281,25 @@ q.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!
 /* своє слово = вибір, тому заповнене поле чорне, як вибрана картка. was = слова, які вернуться, якщо картку зняти */
 let was = '';
 const ownLook = () => $('b-own')?.closest('.line').classList.toggle('full', !!B.own.trim());
+/* питання про послуги з'являється під картками. список довгий, тож підводимо до нього, якщо його не видно над кнопкою */
+function asks(go1) {
+  const e = $('b-svc'); if (!e) return; const was = e.hidden; e.hidden = !svc(); q.querySelectorAll('input[name=svc]').forEach(x => { x.checked = x.value === B.own.trim(); }); if (was !== e.hidden) { X.sized(); place(); }
+  if (!go1 || e.hidden) return; const d = $('b-own').closest('.line').getBoundingClientRect().bottom - nav.getBoundingClientRect().top; if (d > -8) scrollBy({ top: d + 40, behavior: calm.matches ? 'auto' : 'smooth' });
+}
 /* другий дотик до вибраної відповіді знімає вибір */
+q.addEventListener('click', e => { const i = e.target; if (i.name === 'svc' && B.own.trim() === i.value) setTimeout(() => { B.own = $('b-own').value = ''; said5(); }, 0); });
+/* назвали послугу: якщо для неї є свій сайт, він стає в телефон, інакше лишається обкладинка */
+const said5 = () => { ownLook(); asks(); gate(); if (!bare()) { B.pick = near(); fetch1(B.pick); } paint(); aim(); X.keep(B); };
 q.addEventListener('click', e => { const i = e.target; if (i.name !== 'job' || B.job !== +i.value) return;
-  setTimeout(() => { i.checked = false; warn(''); B.job = B.what = -1; if (was) { B.own = $('b-own').value = was; was = ''; ownLook(); } gate(); paint(); X.keep(B); }, 0); });
+  setTimeout(() => { i.checked = false; warn(''); B.job = B.what = -1; if (was) { B.own = $('b-own').value = was; was = ''; ownLook(); } asks(); gate(); paint(); X.keep(B); }, 0); });
 let typeT = 0;
 q.addEventListener('input', e => { const i = e.target, v = +i.value; warn(''); wrong();
   if (i.id === 'b-mail') { mail = i.value; return; }
-  if (i.id === 'b-own') { B.own = i.value; was = ''; ownLook(); if (i.value.trim() && B.job >= 0) { B.job = B.what = -1; q.querySelectorAll('input[name=job]').forEach(x => { x.checked = false; }); } gate(); typing = true; clearTimeout(typeT); typeT = setTimeout(() => { typing = false; paint(); }, 220); return; }
+  if (i.name === 'svc') { B.own = $('b-own').value = i.value; was = ''; said5(); return; }
+  if (i.id === 'b-own') { B.own = i.value; was = ''; ownLook(); if (i.value.trim() && B.job >= 0 && !svc()) { B.job = B.what = -1; q.querySelectorAll('input[name=job]').forEach(x => { x.checked = false; }); } gate(); typing = true; clearTimeout(typeT); typeT = setTimeout(() => { typing = false; svc() ? said5() : paint(); }, 220); return; }
   if (i.name === 'shop') { B.shop = i.checked; tag(); }
   else if (i.name === 'have') { const none = HAVE.length - 1; B.have = i.checked ? (v === none ? [none] : [...B.have.filter(x => x !== none), v]) : B.have.filter(x => x !== v); q.querySelectorAll('input').forEach((x, j) => x.checked = B.have.includes(j)); }
-  else if (i.name === 'job') { B.job = v; B.what = JOBS[v].cat; gate(); if (B.own.trim()) was = B.own; B.own = ''; $('b-own').value = ''; ownLook(); B.pick = near(); if (!bare()) fetch1(B.pick); paint(); aim(); }
+  else if (i.name === 'job') { B.job = v; B.what = what(); if (svc()) { B.own = B.own.trim() ? B.own : was; was = ''; } else { if (B.own.trim()) was = B.own; B.own = ''; } $('b-own').value = B.own; gate(); ownLook(); asks(true); B.pick = near(); if (!bare()) fetch1(B.pick); paint(); aim(); }
   X.keep(B); });
 /* дотик до телефона гортає сам сайт, пальцем телефон можна повернути */
 stage.addEventListener('pointerdown', e => { if (B.step < 3 || B.step > 8 || e.target === live) return; clearTimeout(reelT); hold = { x: e.clientX, d: 0 }; X.wake(); });
@@ -295,5 +308,5 @@ addEventListener('pointerup', e => { if (!hold) return; const d = hold.d; hold =
 for (const k of ['pointercancel', 'blur']) addEventListener(k, () => { if (hold) play(2300); hold = null; X.wake(); });
 
 let said = false;
-return { warm: i => { lit(); T[i].p.init(); }, hello: () => { lit(); if (!said) { said = true; if (B.step === 2) spinAll(); } }, board: back => admin(admD(), back), sample: () => ADMV.html(admD()), edit: { bt: BT, jobs: JOBS, have: HAVE }, peek: s => { B.step = s; draw(0); paint(); }, col: () => '#E6EBF0', tick, state: () => B, load: d => { if (!d) return; for (const k in B) if (k in d) B[k] = d[k]; B.pages = Math.min(O.pm, Math.max(1, B.pages | 0)); if (B.step === 7) B.step = 6; /* збережене до 30.12, коли ціна стояла окремим кроком */ if (!JOBS[B.job]) B.job = -1; B.what = B.job < 0 ? -1 : JOBS[B.job].cat; if (!(SEQ.includes(B.step) || B.step === 10) || B.step === 8) B.step = 2; }, show: v => { if (on === v) return; on = v; if (v) { heat(); play(); } else { clearTimeout(reelT); if (part) scrollTo3(0); } }, /* keep: людина саме пише, тож форму не збираємо наново, лише ставимо на місце все навколо */ resize: keep => { if (keep) { X.sized(); place(); ready = true; paint(true); return; } ready = false; draw(0); } };
+return { warm: i => { lit(); T[i].p.init(); }, hello: () => { lit(); if (!said) { said = true; if (B.step === 2) spinAll(); } }, board: back => admin(admD(), back), sample: () => ADMV.html(admD()), edit: { bt: BT, jobs: JOBS, have: HAVE }, peek: s => { B.step = s; draw(0); paint(); }, col: () => '#E6EBF0', tick, state: () => B, load: d => { if (!d) return; for (const k in B) if (k in d) B[k] = d[k]; B.pages = Math.min(O.pm, Math.max(1, B.pages | 0)); if (B.step === 7) B.step = 6; /* збережене до 30.12, коли ціна стояла окремим кроком */ if (!JOBS[B.job]) B.job = -1; B.what = what(); if (!(SEQ.includes(B.step) || B.step === 10) || B.step === 8) B.step = 2; }, show: v => { if (on === v) return; on = v; if (v) { heat(); play(); } else { clearTimeout(reelT); if (part) scrollTo3(0); } }, /* keep: людина саме пише, тож форму не збираємо наново, лише ставимо на місце все навколо */ resize: keep => { if (keep) { X.sized(); place(); ready = true; paint(true); return; } ready = false; draw(0); } };
 };

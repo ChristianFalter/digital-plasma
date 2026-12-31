@@ -501,6 +501,7 @@ html.nos{scrollbar-gutter:stable}
 
 /* справи: картки однакового розміру. з готовим сайтом стоїть його знімок, решта суцільні з кольоровою іконкою. назва всюди внизу праворуч */
 .cats{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:clamp(124px,calc((var(--vh) - 240px)/2.45),196px);gap:var(--group-gap)}
+.svc{display:grid;gap:12px;padding-top:8px}.svc[hidden]{display:none}#bq .svc p{font:600 17px/24px var(--sans);letter-spacing:-.02em}@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#brief:has(.svc:not([hidden])) #bnav{margin-top:24px}}
 .cat span{--r:24px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;height:100%;padding:20px;border-radius:var(--r);background:#fff;overflow:hidden;overflow:clip;cursor:pointer;transition:transform .25s var(--ease),box-shadow .2s;isolation:isolate}
 @supports(corner-shape:superellipse(2)){.cat span{corner-shape:superellipse(2);border-radius:44px}}
 .cat b{font:600 17px/20px var(--sans);letter-spacing:-.02em;text-align:right}.cat .gi{position:absolute;left:20px;top:20px}
@@ -546,4 +547,4 @@ html.nos{scrollbar-gutter:stable}
 :is(#brief[data-s="2"],#brief[data-s="q"],#brief[data-s="9"]) #bq>:is(h2+:not(p),h2+p+*){margin-top:calc(32px - var(--bgap))}
 
 .tx h3[data-t="v5"]{font-size:min(calc(8.6*var(--vw)),38px);line-height:1}@media(min-width:900px) and (min-aspect-ratio:1/1){.tx h3[data-t="v5"]{font-size:min(calc(4.4*var(--vw)),76px);max-width:9em}
-#brief[data-s="2"] #bq h2{font-size:clamp(38px,calc(2.9*var(--vw)),56px);line-height:1.05}.cats{grid-auto-rows:clamp(80px,calc((var(--vh) - 452px)/3),136px)}}
+#brief[data-s="2"] #bq h2{font-size:clamp(38px,calc(2.9*var(--vw)),56px);line-height:1.05}.cats{grid-auto-rows:clamp(80px,calc((var(--vh) - 452px)/3),136px)}.cats:has(+.svc:not([hidden])){grid-auto-rows:clamp(72px,calc((var(--vh) - 548px)/3),136px)}}

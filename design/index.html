@@ -496,7 +496,7 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 function exporter(){const e=document.createElement('digital-plasma');e.style.cssText='position:fixed;left:-10000px;top:0;width:8px;height:8px';for(const a of ig.getAttributeNames())if(!/^(id|style|data-)/.test(a))e.setAttribute(a,ig.getAttribute(a));document.body.appendChild(e);e.pause();return e;}
 function fname(ext){const [W,H]=dims();const p=cur>=0?PRE[cur].n.toLowerCase():'custom';return `digital-plasma-${p}-${W}x${H}${ext==='png'?'':'-'+dur+'s'}.${ext}`;}
 let muxP=null;
-function loadMux(){return muxP||(muxP=new Promise((ok,no)=>{if(window.Mp4Muxer)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js';s.onload=ok;s.onerror=()=>{muxP=null;no(new Error('mux'))};document.head.appendChild(s);}));}
+function loadMux(){return muxP||(muxP=new Promise((ok,no)=>{if(window.Mp4Muxer)return ok();const s=document.createElement('script');s.src='mp4-muxer-5.2.2.js';s.onload=ok;s.onerror=()=>{muxP=null;no(new Error('mux'))};document.head.appendChild(s);}));}
 
 async function encWC(c2,w,h,N,fps,render){
   await loadMux();

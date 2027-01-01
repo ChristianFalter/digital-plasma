@@ -206,6 +206,7 @@ function fitWords() {
   HERO.dataset.n = t('big'); fitHero(HERO); fork();
 }
 /* «ш» для кожного кольору. усі намальовані однаково: світло згори ліворуч, три тони, товщина йде праворуч угору.
+   колір головної площини з іншої частини кола, ніж тло її слайда, і контраст із ним не менше 3 : 1 (1.01.2027, його слово: «Ш» зливалась).
    поле малюнка 795 × 700, рядок стоїть на y = 0, стовпчики там само, де в літери */
 const SHA = (() => {
   const DX = 34, DY = -25;
@@ -216,28 +217,28 @@ const SHA = (() => {
   const ln = (d, w, c, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o < 1 ? ` opacity="${o}"` : ''}/>`;
   /* виделка */
   const FK = 'M44-150L51-552A50 50 0 0 1 151-552L160-190A74 74 0 0 0 308-190L315-552A50 50 0 0 1 415-552L422-190A74 74 0 0 0 570-190L579-552A50 50 0 0 1 679-552L686-150C686-56 636 0 552 0L472 0C440 0 420 18 422 52L431 176A66 66 0 0 1 299 176L308 52C310 18 290 0 258 0L178 0C94 0 44-56 44-150Z';
-  const fork = deep(FK, '', 'fill="#7C8791"') + `<path fill="#EEF2F5" d="${FK}"/>` + ln('M80-540L74-165C74-80 118-32 180-32', 16, '#fff') + ln('M345-540L340-215M609-540L602-215', 16, '#fff') + ln('M650-520L656-160C656-90 616-32 556-32', 14, '#C6CED6') + ln('M365 60L365 170', 22, '#fff');
+  const fork = deep(FK, '', 'fill="#122C8C"') + `<path fill="#2450E0" d="${FK}"/>` + ln('M80-540L74-165C74-80 118-32 180-32', 16, '#8FB0FF') + ln('M345-540L340-215M609-540L602-215', 16, '#8FB0FF') + ln('M650-520L656-160C656-90 616-32 556-32', 14, '#1A3CB4') + ln('M365 60L365 170', 22, '#8FB0FF');
   /* картопля фрі */
-  const FC = ['#F9CF6B', '#D58E2C', '#FFEBB4'], fr = (x, h, r) => `<g transform="rotate(${r} ${x + 50} 0)">${box(x, -h, 100, h - 60, FC)}${ln(`M${x + 24}-${h - 90}v${h * .3}M${x + 62}-${h - 190}v${h * .2}`, 8, '#E9B044')}</g>`;
-  const fry = fr(48, 585, -3) + fr(322, 535, 1.500) + fr(588, 560, 3) + box(24, -98, 690, 98, FC) + ln('M90-62h180M400-36h210', 8, '#E9B044');
+  const FC = ['#CC3F06', '#8C2703', '#FF9A5C'], fr = (x, h, r) => `<g transform="rotate(${r} ${x + 50} 0)">${box(x, -h, 100, h - 60, FC)}${ln(`M${x + 24}-${h - 90}v${h * .3}M${x + 62}-${h - 190}v${h * .2}`, 8, '#FF8A47')}</g>`;
+  const fry = fr(48, 585, -3) + fr(322, 535, 1.500) + fr(588, 560, 3) + box(24, -98, 690, 98, FC) + ln('M90-62h180M400-36h210', 8, '#FF8A47');
   /* кубики конструктора: звичайні, без жодного напису */
-  const RD = ['#F0503A', '#B92E1D', '#FF8570'], BL = ['#2F74F0', '#1B4DB0', '#74A6FF'], YL = ['#FFC42E', '#D08F00', '#FFE08A'], GR = ['#22A75D', '#137340', '#66D394'];
+  const RD = ['#E23A24', '#A52413', '#FF7A66'], BL = ['#2468EE', '#1745A8', '#6FA1FF'], YL = ['#8A3FE0', '#5E22A8', '#BE8CFF'], GR = ['#128248', '#0B5A31', '#4FC489'];
   const pin = (x, y, [f, s, t]) => `<path fill="${s}" d="M${x} ${y}v-20h46v20a23 8 0 0 1-46 0z"/><path fill="${f}" d="M${x} ${y}v-20h32v27a23 8 0 0 1-32-7z"/><ellipse fill="${t}" cx="${x + 23}" cy="${y - 20}" rx="23" ry="8"/>`;
   const br = (x, y, w, h, c) => box(x, y, w, h, c) + `<path fill="${c[2]}" opacity=".55" d="M${x} ${y}h${w}v7h${-w}z"/>`, stud = (x, y, c) => pin(x + 17, y - 9, c) + pin(x + 80, y - 9, c);
   const col = (x, a) => a.map((c, i) => br(x, -118 - 142 * (i + 1), 126, 142, c)).join('') + stud(x, -118 - 142 * a.length, a.at(-1));
   const toy = br(28, -118, 684, 118, GR) + pin(208, -127, GR) + pin(272, -127, GR) + pin(466, -127, GR) + pin(530, -127, GR) + col(38, [YL, RD, BL]) + col(308, [BL, YL, RD]) + col(576, [RD, BL, YL]);
   /* морозиво на паличках */
   const PB = 'M96-520V-70H642V-520M369-520V-70', st = x => `<path fill="#B98142" d="M${x + 12}-40h52V150a26 26 0 0 1-52 0z"/><path fill="#EBC189" d="M${x}-40h52V156a26 26 0 0 1-52 0z"/>`;
-  const pop = st(204) + st(478) + deep(PB, '', 'fill="none" stroke="#8E0F2C" stroke-width="124" stroke-linecap="round" stroke-linejoin="round"') + ln(PB, 124, '#DB2348') + ln('M66-510V-330M339-510V-330M612-510V-330', 20, '#FF9DB0') + ln('M66-270v6M339-270v6M612-270v6', 20, '#FF9DB0') + ln('M70-60c0 20 10 28 28 28h150', 16, '#FF9DB0', .8);
+  const pop = st(204) + st(478) + deep(PB, '', 'fill="none" stroke="#0F2A8A" stroke-width="124" stroke-linecap="round" stroke-linejoin="round"') + ln(PB, 124, '#1F46D8') + ln('M66-510V-330M339-510V-330M612-510V-330', 20, '#9DBBFF') + ln('M66-270v6M339-270v6M612-270v6', 20, '#9DBBFF') + ln('M70-60c0 20 10 28 28 28h150', 16, '#9DBBFF', .8);
   /* кактус у горщику */
   const CA = 'M100-500V-215Q100-78 236-78H502Q638-78 638-215V-500M369-520V-60';
-  const pot = `<path fill="#A9441F" d="M505 14l26-20-24 150-24 20z"/><path fill="#E0703C" d="M233 14h272l-24 150h-224z"/><path fill="#A9441F" d="M519-34l26-20v50l-26 20z"/><path fill="#F59A6B" d="M219-34l26-20h300l-26 20z"/><path fill="#EC8250" d="M219-34h300v50h-300z"/>`;
+  const pot = `<path fill="#172F8F" d="M505 14l26-20-24 150-24 20z"/><path fill="#2450E0" d="M233 14h272l-24 150h-224z"/><path fill="#172F8F" d="M519-34l26-20v50l-26 20z"/><path fill="#7FA3FF" d="M219-34l26-20h300l-26 20z"/><path fill="#2E5BEE" d="M219-34h300v50h-300z"/>`;
   const thorn = [[100, -450], [100, -330], [369, -450], [369, -330], [369, -210], [638, -450], [638, -330], [236, -78], [502, -78]].map(([x, y]) => `M${x - 13} ${y - 11}l13 11l13-11M${x} ${y}v-17`).join('');
-  const bud = (x, y) => [0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - 26}" rx="17" ry="26" fill="#FF5C8A" transform="rotate(${a} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="14" fill="#FFD23F"/>`;
-  const cactus = deep(CA, '', 'fill="none" stroke="#0F5B33" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"') + ln(CA, 122, '#1F8F4E') + ln('M62-500V-215Q62-42 236-42M331-520V-125M600-500V-250', 12, '#5CC47F') + ln('M676-500V-215Q676-42 502-42M407-520V-125M138-500V-250', 12, '#14693B') + ln(thorn, 7, '#EAF7D8') + pot + bud(112, -572) + bud(650, -572);
+  const bud = (x, y) => [0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - 26}" rx="17" ry="26" fill="#FFC21A" transform="rotate(${a} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="14" fill="#E2540F"/>`;
+  const cactus = deep(CA, '', 'fill="none" stroke="#8E0F55" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"') + ln(CA, 122, '#DB1F86') + ln('M62-500V-215Q62-42 236-42M331-520V-125M600-500V-250', 12, '#FF8CC6') + ln('M676-500V-215Q676-42 502-42M407-520V-125M138-500V-250', 12, '#A3135F') + ln(thorn, 7, '#FFE6F3') + pot + bud(112, -572) + bud(650, -572);
   /* крейдочки */
   const cr = (x, h, [f, s, t]) => { const y = -h; return `<path fill="${f}" d="M${x + 34} ${y}h46l34 92h-114z"/><path fill="${s}" d="M${x + 62} ${y}h18l34 92h-34z"/><path fill="${f}" d="M${x} ${y + 92}h114V-60h-114z"/><path fill="${s}" d="M${x + 80} ${y + 92}h34V-60h-34z"/><path fill="${t}" d="M${x + 14} ${y + 104}h14V-60h-14z"/><path fill="#fff" opacity=".9" d="M${x} ${y + 150}h114v18h-114zM${x} ${y + 182}h114v8h-114z"/>`; };
-  const VI = ['#6A3AD8', '#4720A0', '#A98BF2'], PK = ['#FF4F87', '#C4245A', '#FF9CBC'], OR = ['#FF8A1F', '#C75E00', '#FFC07A'], TL = ['#12A594', '#0A6E62', '#5FD6C8'];
+  const VI = ['#1F5FE0', '#123E9C', '#7FA8FF'], PK = ['#DE1F68', '#9C0F45', '#FF86B0'], OR = ['#CC4A08', '#8F3003', '#FF9D61'], TL = ['#0A7D6E', '#05564B', '#45C7B5'];
   const wax = cr(46, 590, VI) + cr(314, 560, PK) + cr(582, 590, OR) + `<path fill="${TL[0]}" d="M28-114H700L752-82V-32L700 0H28z"/><path fill="${TL[1]}" d="M28-34H752L700 0H28z"/><path fill="${TL[2]}" d="M28-100H690v14H28z"/><path fill="#fff" opacity=".9" d="M480-114h18v114h-18zM512-114h8v114h-8z"/>`;
   return { fork, fry, toy, pop, cactus, wax };
 })();

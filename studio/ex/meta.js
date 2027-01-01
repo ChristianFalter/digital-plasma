@@ -31,10 +31,9 @@ window.EXM = [
    "barber.html",
    "core.css",
    "js/barber.js",
-   "js/c-6NIFKK5U.js",
-   "js/c-ALVCFLOG.js",
-   "js/c-PFFDFWKT.js",
-   "js/c-VHNSBD2M.js",
+   "js/c-DGRCF4GT.js",
+   "js/c-K2PYJ7MW.js",
+   "js/c-AAERANEB.js",
    "img/barber/plate.webp",
    "img/barber/a00.webp",
    "img/barber/masks.webp"
@@ -65,47 +64,45 @@ window.EXM = [
    "home.html",
    "core.css",
    "js/home.js",
-   "js/c-B6TMPACK.js",
-   "js/c-PFFDFWKT.js",
-   "js/c-ALVCFLOG.js",
-   "js/c-VHNSBD2M.js",
-   "js/c-7I4PAE5U.js",
-   "js/c-J7IHZGUL.js"
+   "js/c-BG2MYQPM.js",
+   "js/c-AAERANEB.js",
+   "js/c-K2PYJ7MW.js",
+   "js/c-QOWJE7YL.js"
   ]
  },
  {
   "k": "psy",
   "kind": "психолог",
-  "name": "Кінець нитки",
-  "mark": "<path d=\"M2 15c5 0 6.5-9 11-9 3.3 0 5 2.4 5 5s-1.9 4.6-4.3 4.6c-2.1 0-3.7-1.5-3.7-3.4 0-1.8 1.4-3 3-3M17 14.5c1.3 1.9 3 3 5 3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
-  "h": "розплутаємо\nразом",
-  "p": "психологічна практика Ірини Тихої.",
+  "name": "Ірина Тиха",
+  "mark": "",
+  "h": "Тут можна\nне триматися",
+  "p": "Ірина Тиха, психолог. Працюю з тривогою, вигоранням і стосунками в парі.",
   "css": {
-   "fd": "\"Cormorant Garamond\"",
-   "fw": 600,
-   "fs": 1.16,
-   "fs3": 1.25,
-   "lh": 0.92,
-   "ls": "-.035em",
-   "fsl": 1.25,
-   "ink": "#2f1f45",
-   "paper": "#fbf7ff",
-   "hc": "#2f1f45",
-   "wall": "#d5caea",
-   "ac": "#f4b59c",
-   "on": "#2f1f45",
-   "deep": "#2f1f45",
-   "r": "24px"
+   "fd": "Alegreya",
+   "fb": "'Alegreya Sans'",
+   "fw": 500,
+   "ls": "-.022em",
+   "lh": 0.94,
+   "fsl": 1.2,
+   "ink": "#3a1a12",
+   "paper": "#fbeee0",
+   "hc": "#3a1a12",
+   "wall": "#d09676",
+   "ac": "#e0a13e",
+   "on": "#fff3e4",
+   "deep": "#42190f"
   },
   "pre": [
    "psy.html",
-   "core.css",
+   "psy.css",
    "js/psy.js",
-   "js/c-ALVCFLOG.js",
-   "js/c-PFFDFWKT.js",
-   "js/c-VHNSBD2M.js",
-   "js/c-4VSMCMJK.js",
-   "js/c-J7IHZGUL.js"
+   "js/c-AAERANEB.js"
+  ],
+  "p2": [
+   "img/psy/p_00.webp"
+  ],
+  "l": [
+   "img/psy/l_00.webp"
   ]
  },
  {
@@ -139,10 +136,9 @@ window.EXM = [
    "rest.html",
    "core.css",
    "js/rest.js",
-   "js/c-6NIFKK5U.js",
-   "js/c-ALVCFLOG.js",
-   "js/c-PFFDFWKT.js",
-   "js/c-VHNSBD2M.js"
+   "js/c-DGRCF4GT.js",
+   "js/c-K2PYJ7MW.js",
+   "js/c-AAERANEB.js"
   ],
   "p2": [
    "img/rest/p.webp",
@@ -190,9 +186,8 @@ window.EXM = [
    "remont.html",
    "core.css",
    "js/remont.js",
-   "js/c-ALVCFLOG.js",
-   "js/c-PFFDFWKT.js",
-   "js/c-VHNSBD2M.js"
+   "js/c-K2PYJ7MW.js",
+   "js/c-AAERANEB.js"
   ],
   "p2": [
    "img/remont/p0.webp",
@@ -239,9 +234,8 @@ window.EXM = [
    "kava.html",
    "core.css",
    "js/kava.js",
-   "js/c-ALVCFLOG.js",
-   "js/c-PFFDFWKT.js",
-   "js/c-VHNSBD2M.js"
+   "js/c-K2PYJ7MW.js",
+   "js/c-AAERANEB.js"
   ],
   "p2": [
    "img/kava/p.webp",
@@ -283,9 +277,8 @@ window.EXM = [
    "negoda.html",
    "core.css",
    "js/negoda.js",
-   "js/c-ALVCFLOG.js",
-   "js/c-PFFDFWKT.js",
-   "js/c-VHNSBD2M.js"
+   "js/c-K2PYJ7MW.js",
+   "js/c-AAERANEB.js"
   ],
   "l": [
    "img/negoda/a.webp",
@@ -327,9 +320,8 @@ window.EXM = [
    "obydva.html",
    "core.css",
    "js/obydva.js",
-   "js/c-ALVCFLOG.js",
-   "js/c-PFFDFWKT.js",
-   "js/c-VHNSBD2M.js"
+   "js/c-K2PYJ7MW.js",
+   "js/c-AAERANEB.js"
   ],
   "p2": [
    "img/obydva/p_a.webp",

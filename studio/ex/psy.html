@@ -1,13 +1,56 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><title>Приклад сайту</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="core.css">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d09676"><link rel="stylesheet" href="psy.css">
 <link rel="modulepreload" href="js/psy.js">
-<link rel="modulepreload" href="js/c-ALVCFLOG.js">
-<link rel="modulepreload" href="js/c-PFFDFWKT.js">
-<link rel="modulepreload" href="js/c-VHNSBD2M.js">
-<link rel="modulepreload" href="js/c-4VSMCMJK.js">
-<link rel="modulepreload" href="js/c-J7IHZGUL.js">
+<link rel="modulepreload" href="js/c-AAERANEB.js">
+<link rel="preload" as="image" fetchpriority="high" href="img/psy/p_00.webp" media="(max-aspect-ratio:9/10)">
+<link rel="preload" as="image" fetchpriority="high" href="img/psy/l_00.webp" media="(min-aspect-ratio:9001/10000)">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="alr-c.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="als4-c.woff2">
+<style>.stage{background:#d09676 url(data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAADwBgCdASogAEAAPsFMnkunpCKht/gMAPAYCWMAtvvayIsRnDbJgts9Vo/wT9ow4PDGigKT8oGOpn+oiRb71kwAAP7lsi+vWd69/n8UMZ6Ks7jEhUQm0JdaKgAiMzDIv9lDas9/AjbMQcnF3neCVQLOTAbT/QAq1VDfGygdfgpGtdBT+L7yFqr2HuaI/lLKcBgX3Kd+PM0DXkKxsrmesV7zPR4wSIIw1EE3ER8gUJyzLNayIxCmo0hOkdyv9SoA) 50% 75%/cover}@media(min-aspect-ratio:9/10){.stage{background-image:url(data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAADwBACdASowABsAPq1GmkumJCKhuqgAwBWJYwC2yEdSK+NSsdgUZLvwuqvoEtCZAcAA/uSyAiV4d3N161vi7sRxk3DJAi3omGFG2hqiwsbhzqq7zismmOVltFvcTYOueJVAfglweB+gVvclj4sqyazPGrIu8vUz1OEA1Eu2/hmSKBNjCe23c5QXBPsMV7grRS1esAAA);background-position:72% 100%}}</style></head>
+<body class="tp k-psy" data-page="home">
+<header class="hd"><a class="lg" href="#holovna">Ірина Тиха</a>
+<nav><a href="#temy" class="wide">З чим я працюю</a><a href="#pytannia" class="toq"><span class="wide">Часті питання</span><span class="slim">Питання</span></a><a href="#holovna" class="toh">На головну</a><a class="btn sm wide" href="#zapys">Записатись</a></nav></header>
 
-<link rel="preload" as="font" type="font/woff2" crossorigin href="corm-c.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="onest-c.woff2"></head>
-<body><div id="ph" aria-hidden="true" style="position:fixed;inset:0;overflow:hidden;background:#d5caea"><img alt="" style="position:absolute;max-width:none;filter:blur(8px)"></div><script>(function(c){var W=innerWidth,H=innerHeight,v=c[W>=H?'l':'p'],b=v.box||[0,0].concat(v.size),s=Math.max(W/b[2],H/b[3]),i=document.querySelector('#ph img'),f=function(F,o,l,S,a){return Math.min(0,Math.max(S-s*F,S*a-s*(o+l*a)))+'px'};i.style.width=v.size[0]*s+'px';i.style.height=v.size[1]*s+'px';i.style.left=f(v.size[0],b[0],b[2],W,v.at[0]);i.style.top=f(v.size[1],b[1],b[3],H,v.at[1]);i.src=c.u[v.u]})({"u":{"p":"data:image/webp;base64,UklGRvYCAABXRUJQVlA4IOoCAAAwEgCdASo4AG8APt1co04opKKpK3zMASAbiWwA0IRqUNVN7/uAttgNy9/qt863poHVOpVrG7mvsUPO/AMg4mravrHBoI+XU8GZuky119ffUkP6uVTxLJxU+KZkj8rLFBxw5lR0bGywQJ8Q57hlryMqRhBDS22l6iR4WilwGJsJkeNKkSqkve03FtPEvPlmmjG/v6vN9xqFGdNAAP7xRH04f3/8d/PQS815s4zCbPhwVc6/SSQdvxxEoHt6fjjv/IYW98yiNDp38+7KPxSJtswhGfxLukeXpYgnW65oW4GnMlA9LyNVMsi5y3T9onFx7+0uScdWl21v/AVpeUqZp5ybBKMrA1R4IueNG2BwAWVouZXW2ToB3eWxuYbcvdNzFdd7pyEyCeTrqJV1x2PTdnQxewk4jw81mOZ4QkXApQA28sAIPHgQY9Z32Xk2dNsQ51VxiBLZ9U6zUAvZiohy46gt59H+M0+yrP3rXuuZCVB4Jq3tMm7H+IVqVbYafxmeh6llCcIdeaHQWjdoGAs7o6hKx6Dk0UmCQ/fp92livBI0CjRzXw3qjCF7EBbk3SCwuChmn9JsNoAO6zWC72eaIKAkarIWnIASRGTE3Qn/rrk8gqfvkgN2hhsMIN4XZhWlw1HIBuql2r1ACORr+qJZJ3ttbjf/sLX0OaORXavZPpD9/g1mVPQtrj4/OtZS0YJywjgGJsb1pf1lAow+51KSdpyyFnp4i94TnTRmKHc4RF97eKJJBJ5/2/WDLza6W3MElWnmXzEJx6AG3Lr+P1R0016tuO+DNhNLPh09KPx7dEyw6ULr2eeyDIOZcSJanlFWklODkx/ugq0XwmtmEpR8A/HDNTy7qU9WHEcGno0NutoU4KdHYwg78/+WMfDgT0st6lwh4qh9e5o5FYcXbRT0EGnJxqE7525Z0jn0PrtFXJhfLkE6BkWN4hpX7otan7pOhgFufiGwkTrtx35JwfH5zFB3nR5BdnOELXwAAA==","l":"data:image/webp;base64,UklGRh4CAABXRUJQVlA4IBICAADQDwCdASpgADkAPt1oq1EopaOipWmZEBuJZADRKajIBtjefA9G28jbzYE5BXNsa7vhooH/RnhLwRsMC5XTalCky75bN+gwglyeWuDB8VSDOwGHd8DlYaZZ+54t1WewVLeMei8luIaXxUAaqK5hgDIeQk9uwWmvMrUVNgnXovrcdDtOFnA5ZOAA/uwJEv7s9iOMYglAdyu3XV+JhNQyWHDFbZNQKJ9HEa+z255cybr8TNKteW0HhzfajebkoH/8nc0FVZi0mys+S7+Opd3GrACddyOlIHOnEBEak7UW1rGIq7GUexkhHmDkz+HevAb0QUeZqGLZ0MxYdjotcW1OgX0KSFS/KgNr608sqndlQpHNv3y8wwJNz4zlDds/d76qoqA5j3ZRJCyTUfKdzpQfb7+z1WpHxEijmai2vRanqT2sSiO5HVtllM3qQeYAFbZR2I4MTn61Omzs2ZHPvFcSRZF0myG3j65HcJbZ/aRUqUsgvtKKOGwXMS7MwCNgwMoT6ROWfwqTmX+tWoru+X8/BNohw5UxkSJBkMEXmqWBmrVzgd7OaYiVjycLkxj9bd+4csVuAPc2GYsFj9RPeBjpvOi9/JlTQH+VieJ/bPpBfGHVgpHX55T3paKVi0bmtKgkVOSPXwpnaL3Wv59U0qfvMaobqSrCkM2aPRNbRTK7kv+PrAL4GVucXe2Fh3D5MhakskAAAA=="},"p":{"u":"p","size":[393,780],"at":[0.5,0.5]},"l":{"u":"l","size":[960,574],"at":[0.5,0.5]}})</script><div id="app"></div><script type="module" src="js/psy.js"></script></body></html>
+<main id="home">
+<section class="film" id="holovna"><div class="stage bg"><picture><source media="(max-aspect-ratio:9/10)" srcset="img/psy/p_00.webp"><img src="img/psy/l_00.webp" alt="" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas>
+<div class="say s0"><h1>Тут можна не&nbsp;триматися</h1><p>Ірина Тиха, психолог. Працюю з&nbsp;тривогою, вигоранням і&nbsp;стосунками в&nbsp;парі.</p><a class="btn" href="#zapys">Записатись на&nbsp;консультацію</a></div>
+<div class="say s1" aria-hidden="true"><h2>Говорити у&nbsp;своєму темпі</h2></div>
+<div class="say s2" aria-hidden="true"><h2>Ця&nbsp;година ваша</h2></div>
+</div></section>
+
+<div class="sheet sz">
+<section class="band" id="temy"><h2 class="big">З чим я&nbsp;працюю</h2>
+<article class="th"><div class="pic" data-sc="cup"><canvas width="800" height="1000" role="img" aria-label="Чашка чаю на столику: кола на поверхні вщухають"></canvas></div><div class="tx"><h3>Тривога і&nbsp;стрес</h3><p>Думки біжать наперед, а&nbsp;тіло напружене навіть у&nbsp;вихідний.</p><p>Разом помічаємо, що саме розганяє тривогу, і&nbsp;шукаємо, на&nbsp;що можна спертися.</p><a class="btn soft" href="#zapys" data-topic="тривога і стрес">Поговорити про це</a></div></article>
+<article class="th"><div class="pic" data-sc="two"><canvas width="800" height="1000" role="img" aria-label="Два крісла, відвернуті одне від одного, повертаються назустріч"></canvas></div><div class="tx"><h3>Стосунки в&nbsp;парі</h3><p>Ви поруч, але ніби спиною одне до&nbsp;одного.</p><p>Шукаємо слова, після яких вас чують, і&nbsp;рішення, з&nbsp;яким згодні обоє.</p><a class="btn soft" href="#zapys" data-topic="стосунки в парі" data-who="1">Поговорити про це</a></div></article>
+<article class="th"><div class="pic" data-sc="lamp"><canvas width="800" height="1000" role="img" aria-label="Крісло в сутінках, поруч поволі загоряється лампа"></canvas></div><div class="tx"><h3>Вигорання</h3><p>Сил немає навіть на&nbsp;те, що раніше любили.</p><p>Розбираємо, що забирає енергію, і&nbsp;потроху повертаємо те, що її дає.</p><a class="btn soft" href="#zapys" data-topic="вигорання">Поговорити про це</a></div></article>
+</section>
+
+<section class="band me"><div class="pic fr"><img src="img/psy/fr.webp" width="800" height="1000" loading="lazy" alt="Порожня рамка на стіні, місце для портрета"><span>Тут буде<br>ваш портрет</span></div><blockquote><p>«Слухаю довше, ніж&nbsp;говорю»</p><cite>Ірина Тиха</cite></blockquote></section>
+</div>
+
+<section class="book ask" id="zapys"><div class="bp" aria-hidden="true"><img class="on" data-k="00" src="img/psy/b00.webp" alt="" loading="lazy"><img data-k="01" src="img/psy/b01.webp" alt="" loading="lazy"><img data-k="10" src="img/psy/b10.webp" alt="" loading="lazy"><img data-k="11" src="img/psy/b11.webp" alt="" loading="lazy"></div>
+<form class="card fm" novalidate><h2>Ваша зустріч</h2>
+<fieldset><legend>Хто прийде</legend><div class="seg"><label><input type="radio" name="who" value="0"><span>Індивідуальна консультація</span></label><label><input type="radio" name="who" value="1"><span>Консультація для&nbsp;пари</span></label></div></fieldset>
+<fieldset><legend>Де зручно</legend><div class="seg"><label><input type="radio" name="how" value="0"><span>Зустріч у&nbsp;кабінеті</span></label><label><input type="radio" name="how" value="1"><span>Онлайн-консультація</span></label></div></fieldset>
+<label class="sw"><span>Перша ознайомча зустріч</span><input type="checkbox" id="first" role="switch"><i></i></label>
+<fieldset><legend>Коли <em class="smp">графік для прикладу</em></legend><div class="days" id="days"></div><div class="hrs" id="hrs"></div></fieldset>
+<div class="fl"><label for="name">Як до&nbsp;вас звертатись</label><input id="name" name="name" type="text" autocomplete="name"></div>
+<div class="fl"><label for="tel">Телефон або Telegram</label><input id="tel" name="tel" type="text" autocomplete="tel"></div>
+<p class="sum" aria-live="polite"></p>
+<button class="btn" type="submit">Записатись на&nbsp;консультацію</button>
+<div class="alt"><span>Або просто напишіть чи подзвоніть</span><div><button type="button" class="btn soft" data-soon="Telegram">Telegram</button><button type="button" class="btn soft" data-soon="Viber">Viber</button><button type="button" class="btn soft" data-soon="телефон">Подзвонити</button></div></div>
+</form></section>
+
+<section class="band pre"><h2 class="big">Перед першою зустріччю</h2><ul><li><a href="#pytannia" data-q="0">Я&nbsp;не&nbsp;знаю, з&nbsp;чого почати</a></li><li><a href="#pytannia" data-q="3">Чи залишиться це між нами?</a></li><li><a href="#pytannia" data-q="5">Ми прийдемо вдвох. Ви станете на&nbsp;чийсь бік?</a></li></ul><a class="btn soft" href="#pytannia">Усі питання</a></section>
+</main>
+
+<main id="faq" hidden><section class="fh"><picture><source media="(min-aspect-ratio:1/1)" srcset="img/psy/cupw.webp"><img src="img/psy/cup.webp" alt=""></picture><h1>Питати можна про&nbsp;все</h1></section>
+<section class="band qs" id="qs"></section>
+<section class="band fin"><h2 class="big">Не&nbsp;знайшли свого питання?</h2><p>Напишіть його, коли записуєтесь, або поставте на&nbsp;першій зустрічі.</p><a class="btn" href="#zapys">Записатись на&nbsp;консультацію</a></section></main>
+
+<footer><strong>Ірина Тиха</strong>
+<dl><div><dt>Телефон</dt><dd>додамо ваш номер</dd></div><div><dt>Telegram, Viber</dt><dd>додамо ваші</dd></div><div><dt>Instagram</dt><dd>додамо ваш профіль</dd></div><div><dt>Кабінет</dt><dd>додамо адресу</dd></div><div><dt>Графік</dt><dd>додамо ваші години</dd></div></dl>
+<p>Приклад сайту. Людина, тексти й&nbsp;графік вигадані, запис нікуди не&nbsp;надсилається.</p></footer>
+<div class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/psy.js"></script></body></html>

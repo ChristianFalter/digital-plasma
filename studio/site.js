@@ -31,7 +31,7 @@ function strip(f) {
   let W, tm = 0; const k = m.k, wall = m.css.wall; try { W = f.contentWindow; W.document.body; } catch (_) { return; }
   const put = c => { const o = D.querySelector('.edge.t'); if (!o || o._c === c) return; const e = o.cloneNode(); e._c = c; e.style.backgroundColor = c; o.replaceWith(e); };
   const shot = j => { const im = new Image(); im.onload = () => { try { put(top1(im, im.naturalWidth, im.naturalHeight)); } catch (_) { put(wall); } }; im.onerror = () => put(wall); im.src = IMG('ex-' + k + j); };
-  const look = () => { if (!f.isConnected) return; const q = s => W.document.querySelector(s), at = s => { const b = q(s)?.getBoundingClientRect(); return b && b.top <= 2 && b.bottom > 2; };
+  const look = () => { if (!f.isConnected) return; /* сайт із власною будовою каже колір сам, 0 = сцена ще рухається */ const g = W.edge?.(); if (g === 0) return soon(); if (g) return put(g); const q = s => W.document.querySelector(s), at = s => { const b = q(s)?.getBoundingClientRect(); return b && b.top <= 2 && b.bottom > 2; };
     if (at('.ask')) return shot(2); if (at('.sz')) { const c = W.getComputedStyle(q('.sz')).backgroundColor; return put(/, 0\)$/.test(c) ? wall : c); } if (q('.mt.in9') || !q('.x9') && at('.mt')) return shot(1);
     /* сцену першого екрана читаємо в тому ж кадрі, де вона щойно намальована */
     W.requestAnimationFrame(() => { try { const c = q('.bg canvas'); put(top1(c, c.width, c.height)); } catch (_) { shot(0); } }); };

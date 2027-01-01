@@ -51,7 +51,7 @@ const bare = () => cat() < 0 ? svc() : !exact();
 const N = 6, sec = $('brief'), form = $('bform'), q = $('bq'), nav = $('bnav'), zone = $('bzone'), stage = $('trio'), cnt = $('bcount'), t2 = a => two(a[0], a[1]);
 /* ---------- екран макета ---------- */
 /* екран готового сайту: знімок шаблону, а назва бренду й перша фраза живі. e = міра: 1em телефона = 10, сайт знято на ширині 400 */
-const px = v => (v * .105).toFixed(2) + 'em', H1 = [106, 52.6, 65, 89.6, 92, 75.6, 69.6, 32];
+const px = v => (v * .105).toFixed(2) + 'em', H1 = [106, 52.6, 53.6, 89.6, 92, 75.6, 69.6, 32];
 function shown(i) {
   const m = EX[i], c = m.css, hc = c.hc || c.paper, own = B.own.trim(), pic = j => `background:${c.wall} url(${IMG('ex-' + m.k + j)}) 50%/100% 100%`;
   const hd = (col, sh) => `<b class="exn" style="color:${col};font-size:${px(20 * (c.fsl || 1))}"><svg viewBox="0 0 24 24" fill="currentColor">${m.mark}</svg><span>${esc(m.name)}</span></b>`;

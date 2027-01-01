@@ -22,7 +22,7 @@ const CARDS = [0, 1, 3, 2, 6, 10, 11, 4, 5, 7, 8, 9]; /* спершу справ
 const JOBS = [
   { uk: 'барбершоп', en: 'barbershop', t: 0, cat: 5, own: true },
   { uk: 'психолог', en: 'therapist', t: 2, cat: 5, own: true },
-  { uk: 'для дому', en: 'for home', t: 1, cat: 4, own: true },
+  { uk: 'вироби з глини', en: 'pottery', t: 1, cat: 4, own: true },
   { uk: 'ресторан', en: 'restaurant', t: 3, cat: 6, own: true },
   { uk: 'салон краси', en: 'beauty salon', t: 0, cat: 5, own: false, pic: 'salon', wall: '#EE9FB0', ink: true },
   { uk: 'послуги', en: 'services', t: 2, cat: 5, own: false, pic: 'serv', wall: '#0E6A72' },
@@ -38,7 +38,7 @@ const SVC = 5, SV = [['клінінг', 'cleaning'], ['юрист', 'lawyer'], [
 /* слова людини про справу. саме слово «послуги» чи одна літера не відповідь */
 const word = () => { const s = B.own.trim(), l = s.replace(/[^\p{L}]+/gu, ' ').trim(); return l.replace(/ /g, '').length < 2 || /^((різні|інші|усі|всі|мої|наші|будь які|other|various|all|my|our) )?(послуг[аиу]|сервіси?|services?)$/i.test(l) ? '' : s; };
 const job = () => svc() && word() ? undefined : JOBS[B.job], what = () => B.job < 0 || svc() ? -1 : JOBS[B.job].cat;
-/* cat: 0 одяг, 1 косметика, 2 їжа, 3 прикраси, 4 для дому, 5 послуги, 6 ресторан, 7 ремонт, 8 кав'ярня, 9 = своїми словами й ні на що з цього не схоже */
+/* cat: 0 одяг, 1 косметика, 2 їжа, 3 прикраси, 4 вироби з глини, 5 послуги, 6 ресторан, 7 ремонт, 8 кав'ярня, 9 = своїми словами й ні на що з цього не схоже */
 const WEAR = { test: s => /одяг|футбол(к|ок)|худі|світшот|сукн|плать|куртк|пальт|плащ|дощовик|білизн|джинс|clothes|clothing|apparel|fashion|t-?shirt|hoodie|dress|jacket/i.test(s) && !/ремонт|хімчист|прокат|оренд|пошит|ательє|постільн|repair|rental|tailor|dry.?clean/i.test(s) }, CUP = /кав.?ярн|кофейн|еспресо|(^|\s)кав[аиуі](?=$|[\s,.])|обсмаж|coffee|espresso/i, EAT = /ресторан|кафе|піцер|суші|бістро|бургер|пекарн|їдальн|кейтерин|restaurant|caf[eé]|pizz|sushi|bistro|burger|bakery|catering/i, FIX = { test: s => /ремонт|оздоблен|будівниц|дизайн.{0,3}інтер|плиточн|маляр|renovat|refurbish|interior/i.test(s) && !/авто|машин|телефон|ноутбук|технік|взутт|годинник|одяг|велосип|car\b|phone|laptop|shoe|bike/i.test(s) }, cat = () => B.what >= 0 ? B.what : word() ? (WEAR.test(B.own) ? 0 : CUP.test(B.own) ? 8 : EAT.test(B.own) ? 6 : FIX.test(B.own) ? 7 : 9) : -1;
 /* готові сайти з templates/: ex/meta.js має їхні назви, слова й кольори, img/ex-* їхні екрани. порядок: 0 барбершоп, 1 глек, 2 психолог, 3 ресторан, 4 ремонт, 5 кав’ярня, 6 одяг */
 const EX = window.EXM, KIND = ['барбершоп', 'магазин кераміки', 'психолог', 'ресторан', 'ремонт квартир', 'кав’ярня', 'магазин одягу'];

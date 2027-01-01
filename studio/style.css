@@ -538,7 +538,7 @@ html.nos{scrollbar-gutter:stable}
 @supports(corner-shape:superellipse(2)){#bq .cats~.line{corner-shape:superellipse(2);border-radius:44px}}}
 /* крок 5: та сама «створити сайт», на телефоні на всю ширину внизу екрана */
 #go5{margin-top:20px;background:var(--sw);color:var(--sf)}
-@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#go5{justify-self:stretch}#f-world,#f-born{--lift:96px}}
+@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#go5{display:none}#f-born{--lift:96px}:is(#f-how,#f-frame,#f-look,#f-serv,#f-world){--lift:calc(var(--bot) + var(--up,0px))}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){#go5{margin-top:24px}}
 /* кнопка бота на екрані подяки: та сама головна кнопка, що й «далі» */
 #bq .tgo{pointer-events:auto;display:flex;align-items:center;justify-content:center;height:56px;padding:0 32px;border-radius:999px;background:var(--in);color:var(--pa);font-size:17px;font-weight:600;letter-spacing:-.012em;text-decoration:none;transition:transform .25s var(--ease)}#bq .tgo:active{transform:scale(.97)}

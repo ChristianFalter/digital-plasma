@@ -195,6 +195,7 @@ function fitSet(P, u = U) {
 /* великі слова сцен. на телефоні все стоїть на одній осі, на комп'ютері слово й телефон поруч */
 const fitHero = b => WIDE.matches ? fit(b, VW * .54, VH - (228 + 80), 440) : fit(b, VW - 48, Math.min(VW * .4, VH * .19), 200);
 function fitWords() {
+  squeeze.up();
   document.querySelector('#b-works .big').dataset.n = t('w4'); /* два слова стають у два рядки */
   const w = WIDE.matches, set = (id, k, v) => { for (const e of [$('b-' + id), $('f-' + id)]) v === null ? e.style.removeProperty(k) : e.style.setProperty(k, v + 'px'); }, word = id => document.querySelector(`#b-${id} .big`);
   /* описи кроків однакової висоти, тож назва, опис і номери стоять на одному місці в усіх кроках */
@@ -364,6 +365,15 @@ const topIn = (e, p) => { let y = 0; while (e && e !== p) { y += e.offsetTop; e 
 const zoneOf = (id, big, f, over) => { const q = topIn($('f-' + id).querySelector('.ask,.line,.step,.work,.say') || $('f-' + id), $(PART2.includes(id) ? 'pin2' : 'pin')) - 14, y0 = big ? big.offsetTop + big.offsetHeight * over : 72; return { y0, q, s: cl((q - y0) / (BH * U * f), .3, 1), y: (y0 + q) / 2 / VH - .5 }; };
 const heroZone = b => WIDE.matches ? null : zoneOf('hero', b, 1.03, 1.1);
 const setHero = z => { if (z) K.hero.m.forEach(k => { k[2] = z.s; k[1] = z.y; }); };
+/* крок 5 на телефоні: «створити сайт» (та сама #dock) прибита до низу видимого екрана, а підпис і номери стоять там само, де в кроках 1–4.
+   зі згорнутою панеллю Safari під номерами досить місця. коли панель розгорнута, місця немає: тоді підпис, номери й телефон плавно піднімаються рівно над кнопкою (t = 1) і вертаються, щойно панель сховалась */
+const squeeze = { t: 0, need: 0, low: 0, z: null,
+  /* браузер без рухомої панелі (застосунки, Android): місця не буде ніколи, тож усі п'ять кроків одразу стоять вище, на одному рівні */
+  up() { root.style.removeProperty('--up'); if (WIDE.matches || root.classList.contains('tgon')) return; const grow = root.style.getPropertyValue('--vh') ? Math.max(60, topH - lowH) : Math.max(0, XD - 64), bot = parseFloat(getComputedStyle($('f-serv')).paddingBottom) || 32, u = 72 + this.pad() - bot - grow; if (u > 0) root.style.setProperty('--up', Math.round(u) + 'px'); },
+  pad: () => parseFloat(getComputedStyle(DOCK).bottom) || 16,
+  fit() { const o = $('f-world').querySelector('ol'); this.low = topIn(o, PIN) + o.offsetHeight + 72 + (root.classList.contains('tgon') ? 32 : this.pad()); this.need = Math.max(0, this.low - VH); const k = K.world.m[0], q = [k[2], k[1]], h = BH * U * k[2], n = Math.max(.3, k[2] - this.need / (BH * U * 1.04)); this.z = [q, [n, k[1] + (-h + BH * U * n) / 2 / VH]]; this.pose(); },
+  pose() { const t = this.t, [a, b] = this.z; K.world.m.forEach(k => { k[2] = a[0] + (b[0] - a[0]) * t; k[1] = a[1] + (b[1] - a[1]) * t; }); $('f-world').querySelector('.step').style.transform = t && this.need ? `translate3d(0,${(-this.need * t).toFixed(1)}px,0)` : ''; },
+  tick(dt) { if (WIDE.matches || !this.z) return false; const w = this.need ? cl((this.low - innerHeight) / this.need) : 0; if (w === this.t) return false; this.t = calm.matches || Math.abs(w - this.t) < .004 ? w : this.t + (w - this.t) * (1 - Math.exp(-dt * 10)); this.pose(); build(); return this.t !== w; } };
 /* розкладка читається лише тут: на старті, після зміни розміру чи мови */
 /* де стоять слова кожної сцени: коло має накрити цей прямокутник, перш ніж слова зміняться */
 function blocks() { for (const P of [P1, P2]) for (const c of P.SC) { const p = P === P1 ? PIN : PIN2, l = [c.fr?.querySelector('.ask,.step,.work,.say'), c.w?.classList.contains('big') ? c.w : null].filter(Boolean); c.q = c.fr && l.map(e => { let x = 0; for (let n = e; n && n !== p; n = n.offsetParent) x += n.offsetLeft; const y = topIn(e, p); return [x, y, x + e.offsetWidth, y + e.offsetHeight]; }).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]); } }
@@ -377,8 +387,8 @@ function measure() {
   lampR = { x: (ox + (ix + iw / 2) * k) / VW - .5, y: (oy + (iy + ih / 2) * k) / VH - .5, sx: iw * k / (PW * U), h: ih / iw * PW };
   if (!w) { /* телефон: сайт стає рівно між словом і текстом */
     setHero(heroZone(HERO));
-    for (const [id, f, o] of [['how', 1.06, 1.04], ['frame', 1.16, .96], ['look', 1.16, .96], ['serv', 1.04, 1.07], ['world', 1.04, 1.02], ['works', 1.04, .82]]) { const z = zoneOf(id, id === 'world' ? { offsetTop: HERO.offsetTop, offsetHeight: VW * .3 } : document.querySelector(`#b-${id} .big`), f, o); W1(id).forEach(k => { k[2] = z.s; k[1] = z.y; }); }
-    const z = zoneOf('lamp', null, 1.05); for (const i of [0, 3]) { W1('lamp')[i][2] = z.s; W1('lamp')[i][1] = z.y; }
+    for (const [id, f, o] of [['how', 1.04, .86], ['frame', 1.04, .8], ['look', 1.05, .8], ['serv', 1.04, .8], ['world', 1.04, 1], ['works', 1.04, .82]]) { const z = zoneOf(id, id === 'world' ? { offsetTop: 72, offsetHeight: 28 } : document.querySelector(`#b-${id} .big`), f, o); W1(id).forEach(k => { k[2] = z.s; k[1] = z.y; }); }
+    squeeze.fit(); const z = zoneOf('lamp', null, 1.05); for (const i of [0, 3]) { W1('lamp')[i][2] = z.s; W1('lamp')[i][1] = z.y; }
     const b = zoneOf('born', document.querySelector('#b-born .big'), 1.0, 1.02); W1('born').forEach(k => { k[2] = b.s * .94; k[1] = b.y + .01; });
     const mh = (b.q - b.y0) / .86; Object.assign(man.style, { height: mh + 'px', bottom: XD + VH - b.y0 - mh + 'px', left: VW * .4 - mh * .275 + 'px' });
   } else { const mh = Math.min(VH * .92, VW * .66); Object.assign(man.style, { height: mh + 'px', bottom: '-2px', left: VW * .645 - mh * .275 + 'px' }); }
@@ -437,7 +447,7 @@ void main(){vec3 p;float k=C.w;if(k<.5)p=vec3(a.x*1.1,a.y*.72,a.x*a.x*.42);else 
     const w = WIDE.matches, d = Math.min(devicePixelRatio || 1, 2), p = PALS[A.pal], H = VH + XD; c.width = Math.round(VW * d); c.height = Math.round(H * d);
     const C = ['#FFC928', '#FF5A1F', '#E0338A', '#2F6BFF', '#17A673'].filter(x => far(x, p.field) > 120), s = $('f-world').querySelector('.step'), q = [s.querySelector('h3'), s.querySelector('ol')], k = K.world[w ? 'd' : 'm'][0], ph = BH * U * k[2], x0 = w ? k[0] * VW : 0, y0 = k[1] * VH;
     let sx = 0; for (let n = q[0]; n && n !== PIN; n = n.offsetParent) sx += n.offsetLeft; const pw = Math.max(...q.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; })), mid = w ? sx + pw / 2 : VW / 2, ty = topIn(q[0], PIN), tb = topIn(q[1], PIN) + q[1].offsetHeight;
-    L = { d, C, ink: p.word, H, u: w ? Math.min(VH / 840, VW / 1434) * 1.15 : Math.max(.8, VW / 420), x: x0, y: y0 - ph * .3, up: y0 + VH / 2 - ph / 2, ph, half: BW * U * k[2] / 2, N: w ? [170, 80] : [96, 46], T: [mid - VW / 2, pw / 2 + 14, ty - VH / 2 - 10, tb - VH / 2 + 10], at: new Map() };
+    L = { d, C, ink: p.word, H, u: w ? Math.min(VH / 840, VW / 1434) * 1.15 : Math.max(.8, VW / 420), x: x0, y: y0 - ph * .3, up: y0 + VH / 2 - ph / 2, ph, half: BW * U * k[2] / 2, N: w ? [170, 80] : [96, 46], T: [mid - VW / 2, pw / 2 + 14, ty - VH / 2 - 10 - (w ? 0 : squeeze.need), tb - VH / 2 + 10], at: new Map() };
   }
   /* залп k. кольори й шлях кожного папірця рахуються з його номера */
   function volley(k) {
@@ -544,11 +554,11 @@ function frame(now) {
   if (flood) { flood.p += dt / .8; const e = cl(flood.p); flood.k = 1 - (1 - e) ** 3; if (e >= 1) flood = null; }
   const ray = Math.round(115 + tx0 * 40 + ty0 * 18 + (drag % 360) * .4); if (ray !== lastRay) { lastRay = ray; rays.forEach(x => x.style.setProperty('--ray', ray + 'deg')); }
   const y = SY, a = y < at.plus.a + 40 || (y > at.how.a - VH - 40 && y < at.works.a + 40), pl = y > at.plus.a - VH - 40 && y < at.brief.a + 40, br = y > at.brief.a - VH - 40 && y < at.brief.a + at.brief.h + 40, b = y > at.works.a - VH - 40 && y < at.bye.a + 40;
-  if (a) brand(now, dt); if (b) works(now); const pm = PILE.tick(pl, dt), hid = y > at.plus.a + 60 && y < at.how.a - VH - 60; if (PIN._h !== hid) { PIN._h = hid; PIN.classList.toggle('covered', hid); }
+  const sq = squeeze.tick(dt); if (a) brand(now, dt); if (b) works(now); const pm = PILE.tick(pl, dt), hid = y > at.plus.a + 60 && y < at.how.a - VH - 60; if (PIN._h !== hid) { PIN._h = hid; PIN.classList.toggle('covered', hid); }
   nail(PIN, y > at.plus.a + 80 && y < at.world.b - 160); nail(PIN2, y > at.works.a + 60 && y < at.bye.a - VH - 160); nail(PP, y > PILE.first() + 30 && y < at.brief.a - VH - 110); /* сцену під картками й брифом не видно, тож вона не займає відеокарту */
   BR.show(br); if (y > at.brief.a - VH * .45 && y < at.brief.a + VH * .5) BR.hello(); const bm = br && BR.tick(now, dt, tx0, ty0);
   theme();
-  const moving = bm || pm || FEST.busy || S !== goal || held || drag || dv || spinT || swap || flood || intro < 1 || lift || tx0 !== px || ty0 !== py;
+  const moving = sq || bm || pm || FEST.busy || S !== goal || held || drag || dv || spinT || swap || flood || intro < 1 || lift || tx0 !== px || ty0 !== py;
   if (lateDue && !moving) late();
   /* коли нічого не рухається, на телефоні не малюється нічого. на комп'ютері телефон ледь дихає */
   if (moving || (!touch && !calm.matches && (a || b || br) && !document.hidden)) raf = requestAnimationFrame(frame);
@@ -613,12 +623,12 @@ const pic0 = n => { const m = new Image(); m.fetchPriority = 'low'; m.src = IMG(
 /* лого одне на всю сторінку й висить на місці; змінюється лише його колір, коли під ним проходить межа поля */
 const HOME = document.querySelector('.home');
 function logo() { const y = SY + 38, p = PALS[A.pal], id = y >= at.bye.a ? 'bye' : y >= at.works.a ? P2.hd : y >= at.how.a + XD || y < at.plus.a ? P1.hd : y >= at.brief.a ? 'brief' : PILE.under(SY - at.brief.a + VH) > 0 ? 'brief' : 'plus', c = { bye: '#E6EBF0', brief: '#0E0805', works: '#0E0805', lamp: '#fff', born: '#fff', how: p.lt, look: p.lt, serv: p.lt, plus: p.lt }[id] || p.word; const cs = id === 'lamp' || id === 'born'; if (HOME._s !== cs) { HOME._s = cs; HOME.classList.toggle('case', cs); } if (!cs && HOME._c !== c) HOME.style.color = HOME._c = c; const aw = id === 'brief' && y < at.how.a && SY > at.brief.a + 14 && SY < at.how.a - 60 || y >= at.plus.a && y < at.brief.a && PILE.past(SY - at.brief.a + VH); if (HOME._a !== aw) { HOME._a = aw; HOME.classList.toggle('away', aw); } }
-/* «створити сайт» на телефоні завжди внизу екрана: на першому екрані й на перевагах. далі ховається, бо в брифі, на останньому кроці й у роботах є свої кнопки.
+/* «створити сайт» на телефоні завжди внизу екрана: на першому екрані й на перевагах. далі ховається, бо в брифі й у роботах є свої кнопки, і знову стає на своє місце на останньому кроці «як це працює».
    на картці кнопка бере колір її тексту, а напис колір самої картки, тож видно її всюди */
 const DOCK = $('dock'), PKS = {}; all('.pl').forEach(e => { PKS[e.style.getPropertyValue('--pc').trim()] = e.style.getPropertyValue('--pk').trim(); });
 function dock() {
-  const h = innerHeight, v = h - 44, on = !WIDE.matches && at.brief && at.brief.a - SY > h + 40; if (DOCK._on !== on) { DOCK._on = on; DOCK.classList.toggle('on', !!on); } if (!on) return;
-  const c = SY + v < at.plus.a ? '' : under(SY + v, v), p = PALS[A.pal], ink = c && (PKS[c] || p.lt); if (DOCK._c === c + ink) return; DOCK._c = c + ink; DOCK.style.background = ink; DOCK.style.color = c;
+  const h = innerHeight, v = h - 44, five = at.world && P1.SC[P1.tx].id === 'world' && SY > at.how.a && SY < at.world.b + 24, on = !WIDE.matches && at.brief && (five || at.brief.a - SY > h + 40); if (DOCK._on !== on) { DOCK._on = on; DOCK.classList.toggle('on', !!on); } if (!on) return;
+  const p = PALS[A.pal], c = five ? p.field : SY + v < at.plus.a ? '' : under(SY + v, v), ink = five ? p.word : c && (PKS[c] || p.lt); if (DOCK._c === c + ink) return; DOCK._c = c + ink; DOCK.style.background = ink; DOCK.style.color = c;
 }
 /* колір рядка стану = поле сцени, що зараз угорі */
 /* смуги Safari на iPhone. theme-color він уже не читає: колір бере з найближчого до краю fixed-елемента завширшки з екран,
@@ -766,7 +776,7 @@ const AD = window.makeAdmin?.({ UK, EN, PALS, O, SHA, edit: BR.edit, pic: k => I
   show: (id, i) => { stop(); if (id === 'brief') { goTo(at.brief.a + 1); BR.peek(i); return; } if (id === 'sh' || id === 'pal') { goTo(0); picked.pal = true; change({ pal: i }, { fade: true }); return; } if (id === 'bye') { goTo(at.bye.a); return; } goTo(id === 'hero' ? 0 : at[id].a + VH * (id === 'lamp' ? .5 : id === 'born' ? .4 : .08)); } });
 function boot(d) {
   if (d && typeof d.pal === 'number') { Object.assign(A, { name: '' /* назву бренду ніде не питаємо, тож і збережену колись не показуємо */, type: d.type === 1 ? 1 : 0, pal: d.pal | 0 }); picked = { ...d.picked }; if (d.L === 'en') L = 'en'; BR.load(d.brief); }
-  outfit(); room(); setLang(L); setTee(0, 1); AD?.boot(); w0 = (root.clientWidth - AW); h0 = VH; S = scrollY; addEventListener('resize', onSize); if (window.visualViewport) visualViewport.addEventListener('resize', onSize);
+  outfit(); room(); setLang(L); setTee(0, 1); AD?.boot(); w0 = (root.clientWidth - AW); h0 = VH; S = scrollY; addEventListener('resize', onSize); addEventListener('resize', () => wake()); if (window.visualViewport) visualViewport.addEventListener('resize', onSize);
   ['pageshow', 'visibilitychange', 'focusout', 'scrollend'].forEach(n => document.addEventListener(n, () => setTimeout(onSize, 600))); addEventListener('pageshow', onSize); [300, 1200, 3000].forEach(t => setTimeout(onSize, t));
   /* шрифти не тримають першого екрана: він стоїть на системному, а решта підлаштується, коли вони прийдуть */
   const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Oswald:wght@700&family=Playfair+Display:wght@500&display=swap' });

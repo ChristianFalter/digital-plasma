@@ -9,6 +9,7 @@ import sys,json,os,re
 if len(sys.argv)!=3 or not re.fullmatch(r'[\w.-]{6,40}',sys.argv[2]): sys.exit('Треба два аргументи: файл карти і версія artifact, напр. 1798172215-e541')
 src,ver=sys.argv[1:]; out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'design-system')
 s=open(src,encoding='utf-8').read()
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import site_tokens
 def sub(a,b,n=1):
     global s
     if s.count(a)!=n: sys.exit('Не знайдено (або не стільки разів) у карті: '+a[:80])
@@ -23,7 +24,7 @@ t0=s.index('<title>'); t1=s.index('</title>')+8
 s=s[:t0]+'''<title>Design system</title>
 <!-- Файл збирає design-system-update.py з карти потоків. Руками не правити: наступне оновлення перезапише. -->
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="'''+site_tokens.value('--screen-background','design-system')+'''">
 <link rel="icon" href="/icon.svg?v=4" type="image/svg+xml">
 <link rel="alternate icon" href="/favicon.ico?v=4" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">'''+s[t1:]
@@ -57,7 +58,12 @@ for sel,v,name in [('.dlm', '16px', '--squircle'), ('.dlm button', '10px', '--sq
 sub('pad=mob?16:32;','pad=24;')
 # карта зсуває вміст ліворуч, щоб останній заголовок стояв по центру: лівий край колонок не ближче 24
 sub('{const v=Math.min(1,ctScaleOf(m,c.k)*c.k);c.tx-=Math.max(0,h.x*c.k+ctAll(h)*v-Math.max(...m.nodes.map(n=>n.x+n.w))*c.k)/2}','{const v=Math.min(1,ctScaleOf(m,c.k)*c.k),x0=Math.min(...m.nodes.map(n=>n.x))*c.k+c.tx;c.tx-=Math.min(Math.max(0,x0-24),Math.max(0,h.x*c.k+ctAll(h)*v-Math.max(...m.nodes.map(n=>n.x+n.w))*c.k)/2)}')
-sub("document.body.classList.toggle('day',theme==='day');","document.body.classList.toggle('day',theme==='day');document.querySelector('meta[name=theme-color]').content=theme==='day'?'#F4F4F6':'#05070d';")
+sub("document.body.classList.toggle('day',theme==='day');","document.body.classList.toggle('day',theme==='day');document.querySelector('meta[name=theme-color]').content=theme==='day'?'#F4F4F6':TH.night.bg;")
+# тло нічної теми зі спільного /tokens.css: у стилях, на полотні й у смузі браузера
+s=site_tokens.section(s,'design-system','карта')
+sub(':root{--bg:#05070d;',':root{--bg:var(--screen-background);')
+sub("night:{bg:'#05070d',","night:{bg:getComputedStyle(document.documentElement).getPropertyValue('--screen-background').trim(),")
+i=s.index('<style>'); s=s[:i]+site_tokens.link()+'\n'+s[i:]
 # прев'ю лише для переглянутих картинок
 i=s.index('const SZ=')+9; j=s.index(';\nconst VARS=',i); SZ=json.loads(s[i:j])
 has=lambda k:all(os.path.exists(os.path.join(out,'img',k.replace(':','-')+x+'.webp')) for x in('-d','-n'))

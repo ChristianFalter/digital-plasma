@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="plasma">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,8 +10,9 @@
 <meta name="claude:search" content="A configurator for an animated WebGL wave gradient with iridescent plasma rings, edge glow and particles. Pick a preset, tune colours and sliders on a live preview, then copy a dependency-free web component and embed snippet for a website. Similar to After Effects wave gradient plugins and mesh gradient generators.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css?v=a695fc4f">
 <style>
-:root{color-scheme:dark;--bg:#0c0c10;--panel:#15151b;--line:#26262f;--ink:#f1f0f5;--mute:#9a98a8;--acc:#ffffff;
+:root{color-scheme:dark;--bg:var(--screen-background);--panel:#15151b;--line:#26262f;--ink:#f1f0f5;--mute:#9a98a8;--acc:#ffffff;
 /* Screen/inset-x: одна лінія для хедера (/header.js), назви, вкладок і країв карток */
 --screen-inset-x:24px;--body-gap:12px;--site-header-width:1240px;
 /* Card: внутрішній відступ карток */
@@ -160,16 +161,16 @@ digital-plasma[data-shape=tall]{max-width:330px;aspect-ratio:9/16;border-radius:
 @media(min-width:900px){.sgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
 .fmts{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 /* Cell — iOS System 2.0 (Style=Standalone, Night): Card style/background Filled, border 0.5, Radius/card 24, Inset 10/16, gap 10; Leading 40; Trailing Radio 24 */
-.fm{display:flex;gap:10px;align-items:center;min-height:64px;padding:10px 16px;background:#14191e;border:.5px solid #282d32;border-radius:calc(24px*var(--squircle-row-grow,1));corner-shape:var(--squircle-row,round);cursor:pointer;text-align:left;color:#e6ebf0;font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;transition:border-color .2s}
+.fm{display:flex;gap:10px;align-items:center;min-height:64px;padding:10px 16px;background:#14191e;border:.5px solid #282d32;border-radius:calc(24px*var(--squircle-row-grow,1));corner-shape:var(--squircle-row,round);cursor:pointer;text-align:left;color:var(--content-primary);font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;transition:border-color .2s}
 .fm:hover{border-color:#3a4047}
 .fm .ld{flex:none;width:40px;height:40px;border-radius:50%;background:#1e2328;border:.5px solid rgba(255,255,255,.1);display:grid;place-items:center}
 .fm .ld i{display:block;border:1.5px solid #e6ebf0;border-radius:3px}
 .fm .tx{flex:1;min-width:0;display:grid}
-.fm .tx b{font-weight:400;font-size:16px;line-height:24px;color:#e6ebf0}
-.fm .tx small{font-size:14px;line-height:20px;color:#a0a5aa}
+.fm .tx b{font-weight:400;font-size:16px;line-height:24px;color:var(--content-primary)}
+.fm .tx small{font-size:14px;line-height:20px;color:var(--content-secondary)}
 .fm .rd{flex:none;width:24px;height:24px;margin:4px;border-radius:50%;border:1.5px solid #787d82;display:grid;place-items:center;transition:background .2s,border-color .2s}
 .fm .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:#000;transform:scale(0);transition:transform .2s}
-.fm[aria-pressed=true] .rd{background:#e6ebf0;border-color:#e6ebf0}
+.fm[aria-pressed=true] .rd{background:#e6ebf0;border-color:var(--content-primary)}
 .fm[aria-pressed=true] .rd::after{transform:scale(1)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}

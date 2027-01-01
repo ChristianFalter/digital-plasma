@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" data-section="vohnyk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -21,11 +21,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css?v=a695fc4f">
 <style>
 /* Відступи й ролі з iOS System 2.0: Screen, Body, Card, Cell. Вигляд: тепле світіння Vohnyk */
 :root{--screen-inset-x:24px;--screen-inset-bottom:32px;--body-gap:12px;--body-inset-y:16px;
 --card-inset-x:16px;--card-inset-y:16px;--cell-gap:10px;
---screen-background:#0e0805;--content-primary:#E6EBF0;--content-secondary:#C3BBB1;--accent:#E8A91E;
 --card-background:rgba(20,11,6,.5);--card-border:inset 0 0 0 .5px rgba(255,255,255,.16);--card-radius:24px;
 --light:#ffedc9;--on-light:#1A0F04;--on-light-2:#5a4023;
 --top:calc(72px + env(safe-area-inset-top,0px))}
@@ -36,7 +36,7 @@ h1,h2,p{margin:0}
 :focus-visible{outline:2px solid #00C8FA;outline-offset:2px}
 
 /* сцена під текстом */
-#stage{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;overflow:hidden;background:radial-gradient(60% 40% at 50% 78%,#2a180b,#0e0805 70%)}
+#stage{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;overflow:hidden;background:radial-gradient(60% 40% at 50% 78%,#2a180b,var(--screen-background) 70%)}
 #stage>*{position:absolute;inset:0}
 #gl{width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
 #gl.on{opacity:1}
@@ -196,7 +196,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--on-l
 
 <script src="story.js?v=3"></script>
 <script src="scene.js?v=2"></script>
-<script src="film.js?v=2"></script>
+<script src="film.js?v=3"></script>
 <script src="three-0.128.0.min.js" async onload="vohnykStart()" onerror="vohnykFlat()"></script>
 <script src="/site.js" defer></script>
 </body>

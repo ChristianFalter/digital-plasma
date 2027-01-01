@@ -3,7 +3,7 @@
   const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
   const root = document.documentElement, secs = $$('main section'), story = VOHNYK_STORY;
   const heads = secs.map(s => s.querySelector('.lit')), texts = secs.map(s => s.querySelector('.txt'));
-  const cv = $('#gl'), macros = $$('.macro'), flood = $('.flood'), fill = $('.bar i'), theme = $('meta[name=theme-color]');
+  const cv = $('#gl'), macros = $$('.macro'), flood = $('.flood'), fill = $('.bar i'), theme = $('meta[name=theme-color]'), ground = theme.content;
   const f0 = $('#f0'), f1 = $('#f1'), lvl = $('#lvl'), out = $('#out'), ctl = $('.ctl');
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), WIDE = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)');
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -58,7 +58,7 @@
       if (o > .002 && !calm.matches) m.firstElementChild.style.transform = 'scale(' + (1.22 - .2 * cl((S - a + VH) / (b - a + 2 * VH))).toFixed(4) + ')'; });
     /* світло заливає екран */
     const e = story.length - 1, fl = ss(from(e) - VH * .85, from(e) - VH * .3, S); flood.style.opacity = fl;
-    const lp = fl > .6; if (lp !== lightPage){ lightPage = lp; root.classList.toggle('lit-page', lp); theme.content = lp ? '#ffe0a8' : '#0e0805'; root.style.background = lp ? '#ffd591' : ''; }
+    const lp = fl > .6; if (lp !== lightPage){ lightPage = lp; root.classList.toggle('lit-page', lp); theme.content = lp ? '#ffe0a8' : ground; root.style.background = lp ? '#ffd591' : ''; }
     fill.style.transform = 'scaleY(' + cl(S / from(e)).toFixed(4) + ')';
     const st = { cam: v.slice(0, 3), look: v.slice(3, 6), fov: v[6], tube: cl(v[7]), pan: cl(v[8]), tree: cl(v[9]), shift: v[10] };
     if (film && cover < .995 && fl < .995){

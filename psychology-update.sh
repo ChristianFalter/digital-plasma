@@ -8,6 +8,7 @@ src=$(cd "$1" && pwd)
 cd "$(dirname "$0")"
 python3 - "$src" <<'P'
 import hashlib, html, os, re, sys
+sys.path.insert(0, os.getcwd()); import site_tokens
 evo = sys.argv[1]; root = os.path.dirname(evo)
 # папка з файлами -> адреса на сайті
 MAPS = {'freud': 'freud', 'jung': 'jung', 'perls': 'perls', 'rogers': 'rogers', 'beck': 'beck', 'mcwilliams': 'psychodiagnostics'}
@@ -64,6 +65,7 @@ def page(src, out, scripts, first):
     s, n = re.subn(r'<site-header[^>]*>', '<site-header section="psychology">', s)
     if n != 1: raise SystemExit(f'{where}: немає тега site-header для назви розділу')
     if 'corner-shape:var(--squircle' not in s: raise SystemExit(f'{where}: у вихідній карті немає squircle, спершу запустити squircle-map.py (README.md, «Squircle»)')
+    s = site_tokens.psychology(s, where)  # кольори зі спільного /tokens.css
     cover = open(f'{src}/thumb.png', 'rb').read()
     s = once(s, '</title>\n', '</title>\n' + card(src, out, s, cover, where), where + ', картка посилання')
     s = once(s, '<title>', icon + '<title>', where + ', іконка')

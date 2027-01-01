@@ -1,0 +1,18 @@
+/* Кольори alcorithm.co. Єдине місце, де вони задані: сторінки беруть звідси змінні за роллю і своїх значень не пишуть.
+   Підключено першим стилем на кожній сторінці. Після правки: python3 -I site_tokens.py (theme-color, тло шейдера й ?v= на всіх сторінках).
+   Прозорий відтінок: color-mix(in srgb,var(--screen-background) 60%,transparent). Правила й винятки: README.md, «Кольори». */
+:root{
+--screen-background:#0e0805; /* тло сторінки */
+--screen-glow:#3a2312;       /* світіння вгорі сторінки */
+--content-primary:#e6ebf0;   /* основний текст, іконки, світла кнопка */
+--content-secondary:#a0a5aa; /* другорядний текст */
+--content-on-light:#0e0805;  /* текст на світлій кнопці */
+--accent:#e8a91e;            /* бурштин */
+}
+/* Розділи, що зараз мають своє значення (<html data-section="…">). Прибрати рядок = розділ переходить на спільний колір */
+:root[data-section=menu]{--screen-background:#050100}          /* /, /products/, /tools/ */
+:root[data-section=plasma]{--screen-background:#0c0c10}        /* /design/ */
+:root[data-section=sound]{--screen-background:#050506}         /* /sound/, темна тема */
+:root[data-section=design-system]{--screen-background:#05070d} /* /design-system/, нічна тема */
+:root[data-section=vohnyk]{--content-secondary:#c3bbb1}        /* /vohnyk/ */
+:root[data-section=orders]{--screen-glow:#4a2a12}              /* /orders/ */

@@ -5,7 +5,7 @@
   --left: max(var(--screen-inset-x), env(safe-area-inset-left, 0px)); --right: max(var(--screen-inset-x), env(safe-area-inset-right, 0px));
   --cell-inset-x: 16px; --cell-gap: 10px;
 }
-:root.dark { color-scheme: dark; --bg: #050506; --content-primary: #f6f6f8; --ink-2: #a2a5ad; --fill: #1c1c20; --line: #44464d; --on: #050506; }
+:root.dark { color-scheme: dark; --bg: var(--screen-background); --content-primary: #f6f6f8; --ink-2: #a2a5ad; --fill: #1c1c20; --line: #44464d; --on: var(--screen-background); }
 * { box-sizing: border-box; min-width: 0; margin: 0; }
 html, body { height: 100%; overflow: hidden; }
 body { background: var(--bg); color: var(--ink); font: 400 15px/20px Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }

@@ -729,14 +729,19 @@ function redo(lang) {
 /* блоки стоять за 100svh. Safari на iPhone інколи віддає замість нього висоту всього екрана (30.12.2026, його знімки: блок 912 за видимих 746), і низ блока ховається під панель.
    svh не може бути більшим за видиме вікно: якщо більший, беремо справжню висоту. найменшу з бачених, щоб сцена не стрибала разом із панеллю Safari */
 const vhProbe = document.createElement('i'); vhProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:var(--svh);visibility:hidden;pointer-events:none'; document.body.append(vhProbe);
-let lowW = 0, lowH = 1e5; const typing = () => !!document.activeElement?.matches?.('input:not([type=radio]):not([type=checkbox]):not([type=range]),textarea');
+let lowW = 0, lowH = 1e5, topH = 0, kbT = -1e9; const typing = () => !!document.activeElement?.matches?.('input:not([type=radio]):not([type=checkbox]):not([type=range]),textarea');
 function trueVH() {
-  const css = vhProbe.offsetHeight, v = visualViewport, w = innerWidth; if (typing() || v && Math.abs(v.scale - 1) > .01) return; if (w !== lowW) { lowW = w; lowH = 1e5; }
-  const see = Math.floor(Math.min(innerHeight, v ? v.height : 1e5)); if (see > 200) lowH = Math.min(lowH, see);
+  const css = vhProbe.offsetHeight, v = visualViewport, w = innerWidth; if (typing() || v && Math.abs(v.scale - 1) > .01) return; if (w !== lowW) { lowW = w; lowH = 1e5; topH = 0; }
+  const see = Math.floor(Math.min(innerHeight, v ? v.height : 1e5)); if (see > 200) {
+    /* клавіатура теж зменшує видиме вікно, але це не висота екрана: вона ще з'їжджає після поля, а поле буває й у чужому сайті всередині сторінки (iframe).
+       тож 3 с після поля меншого не записуємо, а меншого за найбільше на понад 200 не записуємо ніколи: смуги Safari стільки не займають */
+    topH = Math.max(topH, see); if (lowH < topH - 200) lowH = topH; if (see >= topH - 200 && (see >= lowH || performance.now() - kbT > 3000)) lowH = Math.min(lowH, see);
+  }
   const bad = css > lowH + 2, h = bad ? lowH + 'px' : ''; if (root.style.getPropertyValue('--vh') === h) return;
   if (bad) { root.style.setProperty('--vh', h); root.style.setProperty('--xd', Math.max(64, Math.min(160, screen.height - lowH)) + 'px'); } else { root.style.removeProperty('--vh'); root.style.removeProperty('--xd'); }
 }
 trueVH();
+document.addEventListener('focusout', e => { if (e.target.matches?.('input,textarea')) { kbT = performance.now(); setTimeout(onSize, 3200); } });
 let w0 = 0, h0 = 0; const onSize = () => { trueVH(); const w = (root.clientWidth - AW), h = $('b-hero').offsetHeight; if (w === w0 && Math.abs(h - h0) < 2) return; const same = w === w0, y0 = scrollY, v0 = VH; let id = null; if (same && y0 > v0 * .5) for (const k of [...ORDER, 'plus', 'brief', 'bye']) if (at[k] && at[k].a <= y0 + 1 && (!id || at[k].a > at[id].a)) id = k; const part = id && (y0 - at[id].a) / v0;
   w0 = w; h0 = h; room(); redo(); if (id && at[id]) scrollTo({ top: at[id].a + part * VH, behavior: 'instant' }); };
 /* друга стежка: бриф і три макети, див. brief.js */

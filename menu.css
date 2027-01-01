@@ -31,7 +31,7 @@ linear-gradient(#050100,rgba(5,1,0,.86) 24px,rgba(5,1,0,.62) 56px,rgba(5,1,0,.28
 linear-gradient(0deg,#050100,rgba(5,1,0,.6) 20px,rgba(5,1,0,.2) 44px,rgba(5,1,0,0) 64px),
 radial-gradient(120% 90% at 50% 40%,rgba(4,1,0,.22),rgba(4,1,0,.55))}
 @media(prefers-reduced-motion:reduce){#bgfx::part(canvas){transition:none}}
-/* меню стоїть унизу екрана: під останньою карткою --screen-inset-bottom (32) або безпечна зона, якщо вона більша; на низькому екрані сторінка гортається */
+/* до 899 меню стоїть унизу екрана (від 900 зверху, правило в кінці файлу): під останньою карткою --screen-inset-bottom (32) або безпечна зона, якщо вона більша; на низькому екрані сторінка гортається */
 main{flex:1;display:grid;grid-template-columns:minmax(0,var(--menu-width));place-content:end center;gap:var(--body-gap);
 padding:var(--body-gap) max(var(--screen-inset-x),env(safe-area-inset-right)) calc(max(var(--screen-inset-bottom),env(safe-area-inset-bottom)) + var(--bar-space)) max(var(--screen-inset-x),env(safe-area-inset-left))}
 /* заголовок лише для читачів екрана: на сторінці його немає */
@@ -90,4 +90,6 @@ background:var(--card-background);box-shadow:var(--card-border);-webkit-backdrop
 @media(max-width:899px){.bar .home{display:none}}
 @media(min-width:900px){.bar a{flex:none;width:var(--bar-size)}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .bar{top:calc(var(--site-header-h) + env(safe-area-inset-top,0px) + var(--body-gap));bottom:auto;padding-bottom:0}
-.with-bar main{padding-top:calc(var(--body-gap) + var(--bar-space));padding-bottom:max(var(--screen-inset-bottom),env(safe-area-inset-bottom))}}
+/* картки від верху, на всіх трьох сторінках з однієї висоти: місце під навігацію є й на головній, де її немає, тож при переході нічого не скаче */
+:root{--bar-size:48px;--bar-space:calc(var(--bar-size) + var(--body-gap))}
+main{place-content:start center;padding-top:calc(var(--body-gap) + var(--bar-space));padding-bottom:max(var(--screen-inset-bottom),env(safe-area-inset-bottom))}}

@@ -221,13 +221,13 @@ const VIEW = {
   5: () => H(bt('b5h'), bt('b5p')) + rows('have', HAVE.map(t2), B.have),
   6: () => H(bt('b6h')) + `<div class="calc"><p class="s9"><strong id="b-sum" role="status"></strong></p><div class="r9"><span><b id="b-pg"></b><small>${two(`наступні по ${usd(O.pn)}`, `each extra one ${usd(O.pn)}`)}</small></span>${X.count(B.pages)}</div><label class="r9"><input type="checkbox" role="switch" class="vh" name="shop" ${B.shop ? 'checked' : ''}><span><b>${bt('b6s')} +${usd(O.ps)}</b><small>${bt('b6d')}</small></span><i class="sw9"></i></label></div><p class="note" id="b-max">${bt('b6m')}</p>`,
   8: () => { const t = tpl(); return `<h2 tabindex="-1">${t[0]}</h2><p id="b-why" role="status">${t[1]}</p>`; },
-  9: () => H(two('куди надіслати прототип?', 'where should we send the prototype?'), `<span id="b-how">${how()}</span>`) + line('b-mail', mail, two('пошта', 'email'), 'inputmode="email" autocapitalize="none" enterkeyhint="send" aria-describedby="b-bad"').replace('</div>', `<button type="submit" id="b-snd" hidden>${two('надіслати', 'send')}</button></div>`) + '<p class="bad" id="b-bad" role="alert"></p>' + `<p class="note">${pv() || two('ми отримаємо ваш контакт і відповіді з брифу.', 'we will get your contact and your answers from the brief.')}</p>`,
+  9: () => H(two('куди надіслати прототип?', 'where should we send the prototype?'), `<span id="b-hw">${how()}</span>`) + line('b-mail', mail, two('пошта', 'email'), 'inputmode="email" autocapitalize="none" enterkeyhint="send" aria-describedby="b-bad"').replace('</div>', `<button type="submit" id="b-snd" hidden>${two('надіслати', 'send')}</button></div>`) + '<p class="bad" id="b-bad" role="alert"></p>' + `<p class="note">${pv() || two('ми отримаємо ваш контакт і відповіді з брифу.', 'we will get your contact and your answers from the brief.')}</p>`,
   /* кінець шляху: подяка й ціна, без запитань і вибору */
   10: () => H(two('дякуємо!', 'thank you!'), to === TGC ? two('зробимо безкоштовний прототип і надішлемо посилання в telegram. натисніть у боті «почати», щоб воно прийшло.', 'we will make a free prototype and send the link on telegram. press start in the bot so that it can reach you.') : to ? two(`зробимо безкоштовний прототип і надішлемо на ${esc(to)}.`, `we will make a free prototype and send it to ${esc(to)}.`) : two('зробимо безкоштовний прототип і надішлемо на вашу пошту.', 'we will make a free prototype and send it to your email.')) + `<dl class="sum"><div><dt>${pg(B.pages)}${B.shop ? ', ' + bt('b6s') : ''}</dt><dd>${usd(total(B.pages, B.shop))}</dd></div></dl>${pv() && `<p class="note">${pv()}</p>`}` + tgo(),
   19: () => { const [h, to] = sentTo(), px = Math.max(15, Math.min(WIDE.matches ? 48 : 34, (WIDE.matches ? Math.max(440, W3 * .36) : W3 - 48) / (to.length * .58))); return `<h2 tabindex="-1" role="status">${h} <span class="adr" style="font-size:${px.toFixed(1)}px">${esc(to)}</span></h2>${pv() && `<p class="note">${pv()}</p>`}`; },
 };
 /* бот студії: посилання з кодом саме цієї заявки дає сервер разом із «збережено» */
-const tgo = () => { const S = window.STUDIO, u = S ? S.bot : '#brief'; return u && to === TGC ? `<a id="b-tg" class="tgo" href="${esc(u)}"${S ? ' target="_blank" rel="noopener"' : ''}>${two('продовжити в telegram', 'continue on telegram')}</a>${reach(mail).v ? '' : `<button type="button" id="b-alt" class="tgl">${two('краще на пошту', 'email me instead')}</button>`}` : ''; };
+const tgo = () => { const S = window.STUDIO, u = S ? S.bot : '#brief'; return u ? `<a id="b-tg" class="tgo" href="${esc(u)}"${S ? ' target="_blank" rel="noopener"' : ''}>${two('продовжити в telegram', 'continue on telegram')}</a>${to !== TGC || reach(mail).v ? '' : `<button type="button" id="b-alt" class="tgl">${two('краще на пошту', 'email me instead')}</button>`}` : ''; };
 const SITE = window.makeSite({ two, IMG });
 /* після вибору справи сайт займає весь екран, ніби людина вже на ньому. під ним заголовок, стрілка назад і «далі»; крок 8 у самому брифі лишається під ним як запасний вигляд */
 function own8() {
@@ -236,7 +236,7 @@ function own8() {
 }
 /* крок 9: пошта надсилається кнопкою в полі, головна кнопка веде в telegram. бота немає = як раніше, одна кнопка «надіслати» внизу */
 const tgb = Object.assign(document.createElement('a'), { id: 'b-go', hidden: true }); $('b-next').after(tgb);
-function face9(say) { const nine = B.step === 9, yes = nine && !!bot(); tgb.hidden = !yes; if (!nine) return; $('b-next').hidden = yes; const e = $('b-snd'), h = $('b-how'); if (e) { e.hidden = !yes; e.classList.toggle('idle', !$('b-mail').value.trim()); } if (h && h.textContent !== how()) h.textContent = how();
+function face9(say) { const nine = B.step === 9, yes = nine && !!bot(); tgb.hidden = !yes; if (!nine) return; $('b-next').hidden = yes; const e = $('b-snd'), h = $('b-hw'); if (e) { e.hidden = !yes; e.classList.toggle('idle', !$('b-mail').value.trim()); } if (h && h.textContent !== how()) h.textContent = how();
   if (yes) { tgb.href = bot(); if (window.STUDIO) { tgb.target = '_blank'; tgb.rel = 'noopener'; } tgb.textContent = say || two('продовжити в telegram', 'continue on telegram'); } tgb.classList.toggle('busy', !!say); }
 tgb.addEventListener('click', e => { const S = window.STUDIO; if (tgb.classList.contains('busy') || $('b-snd')?.disabled) { e.preventDefault(); return; } warn(''); wrong();
   /* правильна пошта зберігається теж. з помилкою = не спиняємо людину: посилання прийде в чат */
@@ -282,7 +282,7 @@ $('b-back').addEventListener('click', () => { go(SEQ[SEQ.indexOf(B.step) - 1], -
 /* кнопка є лише для тих, хто вимкнув рух у системі: сам сайт у них не гортається */
 const flip = () => { clearTimeout(reelT); nextPart(); };
 $('b-roll').addEventListener('click', flip);
-q.addEventListener('click', e => { if (!e.target.closest('#b-tg')) return; if (window.STUDIO) window.STUDIO.wake(); else e.preventDefault(); });
+q.addEventListener('click', e => { if (!e.target.closest('#b-tg')) return; if (window.STUDIO) { window.STUDIO.wake(); window.STUDIO.gone(); X.keep(B); } else e.preventDefault(); });
 /* лічильник сторінок */
 q.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; B.pages = Math.min(O.pm, Math.max(1, B.pages + +b.dataset.p)); tag(); X.keep(B); });
 /* своє слово = вибір, тому заповнене поле чорне, як вибрана картка. was = слова, які вернуться, якщо картку зняти */

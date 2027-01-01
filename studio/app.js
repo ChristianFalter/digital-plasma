@@ -282,10 +282,25 @@ function colours() {
   for (const k of ['bg', 'fg', 'ac', 'on', 'field', 'word', 'dk', 'lt', 'mid']) root.style.setProperty('--' + k, p[k]);
   last1 = ''; PILE.fresh(); save();
 }
+/* «продовжити в telegram» іде за людиною внизу екрана, щойно заявку збережено, і аж доки людина не відкрила бота. сцени тим часом лишають під неї місце (html.tgon) */
+const TGD = $('tgd');
+function tail(s) {
+  const u = s !== 19 && window.STUDIO?.chase || ''; TGD.textContent = two('продовжити в telegram', 'continue on telegram'); if ((TGD._u || '') === u) return;
+  const turn = !TGD._u !== !u; TGD._u = u; if (u) TGD.href = u; if (turn) { root.classList.toggle('tgon', !!u); if (at.brief) measure(); }
+}
+TGD.addEventListener('click', () => { window.STUDIO.wake(); window.STUDIO.gone(); ends(); wake(); });
+/* у брифі своя кнопка: на подяці ця з'являється, лише коли та вийшла за екран, а на кроках її немає */
+function follow() {
+  const h = innerHeight; let on = !!TGD._u && !!at.brief; if (on) { const b = $('b-tg')?.getBoundingClientRect(); on = b ? b.bottom < 0 || b.top > h : at.brief.a - SY > h + 40 || SY > at.how.a - 40; }
+  if (TGD._on !== on) { TGD._on = on; TGD.classList.toggle('on', on); } if (!on) return;
+  const v = h - 60, c = under(SY + v, v), ink = PKS[c] || (light(c) ? '#0E0805' : '#E6EBF0'); if (TGD._c === c) return; TGD._c = c; TGD.style.background = ink; TGD.style.color = PKS[c] || light(c) ? c : '#0E0805';
+}
+const light = c => { const n = parseInt(c.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map(x => (x / 255) ** 2.2); return .2126 * r + .7152 * g + .0722 * b > .18; };
 /* єдина воронка: написати нам можна лише наприкінці брифу, тож усі кнопки ведуть у нього, на те місце, де людина зупинилася */
 function ends() {
   const s = BR.state().step, sent = s === 10;
   $('byeT').textContent = sent ? two('дякуємо! далі ми напишемо вам самі.', 'thank you! we will write to you next.') : t('byeT');
+  tail(s);
   all('.tobrief').forEach(e => { e.hidden = sent; e.textContent = s !== 2 ? two('продовжити бриф', 'continue the brief') : two('почати бриф', 'start the brief'); });
 }
 const toBrief = e => { e.preventDefault(); stop(); const y = () => at.brief.a + 1; if (Math.abs(scrollY - y()) < VH * 1.6) goTo(y()); else veil(BR.col(), y); };
@@ -619,7 +634,7 @@ function under(y, v) {
 }
 let last2 = '';
 function theme() {
-  logo(); dock(); const bot = Math.max(VH, innerHeight) - 6; /* низ видимого екрана, а не svh: зі згорнутою панеллю Safari він нижче */ let c = under(SY + 6, 6), d = under(SY + bot, bot);
+  logo(); dock(); follow(); const bot = Math.max(VH, innerHeight) - 6; /* низ видимого екрана, а не svh: зі згорнутою панеллю Safari він нижче */ let c = under(SY + 6, 6), d = under(SY + bot, bot);
   const ch = edge('t', c); if (edge('b', d) || ch) { if (hand.matches && performance.now() - lastTouch > 600 && performance.now() - lastMove > 400 && !document.documentElement.dataset.kb && SY < VH) nudge(); }
   if (last2 !== c) { last2 = c; const m = document.querySelector('meta[name=theme-color]'), n = m.cloneNode(); n.content = c; m.replaceWith(n); root.style.background = c; }
 }

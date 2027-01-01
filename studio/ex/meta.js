@@ -274,7 +274,7 @@ window.EXM = [
    "ink": "#0f1d3d",
    "paper": "#fffdf2",
    "hc": "#0f1d3d",
-   "wall": "#6f93b3",
+   "wall": "#92c6f3",
    "ac": "#0f1d3d",
    "on": "#fffdf2",
    "deep": "#8fc6f1"

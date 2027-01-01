@@ -389,13 +389,13 @@ html.kb-hi .home,.home.away,html.kb-hi .btop,#bq .kb-cut{opacity:0}#bq>*{transit
 
 /* справа й шаблон */
 #brief[data-s="8"] #bq p{min-height:2lh}
-#b-next.wait{padding:0 12px}#b-next:disabled{background:#CBD2DA;color:#69717B;cursor:default;transform:none}
+#b-next.wait{min-width:0;line-height:20px;text-wrap:balance}#b-next:disabled{background:#CBD2DA;color:#69717B;cursor:default;transform:none}
 /* сторінки й магазин: рахунок у брифі */
 .calc{display:grid}.r9{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:6px 0;text-align:left;font:600 17px/24px var(--sans);letter-spacing:-.012em}label.r9{cursor:pointer}.r9 b{display:block;font-weight:600}.r9 small{display:block;font:400 15px/20px var(--sans);letter-spacing:-.005em;opacity:.78}
 .cnt{flex:none;display:flex;align-items:center}.cnt output{min-width:40px;text-align:center;font:600 20px/24px var(--sans);font-variant-numeric:tabular-nums}.cnt button{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--sf);color:inherit;cursor:pointer;transition:opacity .2s,transform .25s var(--ease)}.cnt button:active{transform:scale(.94)}.cnt button:disabled{opacity:.4;cursor:default;transform:none}.cnt svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.cnt button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .sw9{flex:none;position:relative;width:56px;height:32px;border-radius:999px;background:var(--of);transition:background-color .25s}.sw9::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--kn);transition:transform .25s var(--ease),background-color .25s}input:checked~.sw9{background:currentColor}input:checked~.sw9::after{transform:translateX(24px);background:var(--ko)}input:focus-visible~.sw9{outline:2px solid currentColor;outline-offset:3px}
 #bq .calc{--sf:#EDF0F3;--of:#C8CDD2;--kn:#fff;--ko:#fff;padding:12px 16px 8px;border-radius:24px;background:#fff}#bq .s9{padding:4px 0 8px;text-align:center}.s9 strong{font:600 56px/60px var(--sans);letter-spacing:-.055em;font-variant-numeric:tabular-nums}#bq .r9+.r9{box-shadow:inset 0 1px rgba(14,8,5,.1)}
-#bnav:has(.long){flex-wrap:nowrap}#b-next.long{min-width:0;padding:0 14px;font-size:16px;line-height:20px;text-wrap:balance}@media(max-width:360px){#b-next.long{padding:0 8px;font-size:15px}}
+#bnav:has(.long){flex-wrap:nowrap}#b-next.long{min-width:0;font-size:16px;line-height:20px;text-wrap:balance}@media(max-width:360px){#b-next:is(.long,.wait){padding:0 16px}}
 #brief .calc input:checked+span{background:none;color:inherit}
 @supports(corner-shape:superellipse(2)){#bq .calc{corner-shape:superellipse(2);border-radius:44px}}
 /* сім карток: три ширші, під ними чотири */
@@ -552,12 +552,12 @@ html.nos{scrollbar-gutter:stable}
 /* крок контакту: у полі пошти кнопка «надіслати», внизу головна «продовжити в telegram». на подяці під нею тихе «краще на пошту» */
 #b-go{pointer-events:auto;flex:none;display:flex;align-items:center;justify-content:center;height:56px;padding:0 32px;border-radius:999px;background:var(--in);color:var(--pa);font-size:17px;font-weight:600;letter-spacing:-.012em;text-decoration:none;white-space:nowrap;transition:transform .25s var(--ease)}#b-go[hidden]{display:none}#b-go:active{transform:scale(.97)}#b-go.busy{background:#CBD2DA;color:#69717B;cursor:default;transform:none}
 @media(hover:hover){#b-go:not(.busy):hover{transform:scale(1.01)}}
-@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#b-go{flex:1 1 0;min-width:max-content}}@media(max-width:340px){#b-go{padding:0 12px;font-size:16px}}
+@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#b-go{flex:1 1 0;min-width:max-content}}@media(max-width:360px){#b-go{padding:0 16px;font-size:16px}}@media(max-width:340px){#b-go,#b-next.long{font-size:15px;letter-spacing:-.03em}}
 #bq .line input{min-width:0}#bq .line #b-snd{width:auto;height:44px;padding:0 18px;border-radius:999px;background:var(--in);color:var(--pa);font-size:15px;font-weight:600;letter-spacing:-.012em;white-space:nowrap}#bq .line #b-snd[hidden]{display:none}#bq .line #b-snd.idle,#bq .line #b-snd:disabled{background:#E6EBF0;color:#59616B}
 #bq .tgl{pointer-events:auto;justify-self:center;min-height:44px;padding:0 16px;border:0;background:none;color:inherit;font-size:15px;line-height:20px;opacity:.8;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media(min-width:900px) and (min-aspect-ratio:1/1){#bq .tgl{justify-self:start;padding:0}}
 /* та сама кнопка бота внизу екрана, коли людина гортає далі. на телефоні на всю ширину й замість «створити сайт», на комп'ютері праворуч. сцени піднімають свої кнопки над нею */
 #tgd{justify-self:stretch;position:fixed;z-index:8;right:var(--side);bottom:var(--bot);height:56px;padding:0 32px;font-size:17px;white-space:nowrap;opacity:0;visibility:hidden;transform:translate3d(0,24px,0);transition:background-color var(--fast),color var(--fast),opacity .2s,transform .35s var(--ease),visibility 0s .35s}#tgd.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}#tgd.on:active{transform:scale(.98)}#tgd:focus-visible{outline:2px solid currentColor;outline-offset:-6px}html[data-kb] #tgd{visibility:hidden}
-@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#tgd{left:var(--side);padding:0 16px}html.tgon{--dock:var(--bot)}.tgon #dock{display:none}.tgon .fr:not(#f-hero){--lift:calc(var(--bot) + 72px)}.tgon #bye{padding-bottom:calc(var(--bot) + 80px)}}
+@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#tgd{left:var(--side)}html.tgon{--dock:var(--bot)}.tgon #dock{display:none}.tgon .fr:not(#f-hero){--lift:calc(var(--bot) + 72px)}.tgon #bye{padding-bottom:calc(var(--bot) + 80px)}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){.tgon #bye{padding-bottom:calc(var(--bot) + 80px)}}
 @media(prefers-reduced-motion:reduce){#tgd{transition:none}}

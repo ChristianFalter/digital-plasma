@@ -49,10 +49,10 @@ const mul = (a, b) => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => a[i * 3] * b[j] 
 /* екран = один плаский елемент, який повертає браузер. корпус, грані й тил малюються на одному невеликому полотні під ним.
    раніше кожна грань була окремим 3D-шаром, і iPhone щокадру сортував їх усі */
 class Phone {
-  constructor(el) { this.el = el; this.sh = document.createElement('i'); this.sh.className = 'shade'; this.cv = document.createElement('canvas'); this.cv.className = 'case'; el.before(this.sh, this.cv); this.F = new Float32Array(OL.length * 2); this.B = new Float32Array(OL.length * 2); this.I = new Float32Array(OL.length * 2); this.o = 1; }
+  constructor(el, mark = true) { this.el = el; this.mark = mark; this.sh = document.createElement('i'); this.sh.className = 'shade'; this.cv = document.createElement('canvas'); this.cv.className = 'case'; el.before(this.sh, this.cv); this.F = new Float32Array(OL.length * 2); this.B = new Float32Array(OL.length * 2); this.I = new Float32Array(OL.length * 2); this.o = 1; }
   size(u, k, vw, vh, dm = 2, ds = 1) { this.u = u; this.vw = vw; this.vh = vh; const w = Math.ceil(BW * u * k * 1.34 + 24), h = Math.ceil(BH * u * k * 1.2 + 24), d = Math.min((devicePixelRatio || 1) * ds, dm); this.key = ''; if (this.w === w && this.h === h && this.d === d) return; Object.assign(this, { w, h, d }); this.cv.width = w * d; this.cv.height = h * d; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px'; }
   /* корпус малює 3D-модель (air.js). без WebGL лишається простий намальований корпус */
-  init() { if (this.gl === undefined) this.gl = window.AirPhone?.(this.cv, OL_SQ, LOGO_CV, () => { this.key = ''; wake(); }) || null; if (!this.gl && !this.g) this.flat(); }
+  init() { if (this.gl === undefined) this.gl = window.AirPhone?.(this.cv, OL_SQ, this.mark ? LOGO_CV : Object.assign(document.createElement('canvas'), { width: 4, height: 4 }), () => { this.key = ''; wake(); }) || null; if (!this.gl && !this.g) this.flat(); }
   flat() { this.gl = null; this.g = this.cv.getContext('2d'); if (!this.g) { const c = this.cv.cloneNode(); this.cv.replaceWith(c); this.cv = c; this.g = c.getContext('2d'); } }
   show(on) { if (this.on === on) return; this.on = on; for (const e of [this.el, this.sh, this.cv]) e.classList.toggle('on', on); }
   fade(o) { o = +o.toFixed(3); if (this.o === o) return; this.o = o; this.sh.style.opacity = this.cv.style.opacity = o; }
@@ -76,7 +76,7 @@ class Phone {
     const strip = (p, q, c) => { const l = (a, k) => [F[a] + (B[a] - F[a]) * k, F[a + 1] + (B[a + 1] - F[a + 1]) * k]; g.beginPath(); for (const [a, b] of lip) { g.moveTo(...l(a, p)); g.lineTo(...l(b, p)); g.lineTo(...l(b, q)); g.lineTo(...l(a, q)); g.closePath(); } g.fillStyle = c; g.fill(); };
     strip(.9, 1, 'rgba(0,0,0,.14)'); strip(.4, .55, 'rgba(0,0,0,.05)'); strip(0, .1, 'rgba(255,255,255,.6)');
     if (front) { const q = g.createLinearGradient(F[0], F[1], F[N], F[N + 1]); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#e3e4e7'); q.addColorStop(1, '#c9cbd0'); poly(F); g.fillStyle = q; g.fill(); poly(I); g.fillStyle = '#050403'; g.fill(); }
-    else { const q = g.createLinearGradient(B[0], B[1], B[N], B[N + 1]); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#eceef1'); q.addColorStop(1, '#fafbfc'); poly(B); g.fillStyle = q; g.fill();
+    else { const q = g.createLinearGradient(B[0], B[1], B[N], B[N + 1]); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#eceef1'); q.addColorStop(1, '#fafbfc'); poly(B); g.fillStyle = q; g.fill(); if (!this.mark) return;
       const e = [0, 0, 0, 0, 0, 0]; at(0, 0, -BD, e, 0); at(-95, 0, -BD, e, 2); at(0, 95, -BD, e, 4); const k = 190 / 544.74 / 95; g.transform((e[2] - e[0]) * k, (e[3] - e[1]) * k, (e[4] - e[0]) * k, (e[5] - e[1]) * k, e[0], e[1]); g.translate(-156.36, -42.5); g.fillStyle = '#8e9298'; g.fill(LOGO); }
   }
 }
@@ -99,7 +99,7 @@ const app = $('app'), root = document.documentElement, slab = $('slab'), slab2 =
 const KEYS = ['tone', 'bez', 'pic', 'clean', 'type', 'obj', 'ui', 'edit', 'info', 'goal', 'serv', 'site'], PAGES = ['info', 'goal', 'serv', 'site'];
 const SETS = [0, 1].map(() => { const P = { el: Object.assign(document.createElement('div'), { className: 'set' }) }; for (const k of KEYS) { P[k] = document.createElement('div'); P[k].className = k === 'bez' ? 'bez' : 'ly ' + k; P.el.append(P[k]); } PAGES.forEach(k => P[k].append(document.createElement('div'))); slab.insertBefore(P.el, slab.firstChild); return P; });
 let cur = 0, Q = null; const live = () => SETS[cur], spare = () => SETS[1 - cur];
-const PH1 = new Phone(slab), PH2 = new Phone(slab2);
+const PH1 = new Phone(slab), PH2 = new Phone(slab2, false); /* у «наших роботах» спинка без напису: це презентація чужих брендів */
 PH1.init(); /* решту телефонів готуємо, коли перший екран уже живе: див. LATER */
 const ph = (n, c = '', st = '') => `<img class="${c}" style="${st}" src="${IMG(PALS[Q.pal].k + n)}" alt="" decoding="async">`;
 /* назва будь-якої довжини: рядки діляться лише між словами, і береться поділ, за якого літери найбільші */

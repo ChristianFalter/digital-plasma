@@ -26,7 +26,7 @@ const kind = e => e.closest('#ask') ? 'hero' : e.closest('#bq') ? 'brief' : 'lis
 const cur = s => { const m = /^\S+ (-?[\d.]+)px/.exec(getComputedStyle(s).translate); return m ? +m[1] : 0; };
 function place() {
   if (!el || !st.length) return; if (!el.isConnected) { off(); return; }
-  const box = el.closest('.line,.area,.f,.fl') || el, r = box.getBoundingClientRect(), c = cur(st[0]), b = r.bottom - c; if (!r.height) return; const y = edge() - GAP;
+  H.style.setProperty('--kbt', Math.max(72, Math.round(edge() - GAP - 8)) + 'px'); const box = el.closest('.line,.area,.f,.fl') || el, r = box.getBoundingClientRect(), c = cur(st[0]), b = r.bottom - c; if (!r.height) return; const y = edge() - GAP;
   /* поле вище, ніж треба (сторінку прогорнули далі): форму вниз не зсуваємо, бо вона виїхала б за край свого блоку й зникла. замість цього плавно вертаємо саму сторінку */
   const raw = y - b, pan = sim || !vv ? 0 : vv.offsetTop, up = raw - pan; need = up > .5 && kind(el) !== 'list' ? Math.min(up, scrollY) : 0; if (need && !glide) { glide = { a: scrollY, t: performance.now() }; hot = glide.t + 1500; }
   dy = +(raw - need).toFixed(1); if (r.height > y - 8) dy = Math.round(8 - (r.top - c)); if (Math.abs(dy - at) < .3) dy = at; at = dy;

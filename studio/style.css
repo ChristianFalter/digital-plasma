@@ -548,3 +548,10 @@ html.nos{scrollbar-gutter:stable}
 
 .tx h3[data-t="v5"]{font-size:min(calc(8.6*var(--vw)),38px);line-height:1}@media(min-width:900px) and (min-aspect-ratio:1/1){.tx h3[data-t="v5"]{font-size:min(calc(4.4*var(--vw)),76px);max-width:9em}
 #brief[data-s="2"] #bq h2{font-size:clamp(38px,calc(2.9*var(--vw)),56px);line-height:1.05}.cats{grid-auto-rows:clamp(80px,calc((var(--vh) - 452px)/3),136px)}.cats:has(+.svc:not([hidden])){grid-auto-rows:clamp(72px,calc((var(--vh) - 548px)/3),136px)}}
+/* крок контакту: у полі пошти кнопка «надіслати», внизу головна «продовжити в telegram». на подяці під нею тихе «краще на пошту» */
+#b-go{pointer-events:auto;flex:none;display:flex;align-items:center;justify-content:center;height:56px;padding:0 32px;border-radius:999px;background:var(--in);color:var(--pa);font-size:17px;font-weight:600;letter-spacing:-.012em;text-decoration:none;white-space:nowrap;transition:transform .25s var(--ease)}#b-go[hidden]{display:none}#b-go:active{transform:scale(.97)}#b-go.busy{background:#CBD2DA;color:#69717B;cursor:default;transform:none}
+@media(hover:hover){#b-go:not(.busy):hover{transform:scale(1.01)}}
+@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#b-go{flex:1 1 0;min-width:max-content}}@media(max-width:340px){#b-go{padding:0 12px;font-size:16px}}
+#bq .line input{min-width:0}#bq .line #b-snd{width:auto;height:44px;padding:0 18px;border-radius:999px;background:var(--in);color:var(--pa);font-size:15px;font-weight:600;letter-spacing:-.012em;white-space:nowrap}#bq .line #b-snd[hidden]{display:none}#bq .line #b-snd.idle,#bq .line #b-snd:disabled{background:#E6EBF0;color:#59616B}
+#bq .tgl{pointer-events:auto;justify-self:center;min-height:44px;padding:0 16px;border:0;background:none;color:inherit;font-size:15px;line-height:20px;opacity:.8;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:900px) and (min-aspect-ratio:1/1){#bq .tgl{justify-self:start;padding:0}}

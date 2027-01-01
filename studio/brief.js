@@ -170,7 +170,7 @@ let busy = false, last = '' /* що вже збережено */;
 /* далі йдемо лише після відповіді, що заявка збережена */
 function ship(ok) {
   /* на телефоні ховаємо клавіатуру: за нею не видно ні «надсилаємо…», ні помилки */
-  if (busy) return; busy = true; if (touch) document.activeElement?.blur?.(); const at = B.step, d = pack(), b = $('b-next'), was = b.innerHTML; b.disabled = true; warn(''); b.textContent = two('надсилаємо…', 'sending…');
+  if (busy) return; busy = true; if (touch) document.activeElement?.blur?.(); const at = B.step, d = pack(), b = B.step === 9 && $('b-snd') && !$('b-snd').hidden ? $('b-snd') : $('b-next'), was = b.innerHTML; b.disabled = true; warn(''); b.textContent = two('надсилаємо…', 'sending…');
   ST.send('brief', d).then(() => true, () => false).then(y => { busy = false; b.disabled = false; if (y) last = JSON.stringify(d); if (B.step !== at) { gate(); return; } if (y) return ok(); b.innerHTML = was; warn(two('не надіслалося. спробуйте ще раз або напишіть нам: ', 'it was not sent. try again or write to us: ') + ST.links[0][3]); });
 }
 
@@ -195,27 +195,23 @@ const IC = {
 const ico = k => `<svg class="gi" viewBox="0 0 24 24" style="--i:${IC[k][0]}" aria-hidden="true">${IC[k][1]}</svg>`;
 const ICS = { job: { 4: 'lips', 5: 'work', 7: 'pump', 8: 'ring', 9: 'apple' }, have: ['logo', 'photo', 'text', 'globe', 'page', 'none'] };
 const rows = (n, l, c) => `<div class="rows chips">${l.map((s, i) => `<label class="row"><input type="checkbox" name="${n}" value="${i}" ${c.includes(i) ? 'checked' : ''}><span>${ico(ICS[n][i])}${s}</span></label>`).join('')}</div>`;
-/* контакт (30.12.2026, його слово): лише пошта або телефон, на якому є telegram чи viber. нік і довільний текст не проходять.
-   reach(v) → { v: що зберегти } або { bad: чого бракує }. перевіряємо м'яко: пробіли, дужки, дефіси, крапки, невидимі знаки з «Контактів» iPhone і слово «viber» поруч із номером не заважають.
-   вид пошти той самий, що address() у скрипті заявок: інакше сайт прийняв би адресу, на яку лист не піде */
+/* контакт (30.12.2026 23:23, його слово): пошта або telegram. телефону в брифі немає, бо посилання на прототип на номер не надішлеш.
+   reach(v) → { v: що зберегти } або { bad: чого бракує }. вид пошти той самий, що address() у скрипті заявок: інакше сайт прийняв би адресу, на яку лист не піде */
 const EMAIL = /^(?!\.)(?!.*\.[.@])[a-z0-9.!#$%&'*+\/=?^_`{|}~-]{1,64}@([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
-/* 067…, 380 67…, 8 067…, а закордонний = з кодом країни. без + він має бути довгим, бо інакше не зрозуміло, звідки номер */
-const phone = t => { let d = t.replace(/\D/g, ''), p = /^\D*\+/.test(t); if (!p && /^00/.test(d)) { d = d.slice(2); p = true; } if (/^(\d)\1*$/.test(d)) return false; if (/^8?0[1-9]\d{8}$/.test(d)) return true; if (/^380/.test(d)) return /^3800?[1-9]\d{8}$/.test(d); return (p ? /^[1-9]\d{7,14}$/ : /^[1-9]\d{10,14}$/).test(d); };
 function reach(v) {
   const s = v.slice(0, 300).normalize('NFKC').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim().replace(/^(mailto|tel):\s*/i, '');
-  const e = s.replace(/^[<("'«]+|[>)"'».,;:]+$/g, ''); if (e.length < 255 && EMAIL.test(e)) return { v: e }; if (/[^\s@]\s*@/.test(s)) return { bad: 'mail' };
-  const APP = /(^|[^\p{L}])(telegram|tg|viber|телеграмм?|тг|вайбер|вібер|тел|телефон|номер|phone|і|й|та|або|чи|and|or)(?![\p{L}])/giu, t = s.replace(APP, '$1 ').replace(APP, '$1 ').replace(/[,:;&]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!/^[(\s]*\+?[\d\s()./-]*\d[\d\s()./-]*$/.test(t)) return { bad: '' }; if (!phone(t)) return { bad: 'tel' };
-  /* слово «viber» лишаємо: воно каже, куди писати */
-  return { v: /tele|телег|tg|тг|viber|вайб|вібер/i.test(s) ? s : t.replace(/^\+(?=0)/, '').replace(/[./]/g, ' ').replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').trim() };
+  const e = s.replace(/^[<("'«]+|[>)"'».,;:]+$/g, ''); if (e.length < 255 && EMAIL.test(e)) return { v: e }; return { bad: s ? 'mail' : '' };
 }
-const BAD = { '': ['впишіть пошту або телефон, на якому є telegram чи viber', 'enter your email or a phone number that has telegram or viber'], mail: ['перевірте пошту: схоже, в адресі помилка', 'check the email: there seems to be a typo'], tel: ['перевірте номер. якщо він не український, додайте + і код країни', 'check the number. if it is not ukrainian, add + and the country code'] };
+const BAD = { '': ['впишіть пошту', 'enter your email'], mail: ['перевірте пошту: схоже, в адресі помилка', 'check the email: there seems to be a typo'] };
 /* помилка стоїть під самим полем і зникає, щойно людина почала виправляти. введене лишається. на телефоні ховаємо клавіатуру: під нею помилки не видно */
 function wrong(k) { const e = $('b-bad'), i = $('b-mail'); if (!e) return; const x = k === undefined ? '' : t2(BAD[k]); if (e.textContent === x) return; e.textContent = x; x ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid'); X.sized(); place(); }
 /* куди пішов контакт: пошта = лист, телефон = повідомлення */
 const sentTo = () => { const c = mail.trim(); return [c.includes('@') ? (ST.mailed ? two('лист надіслано на', 'letter sent to') : two('заявку надіслано. відповімо на', 'request sent. we will reply to')) : two('заявку надіслано. напишемо вам на', 'request sent. we will write to'), c]; };
+/* посилання на бота готове ще до дотику, тож telegram відкривається тим самим дотиком, а заявка летить поруч. немає бота = лишається пошта */
+const TGC = 'telegram', bot = () => window.STUDIO ? window.STUDIO.tg : '#brief';
+const how = () => bot() ? two('посилання прийде в telegram або на пошту.', 'the link will come on telegram or by email.') : two('посилання прийде на пошту.', 'the link will come by email.');
 /* контакт живе лише в пам'яті сторінки: у збережений стан не потрапляє */
-let mail = '', to = '' /* куди лист уже полетів */, typing = false;
+let mail = '', to = window.STUDIO?.via ? TGC : '' /* куди лист уже полетів */, typing = false;
 /* крок із сайтом буває, лише коли сайт саме про справу людини */
 const tpl = () => [bt('th'), bt('tp'), true];
 /* знімки на картках вантажаться, коли людина вже гортає сторінку, а не разом із першим екраном */
@@ -225,19 +221,30 @@ const VIEW = {
   5: () => H(bt('b5h'), bt('b5p')) + rows('have', HAVE.map(t2), B.have),
   6: () => H(bt('b6h')) + `<div class="calc"><p class="s9"><strong id="b-sum" role="status"></strong></p><div class="r9"><span><b id="b-pg"></b><small>${two(`наступні по ${usd(O.pn)}`, `each extra one ${usd(O.pn)}`)}</small></span>${X.count(B.pages)}</div><label class="r9"><input type="checkbox" role="switch" class="vh" name="shop" ${B.shop ? 'checked' : ''}><span><b>${bt('b6s')} +${usd(O.ps)}</b><small>${bt('b6d')}</small></span><i class="sw9"></i></label></div><p class="note" id="b-max">${bt('b6m')}</p>`,
   8: () => { const t = tpl(); return `<h2 tabindex="-1">${t[0]}</h2><p id="b-why" role="status">${t[1]}</p>`; },
-  9: () => H(two('куди надіслати прототип?', 'where should we send the prototype?'), two('залиште пошту або телефон, на якому є telegram чи viber.', 'leave your email or a phone number that has telegram or viber.')) + line('b-mail', mail, two('пошта або телефон', 'email or phone'), 'inputmode="email" autocapitalize="none" enterkeyhint="send" aria-describedby="b-bad"') + '<p class="bad" id="b-bad" role="alert"></p>' + `<p class="note">${pv() || two('ми отримаємо ваш контакт і відповіді з брифу.', 'we will get your contact and your answers from the brief.')}</p>`,
+  9: () => H(two('куди надіслати прототип?', 'where should we send the prototype?'), `<span id="b-how">${how()}</span>`) + line('b-mail', mail, two('пошта', 'email'), 'inputmode="email" autocapitalize="none" enterkeyhint="send" aria-describedby="b-bad"').replace('</div>', `<button type="submit" id="b-snd" hidden>${two('надіслати', 'send')}</button></div>`) + '<p class="bad" id="b-bad" role="alert"></p>' + `<p class="note">${pv() || two('ми отримаємо ваш контакт і відповіді з брифу.', 'we will get your contact and your answers from the brief.')}</p>`,
   /* кінець шляху: подяка й ціна, без запитань і вибору */
-  10: () => H(two('дякуємо!', 'thank you!'), to ? two(`зробимо безкоштовний прототип і надішлемо на ${esc(to)}.`, `we will make a free prototype and send it to ${esc(to)}.`) : two('зробимо безкоштовний прототип і надішлемо на ваш контакт.', 'we will make a free prototype and send it to your contact.')) + `<dl class="sum"><div><dt>${pg(B.pages)}${B.shop ? ', ' + bt('b6s') : ''}</dt><dd>${usd(total(B.pages, B.shop))}</dd></div></dl>${pv() && `<p class="note">${pv()}</p>`}` + tgo(),
+  10: () => H(two('дякуємо!', 'thank you!'), to === TGC ? two('зробимо безкоштовний прототип і надішлемо посилання в telegram. натисніть у боті «почати», щоб воно прийшло.', 'we will make a free prototype and send the link on telegram. press start in the bot so that it can reach you.') : to ? two(`зробимо безкоштовний прототип і надішлемо на ${esc(to)}.`, `we will make a free prototype and send it to ${esc(to)}.`) : two('зробимо безкоштовний прототип і надішлемо на вашу пошту.', 'we will make a free prototype and send it to your email.')) + `<dl class="sum"><div><dt>${pg(B.pages)}${B.shop ? ', ' + bt('b6s') : ''}</dt><dd>${usd(total(B.pages, B.shop))}</dd></div></dl>${pv() && `<p class="note">${pv()}</p>`}` + tgo(),
   19: () => { const [h, to] = sentTo(), px = Math.max(15, Math.min(WIDE.matches ? 48 : 34, (WIDE.matches ? Math.max(440, W3 * .36) : W3 - 48) / (to.length * .58))); return `<h2 tabindex="-1" role="status">${h} <span class="adr" style="font-size:${px.toFixed(1)}px">${esc(to)}</span></h2>${pv() && `<p class="note">${pv()}</p>`}`; },
 };
 /* бот студії: посилання з кодом саме цієї заявки дає сервер разом із «збережено» */
-const tgo = () => { const S = window.STUDIO, u = S ? S.bot : '#brief'; return u ? `<a id="b-tg" class="tgo" href="${esc(u)}"${S ? ' target="_blank" rel="noopener"' : ''}>${two('продовжити в telegram', 'continue on telegram')}</a>` : ''; };
+const tgo = () => { const S = window.STUDIO, u = S ? S.bot : '#brief'; return u && to === TGC ? `<a id="b-tg" class="tgo" href="${esc(u)}"${S ? ' target="_blank" rel="noopener"' : ''}>${two('продовжити в telegram', 'continue on telegram')}</a>${reach(mail).v ? '' : `<button type="button" id="b-alt" class="tgl">${two('краще на пошту', 'email me instead')}</button>`}` : ''; };
 const SITE = window.makeSite({ two, IMG });
 /* після вибору справи сайт займає весь екран, ніби людина вже на ньому. під ним заголовок, стрілка назад і «далі»; крок 8 у самому брифі лишається під ним як запасний вигляд */
 function own8() {
   clearTimeout(reelT); if (!on || !HTMLDialogElement.prototype.showModal) return;
   SITE.mine(EX[B.pick], tpl(), Promise.resolve({ say: B.own.trim(), client: { contact: mail.trim() } }), [() => go(2, -1), next]);
 }
+/* крок 9: пошта надсилається кнопкою в полі, головна кнопка веде в telegram. бота немає = як раніше, одна кнопка «надіслати» внизу */
+const tgb = Object.assign(document.createElement('a'), { id: 'b-go', hidden: true }); $('b-next').after(tgb);
+function face9(say) { const nine = B.step === 9, yes = nine && !!bot(); tgb.hidden = !yes; if (!nine) return; $('b-next').hidden = yes; const e = $('b-snd'), h = $('b-how'); if (e) { e.hidden = !yes; e.classList.toggle('idle', !$('b-mail').value.trim()); } if (h && h.textContent !== how()) h.textContent = how();
+  if (yes) { tgb.href = bot(); if (window.STUDIO) { tgb.target = '_blank'; tgb.rel = 'noopener'; } tgb.textContent = say || two('продовжити в telegram', 'continue on telegram'); } tgb.classList.toggle('busy', !!say); }
+tgb.addEventListener('click', e => { const S = window.STUDIO; if (tgb.classList.contains('busy') || $('b-snd')?.disabled) { e.preventDefault(); return; } warn(''); wrong();
+  /* правильна пошта зберігається теж. з помилкою = не спиняємо людину: посилання прийде в чат */
+  const r = reach($('b-mail').value), c = r.v || TGC; mail = r.v || '';
+  if (!S || S.preview) { e.preventDefault(); to = TGC; B.sent = true; go(10); return; }
+  tgb.href = S.link(c); const href = tgb.href; face9(two('надсилаємо…', 'sending…')); tgb.href = href;
+  S.viaTg({ ...pack(), contact: c }).then(() => true, () => false).then(y => { if (y) { to = TGC; last = ''; B.sent = true; if (B.step === 9) go(10); return; } face9(); if (B.step === 9) warn(two('не надіслалося. натисніть ще раз або залиште пошту.', 'it was not sent. press again or leave your email.')); }); });
+q.addEventListener('click', e => { if (e.target.closest('#b-alt')) go(9); });
 const NEXT = { 6: () => bt('b7n'), 9: () => two('надіслати', 'send') };
 /* крок зі сторінками: сума добігає до нового значення одним рухом */
 function tag(first) {
@@ -251,7 +258,7 @@ let miss = false;
 function draw(focus) {
   const s = B.step; sec.dataset.s = s > N || s === 2 ? s : 'q'; q.innerHTML = VIEW[s]();
   const lab = s === 10 || s === 19 ? '' : NEXT[s] ? NEXT[s]() : two('далі', 'next');
-  $('b-back').hidden = s === 2 || s === 10 || s === 19; $('b-next').hidden = !lab; $('b-roll').hidden = !calm.matches || !reel(); if (lab) $('b-next').innerHTML = lab; $('b-next').classList.toggle('long', s === 6); nav.hidden = !lab; miss = false; $('b-miss').textContent = ''; ownLook(); gate(); tag(true);
+  $('b-back').hidden = s === 2 || s === 10 || s === 19; $('b-next').hidden = !lab; $('b-roll').hidden = !calm.matches || !reel(); if (lab) $('b-next').innerHTML = lab; $('b-next').classList.toggle('long', s === 6); nav.hidden = !lab; miss = false; $('b-miss').textContent = ''; ownLook(); gate(); tag(true); face9(); if (s > 2 && window.STUDIO?.ask) window.STUDIO.ask().then(() => { if (!tgb.classList.contains('busy')) face9(); });
   X.sized(); place(); if (!ready) { ready = true; paint(true); }
   if (!focus) return;
   if (!calm.matches) q.animate([{ opacity: 0, transform: `translate3d(${focus * 28}px,0,0)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.22,.8,.24,1)' });
@@ -294,7 +301,7 @@ q.addEventListener('click', e => { const i = e.target; if (i.name !== 'job' || B
   setTimeout(() => { i.checked = false; warn(''); B.job = B.what = -1; if (was) { B.own = $('b-own').value = was; was = ''; ownLook(); } asks(); gate(); paint(); X.keep(B); }, 0); });
 let typeT = 0;
 q.addEventListener('input', e => { const i = e.target, v = +i.value; warn(''); wrong();
-  if (i.id === 'b-mail') { mail = i.value; return; }
+  if (i.id === 'b-mail') { mail = i.value; face9(); return; }
   if (i.name === 'svc') { B.own = $('b-own').value = i.value; was = ''; said5(); return; }
   if (i.id === 'b-own') { B.own = i.value; was = ''; ownLook(); if (i.value.trim() && B.job >= 0 && !svc()) { B.job = B.what = -1; q.querySelectorAll('input[name=job]').forEach(x => { x.checked = false; }); } gate(); typing = true; clearTimeout(typeT); typeT = setTimeout(() => { typing = false; svc() ? said5() : paint(); }, 220); return; }
   if (i.name === 'shop') { B.shop = i.checked; tag(); }

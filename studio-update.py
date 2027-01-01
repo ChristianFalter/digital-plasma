@@ -44,7 +44,7 @@ let busy = false, last = '' /* що вже збережено */;
 /* далі йдемо лише після відповіді, що заявка збережена */
 function ship(ok) {
   /* на телефоні ховаємо клавіатуру: за нею не видно ні «надсилаємо…», ні помилки */
-  if (busy) return; busy = true; if (touch) document.activeElement?.blur?.(); const at = B.step, d = pack(), b = $('b-next'), was = b.innerHTML; b.disabled = true; warn(''); b.textContent = two('надсилаємо…', 'sending…');
+  if (busy) return; busy = true; if (touch) document.activeElement?.blur?.(); const at = B.step, d = pack(), b = B.step === 9 && $('b-snd') && !$('b-snd').hidden ? $('b-snd') : $('b-next'), was = b.innerHTML; b.disabled = true; warn(''); b.textContent = two('надсилаємо…', 'sending…');
   ST.send('brief', d).then(() => true, () => false).then(y => { busy = false; b.disabled = false; if (y) last = JSON.stringify(d); if (B.step !== at) { gate(); return; } if (y) return ok(); b.innerHTML = was; warn(two('не надіслалося. спробуйте ще раз або напишіть нам: ', 'it was not sent. try again or write to us: ') + ST.links[0][3]); });
 }
 

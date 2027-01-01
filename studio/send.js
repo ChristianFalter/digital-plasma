@@ -6,10 +6,12 @@ const S = window.STUDIO, KEY = 'studio-req', fresh = () => Array.from(crypto.get
 let was = null; try { was = JSON.parse(sessionStorage.getItem(KEY)); } catch {}
 if (!/^[0-9a-f]{16}$/.test(was?.id)) was = null;
 let id = was?.id || fresh();
-const BOT = /^https:\/\/t\.me\/\w{5,32}\?start=[\w-]{8,64}$/; S.bot = BOT.test(was?.bot) ? was.bot : '';
-const put = who => { try { sessionStorage.setItem(KEY, JSON.stringify({ id, who, bot: S.bot })); } catch {} };
+const BOT = /^https:\/\/t\.me\/\w{5,32}\?start=[\w-]{8,64}$/; S.bot = BOT.test(was?.bot) ? was.bot : ''; S.via = was?.via === true;
+/* той самий рядок таблиці: контакт той самий або один із двох був telegram. інша пошта після перезавантаження = нова заявка */
+const same = c => !was || was.who === c || was.who === 'telegram' || c === 'telegram';
+const put = (who, via = false) => { S.via = via; try { sessionStorage.setItem(KEY, JSON.stringify({ id, who, bot: S.bot, via })); } catch {} };
 S.send = async (kind, data) => {
-  if (kind === 'brief' && was && was.who !== data.contact) id = fresh();
+  if (kind === 'brief' && !same(data.contact)) id = fresh();
   if (kind === 'brief') was = null;
   if (S.preview) { await new Promise(f => setTimeout(f, 600)); return; }
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 25000);
@@ -23,6 +25,21 @@ S.send = async (kind, data) => {
 };
 /* людина тисне кнопку бота: будимо скрипт, щоб він одразу почув «почати». не вийшло = відповідь прийде за кілька хвилин */
 S.wake = () => { if (!S.preview) fetch(S.endpoint, { method: 'POST', body: JSON.stringify({ kind: 'tg', id }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', keepalive: true }).catch(() => {}); };
+/* ---------- «продовжити в telegram» на кроці контакту ---------- */
+/* ім'я бота каже скрипт: вимкнули бота = кнопки немає. код заявки придумуємо тут, щоб посилання було готове до дотику */
+let name = '', code = '', asked = null;
+S.ask = () => asked ??= S.preview ? Promise.resolve(name = 'preview_bot') : fetch(S.endpoint, { credentials: 'omit' }).then(r => r.json()).then(j => { if (/^\w{5,32}$/.test(j.bot)) name = j.bot; }).catch(() => { asked = null; });
+S.link = c => !name ? '' : S.bot && same(c) ? S.bot : 'https://t.me/' + name + '?start=' + (code ||= fresh() + fresh());
+Object.defineProperty(S, 'tg', { get: () => S.link('telegram') });
+/* заявка й пробудження бота летять водночас і переживають перехід у telegram (keepalive). сторінка могла заснути й не почути відповіді, тож один раз повторюємо: рядок той самий */
+S.viaTg = async data => {
+  const link = S.link(data.contact); if (!same(data.contact)) id = fresh(); was = null; S.bot = link; put(data.contact, true);
+  const body = JSON.stringify({ kind: 'brief', id, data: { ...data, tg: link.split('start=')[1] } }), ask = async () => {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 25000);
+    try { const j = await (await fetch(S.endpoint, { method: 'POST', body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', keepalive: true, signal: stop.signal })).json(); if (!j.ok) throw new Error('not saved'); if (BOT.test('https://t.me/' + j.tg)) { S.bot = 'https://t.me/' + j.tg; put(data.contact, true); } } finally { clearTimeout(t); } };
+  const first = ask(); S.wake();
+  try { await first; } catch { if (document.hidden) await new Promise(f => document.addEventListener('visibilitychange', f, { once: true })); const again = ask(); S.wake(); await again; }
+};
 S.edits = d => S.send('edits', d); S.edits.pv = !!S.preview;
 const c = S.contact || {};
 /* [назва, іконка, адреса, як показати словами] */

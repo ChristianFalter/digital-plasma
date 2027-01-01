@@ -41,7 +41,7 @@ const OL = (() => {
 })();
 const COL = OL.map(([, , t], i) => { const m = t => 176 + 66 * Math.max(0, Math.sin(t) * -.45 + Math.cos(t) * .85) + 34 * Math.abs(Math.sin(t)) ** 3, v = Math.round((m(t) + m(OL[(i + 1) % OL.length][2])) / 2); return `rgb(${Math.min(252, v)},${Math.min(252, v)},${Math.min(253, v + 1)})`; });
 const LOGO = new Path2D([...document.querySelectorAll('#logo path')].map(e => e.getAttribute('d')).join(' '));
-const LOGO_CV = Object.assign(document.createElement('canvas'), { width: 1024, height: 256 }); { const g = LOGO_CV.getContext('2d'); g.scale(1024 / 428.73, 256 / 84.96); g.fillStyle = '#8e9298'; g.fill(LOGO); }
+const LOGO_CV = Object.assign(document.createElement('canvas'), { width: 1024, height: 256 }); { const g = LOGO_CV.getContext('2d'); g.scale(1024 / 544.74, 256 / 84.96); g.translate(116.01, 0); g.fillStyle = '#8e9298'; g.fill(LOGO); }
 const PERSP = 1500, OY = -.05, RAD = Math.PI / 180, touch = matchMedia('(pointer:coarse)').matches;
 /* той самий порядок, що rotateX rotateY rotateZ scale у CSS */
 const rot = (ax, ay, az, k) => { const a = Math.cos(ax * RAD), b = Math.sin(ax * RAD), c = Math.cos(ay * RAD), d = Math.sin(ay * RAD), e = Math.cos(az * RAD), f = Math.sin(az * RAD); return [c * e * k, -c * f * k, d * k, (a * f + b * d * e) * k, (a * e - b * d * f) * k, -b * c * k, (b * f - a * d * e) * k, (b * e + a * d * f) * k, a * c * k]; };
@@ -77,7 +77,7 @@ class Phone {
     strip(.9, 1, 'rgba(0,0,0,.14)'); strip(.4, .55, 'rgba(0,0,0,.05)'); strip(0, .1, 'rgba(255,255,255,.6)');
     if (front) { const q = g.createLinearGradient(F[0], F[1], F[N], F[N + 1]); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#e3e4e7'); q.addColorStop(1, '#c9cbd0'); poly(F); g.fillStyle = q; g.fill(); poly(I); g.fillStyle = '#050403'; g.fill(); }
     else { const q = g.createLinearGradient(B[0], B[1], B[N], B[N + 1]); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#eceef1'); q.addColorStop(1, '#fafbfc'); poly(B); g.fillStyle = q; g.fill();
-      const e = [0, 0, 0, 0, 0, 0]; at(0, 0, -BD, e, 0); at(-95, 0, -BD, e, 2); at(0, 95, -BD, e, 4); const k = 190 / 428.73 / 95; g.transform((e[2] - e[0]) * k, (e[3] - e[1]) * k, (e[4] - e[0]) * k, (e[5] - e[1]) * k, e[0], e[1]); g.translate(-214.4, -42.5); g.fillStyle = '#8e9298'; g.fill(LOGO); }
+      const e = [0, 0, 0, 0, 0, 0]; at(0, 0, -BD, e, 0); at(-95, 0, -BD, e, 2); at(0, 95, -BD, e, 4); const k = 190 / 544.74 / 95; g.transform((e[2] - e[0]) * k, (e[3] - e[1]) * k, (e[4] - e[0]) * k, (e[5] - e[1]) * k, e[0], e[1]); g.translate(-156.36, -42.5); g.fillStyle = '#8e9298'; g.fill(LOGO); }
   }
 }
 /* видима середина телефона: з корпусом і перспективою вона не збігається із серединою екрана */

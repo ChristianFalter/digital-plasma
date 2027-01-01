@@ -46,7 +46,7 @@ section{position:relative}
 #b-works,#f-works{--sf:#F4F1EC;--sw:#0E0805}
 #b-lamp,#f-lamp{--sf:#070a10;--sw:#fff}
 #b-born,#f-born{--sf:#E0261B;--sw:#fff}
-.home{position:fixed;z-index:9;top:var(--top);left:calc(var(--side) - 8px);width:106px;height:44px;color:var(--word);transition:color .2s}.home svg{position:absolute;left:8px;top:14px;height:16px;width:88.7px;overflow:visible;fill:currentColor}
+.home{position:fixed;z-index:9;top:var(--top);left:calc(var(--side) - 8px);width:130px;height:44px;color:var(--word);transition:color .2s}.home svg{position:absolute;left:8px;top:14px;height:16px;width:112.7px;overflow:visible;fill:currentColor}
 .home:focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
 
 .big{position:absolute;left:var(--side);top:calc(var(--top) + 52px);font:600 100px/.92 var(--sans);letter-spacing:-.06em;white-space:nowrap;will-change:transform}

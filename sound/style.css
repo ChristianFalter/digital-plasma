@@ -63,8 +63,8 @@ input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(
 input[type=range]::-moz-range-track { height: 2px; background: var(--line); border-radius: 1px; }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -9px; border-radius: 50%; background: var(--ink); }
 input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--ink); }
-/* «alcorithm / sound shapes» і перемикач разом потребують 352: вужче перемикач стає рядком нижче, поруч із назвою інтервалу */
-@media (max-width: 351px) { #theme { position: fixed; top: calc(54px + env(safe-area-inset-top, 0px)); right: var(--right); } #name { font-size: 22px; line-height: 28px; } }
+/* «alcorithm / sound shapes» і перемикач разом потребують 387: вужче перемикач стає рядком нижче, поруч із назвою інтервалу */
+@media (max-width: 386px) { #theme { position: fixed; top: calc(54px + env(safe-area-inset-top, 0px)); right: var(--right); } #name { font-size: 22px; line-height: 28px; } }
 @media (max-width: 359px) { .main svg { display: none; } .seg button { padding: 0 11px; } .cell { padding: 0 12px; gap: 8px; } .cell output { width: 78px; } #song-panel output { width: 32px; } }
 /* Низькі екрани (телефон боком): підписи ліворуч, керування праворуч */
 @media (max-height: 520px) and (min-width: 600px) { #hint { display: none; } #name { font-size: 22px; line-height: 26px; } footer { bottom: 16px; margin: 0 0 0 auto; width: 300px; } }

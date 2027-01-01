@@ -24,9 +24,9 @@ s=s[:t0]+'''<title>Design system</title>
 <!-- Файл збирає design-system-update.py з карти потоків. Руками не правити: наступне оновлення перезапише. -->
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#05070d">
-<link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
-<link rel="alternate icon" href="/favicon.ico?v=3" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">'''+s[t1:]
+<link rel="icon" href="/icon.svg?v=4" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico?v=4" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">'''+s[t1:]
 sub('</head>','''<style>
 /* сайт alcorithm.co: спільний хедер над картою і край 24 (Screen/inset-x) */
 :root{--screen-inset-x:24px;--body-inset-y:16px;--body-gap:12px;--site-header-h:60px}

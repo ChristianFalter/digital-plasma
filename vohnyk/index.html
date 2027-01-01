@@ -15,9 +15,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0805">
-<link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
-<link rel="alternate icon" href="/favicon.ico?v=3" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="icon" href="/icon.svg?v=4" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico?v=4" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -54,9 +54,11 @@ site-header{position:fixed;z-index:3;left:0;right:0;top:0;transition:color .3s}
 .pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 var(--card-inset-x);border-radius:999px;color:var(--content-primary);font-weight:600;font-size:16px;text-decoration:none;
 background:var(--card-background);box-shadow:var(--card-border);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);transition:opacity .3s}
 .lit-page site-header{color:var(--on-light)}
-/* поруч стоїть «alcorithm / vohnyk»: на вузьких екранах кнопка без вогника й менша, щоб між ними лишалося 12 */
-@media(max-width:374px){.pill{padding:0 10px;font-size:14px}.pill i{display:none}}
-@media(max-width:331px){.pill{padding:0 8px;font-size:12px}}
+/* поруч стоїть «alcorithm / vohnyk» зі знаком: на вузьких екранах кнопка без вогника й менша, на найвужчих лише вогник, щоб між ними лишалося 12 */
+@media(max-width:398px){.pill i{display:none}}
+@media(max-width:379px){.pill{padding:0 10px;font-size:14px}}
+@media(max-width:357px){.pill{padding:0 8px;font-size:12px}}
+@media(max-width:341px){.pill{padding:0 16px;gap:0;font-size:0}.pill i{display:block}}
 .lit-page .pill{opacity:0;pointer-events:none;visibility:hidden}
 svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
@@ -133,7 +135,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--on-l
   <div class="flood"></div>
 </div>
 
-<site-header section="vohnyk"><a class="pill" slot="trailing" href="https://vohnyk.co"><i></i>vohnyk.co</a></site-header><script src="/header.js?v=11"></script>
+<site-header section="vohnyk"><a class="pill" slot="trailing" href="https://vohnyk.co"><i></i>vohnyk.co</a></site-header><script src="/header.js?v=12"></script>
 <div class="bar" aria-hidden="true"><i></i></div>
 
 <main>

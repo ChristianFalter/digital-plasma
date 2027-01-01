@@ -98,7 +98,7 @@ window.AirPhone = (cv, sq, logo, wake) => {
     g.viewport(0, 0, cv.width, cv.height); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
     const set = P => { g.useProgram(P.P); g.uniformMatrix3fv(P.u.R, false, M); g.uniform3f(P.u.T, X, Y, Z); g.uniform4f(P.u.c, cx, cy, w / 2, h / 2); g.uniform4f(P.u.k, u, persp, oy, u * cv.width / w); };
     set(A); g.bindBuffer(g.ARRAY_BUFFER, A.v); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, A.i); g.enableVertexAttribArray(0); g.enableVertexAttribArray(1); g.vertexAttribPointer(0, 4, g.SHORT, false, 12, 0); g.vertexAttribPointer(1, 3, g.BYTE, true, 12, 8); g.drawElements(g.TRIANGLES, NI, g.UNSIGNED_SHORT, 0);
-    if (!front) { set(B); g.uniform4f(B.u.b, 95, 95 * 84.96 / 428.73, -34.6, 0); g.disableVertexAttribArray(1); g.bindBuffer(g.ARRAY_BUFFER, B.v); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.enable(g.BLEND); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); g.disable(g.BLEND); }
+    if (!front) { set(B); g.uniform4f(B.u.b, 95, 95 * 84.96 / 544.74, -34.6, 0); g.disableVertexAttribArray(1); g.bindBuffer(g.ARRAY_BUFFER, B.v); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.enable(g.BLEND); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); g.disable(g.BLEND); }
     return true;
   };
 };

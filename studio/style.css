@@ -117,6 +117,8 @@ section{position:relative}
 /* поле вводу: суцільне */
 .line{display:flex;align-items:center;gap:8px;height:60px;padding:0 6px 0 22px;border-radius:999px;background:var(--fb);color:var(--fc);transition:background-color var(--fast),color var(--fast)}
 .line input{flex:1;height:100%;border:0;background:none;font-size:22px;font-weight:600;letter-spacing:-.02em;outline:0;color:inherit;caret-color:var(--gold);-webkit-user-select:text;user-select:text}
+/* автозаповнення Safari й Chrome: жовте тло стоїть з !important, тож закриваємо його тінню кольору поля. справа край круглий, як у поля */
+.line input:is(:-webkit-autofill,:autofill){-webkit-box-shadow:inset 0 0 0 100px var(--fb);box-shadow:inset 0 0 0 100px var(--fb);-webkit-text-fill-color:var(--fc);caret-color:var(--gold);border-radius:0 999px 999px 0}
 .line input::placeholder{color:inherit;opacity:.62;font-weight:500}
 @media(max-width:899px){.line .name::placeholder{font-size:19px}}@media(max-width:350px){.line .name::placeholder{font-size:17px}}
 .line:focus-within{outline:2px solid var(--fb);outline-offset:3px}
@@ -219,7 +221,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #b-next{flex:none;padding:0 32px;height:56px;border:0;border-radius:999px;background:var(--in);color:var(--pa);font-size:17px;font-weight:600;letter-spacing:-.012em;cursor:pointer;transition:transform .25s var(--ease)}
 .rnd{flex:none;width:56px;height:56px;border:0;border-radius:50%;background:#fff;color:var(--in);display:grid;place-items:center;cursor:pointer;transition:transform .25s var(--ease)}#b-back .ic{transform:rotate(180deg)}
 #b-next:active,.rnd:active{transform:scale(.97)}
-#b-miss{flex:0 0 100%;text-align:center;font:var(--t2);font-weight:600;color:#b3140c}#b-miss:empty,.bad:empty{display:none}#bq .bad{font-weight:600;color:#b3140c}
+#b-miss{flex:0 0 100%;text-align:center;font:var(--t2);font-weight:600;color:#b3140c}#b-miss a{color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}#b-miss:empty,.bad:empty{display:none}#bq .bad{font-weight:600;color:#b3140c}
 /* варіанти відповідей: картка з system-рівнів Cell і Card */
 #brief label{position:relative;cursor:pointer}#brief label>input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 #brief label>input:focus-visible+span{outline:2px solid var(--in);outline-offset:3px}

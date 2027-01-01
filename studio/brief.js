@@ -174,7 +174,10 @@ let busy = false, last = '' /* що вже збережено */;
 function ship(ok) {
   /* на телефоні ховаємо клавіатуру: за нею не видно ні «надсилаємо…», ні помилки */
   if (busy) return; busy = true; if (touch) document.activeElement?.blur?.(); const at = B.step, d = pack(), b = B.step === 9 && $('b-snd') && !$('b-snd').hidden ? $('b-snd') : $('b-next'), was = b.innerHTML; b.disabled = true; warn(''); b.textContent = two('надсилаємо…', 'sending…');
-  ST.send('brief', d).then(() => true, () => false).then(y => { busy = false; b.disabled = false; if (y) last = JSON.stringify(d); if (B.step !== at) { gate(); return; } if (y) return ok(); b.innerHTML = was; warn(two('не надіслалося. спробуйте ще раз або напишіть нам: ', 'it was not sent. try again or write to us: ') + ST.links[0][3]); });
+  /* немає відповіді ≠ не надіслалося: заявка могла вже лягти в таблицю, тож так і кажемо */
+  const slow = () => { if (busy && B.step === at) b.textContent = two('ще надсилаємо…', 'still sending…'); };
+  ST.send('brief', d, slow).then(() => 0, e => e.refused ? 1 : 2).then(no => { busy = false; b.disabled = false; if (!no) last = JSON.stringify(d); if (B.step !== at) { gate(); return; } if (!no) return ok(); b.innerHTML = was; face9();
+    warn(navigator.onLine === false ? two('немає інтернету. увімкніть його й натисніть ще раз або напишіть нам: ', 'you are offline. connect and press again, or write to us: ') : no === 1 ? two('сервер не прийняв заявку. напишіть нам: ', 'the server did not take the request. write to us: ') : two('не бачимо відповіді сервера, але заявка могла вже дійти. натисніть ще раз, дубля не буде, або напишіть нам: ', 'we can’t see the server’s answer, but your request may have arrived. press again, there will be no duplicate, or write to us: '), ST.links[0]); });
 }
 
 /* ---------- кроки ---------- */
@@ -247,7 +250,7 @@ tgb.addEventListener('click', e => { const S = window.STUDIO; if (tgb.classList.
   const r = reach($('b-mail').value), c = r.v || TGC; mail = r.v || '';
   if (!S || S.preview) { e.preventDefault(); to = TGC; B.sent = true; go(10); return; }
   tgb.href = S.link(c); const href = tgb.href; face9(two('надсилаємо…', 'sending…')); tgb.href = href;
-  S.viaTg({ ...pack(), contact: c }).then(() => true, () => false).then(y => { if (y) { to = TGC; last = ''; B.sent = true; if (B.step === 9) go(10); return; } face9(); if (B.step === 9) warn(two('не надіслалося. натисніть ще раз або залиште пошту.', 'it was not sent. press again or leave your email.')); }); });
+  S.viaTg({ ...pack(), contact: c }).then(() => true, () => false).then(y => { if (y) { to = TGC; last = ''; B.sent = true; if (B.step === 9) go(10); return; } face9(); if (B.step === 9) warn(two('не бачимо відповіді сервера. натисніть ще раз або залиште пошту.', 'we can’t see the server’s answer. press again or leave your email.')); }); });
 q.addEventListener('click', e => { if (e.target.closest('#b-alt')) go(9); });
 const NEXT = { 6: () => bt('b7n'), 9: () => two('надіслати', 'send') };
 /* крок зі сторінками: сума добігає до нового значення одним рухом */
@@ -262,7 +265,7 @@ let miss = false;
 function draw(focus) {
   const s = B.step; sec.dataset.s = s > N || s === 2 ? s : 'q'; q.innerHTML = VIEW[s]();
   const lab = s === 10 || s === 19 ? '' : NEXT[s] ? NEXT[s]() : two('далі', 'next');
-  $('b-back').hidden = s === 2 || s === 10 || s === 19; $('b-next').hidden = !lab; $('b-roll').hidden = !calm.matches || !reel(); if (lab) $('b-next').innerHTML = lab; $('b-next').classList.toggle('long', s === 6); nav.hidden = !lab; miss = false; $('b-miss').textContent = ''; ownLook(); gate(); tag(true); face9(); if (s > 2 && window.STUDIO?.ask) window.STUDIO.ask().then(() => { if (!tgb.classList.contains('busy')) face9(); });
+  $('b-back').hidden = s === 2 || s === 10 || s === 19; $('b-next').hidden = !lab; $('b-roll').hidden = !calm.matches || !reel(); if (lab) $('b-next').innerHTML = lab; $('b-next').classList.toggle('long', s === 6); nav.hidden = !lab; miss = false; $('b-miss').textContent = ''; ownLook(); gate(); tag(true); face9(); if (s > 2 && window.STUDIO?.ask) window.STUDIO.ask().then(() => { if (!busy && !tgb.classList.contains('busy')) face9(); });
   X.sized(); place(); if (!ready) { ready = true; paint(true); }
   if (!focus) return;
   if (!calm.matches) q.animate([{ opacity: 0, transform: `translate3d(${focus * 28}px,0,0)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.22,.8,.24,1)' });
@@ -273,7 +276,8 @@ function draw(focus) {
 const SEQ = [2, 8, 5, 6, 9];
 function go(s, d = 1) { if (s > 2 && !bare()) fetch1(B.pick); let i = SEQ.indexOf(s); if (i >= 0) { while (off(SEQ[i]) && SEQ[i + d]) i += d; s = SEQ[i]; } post.end(); document.activeElement?.blur?.(); B.step = s; if (s !== 8) scrollTo3(0); X.keep(B); draw(d); paint(); play(2600); if (s === 8) own8(); }
 /* помилка стоїть окремим рядком над кнопками й нічого не накриває */
-function warn(s) { const e = $('b-miss'); if (e.textContent === s) return; e.textContent = s; X.sized(); place(); }
+/* l = ['mail', іконка, адреса, як показати]: посилання в кінці */
+function warn(s, l) { const e = $('b-miss'); if (e.textContent === s + (l ? l[3] : '')) return; e.textContent = s; if (l) e.append(Object.assign(document.createElement('a'), { href: l[2], textContent: l[3] })); X.sized(); place(); }
 function next() {
   const s = B.step; if (s === 2 && cat() < 0) return;
   if (s === 2) { if (!(bare() && B.job >= 0)) B.pick = near(); go(8); return; }

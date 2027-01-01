@@ -45,7 +45,10 @@ let busy = false, last = '' /* що вже збережено */;
 function ship(ok) {
   /* на телефоні ховаємо клавіатуру: за нею не видно ні «надсилаємо…», ні помилки */
   if (busy) return; busy = true; if (touch) document.activeElement?.blur?.(); const at = B.step, d = pack(), b = B.step === 9 && $('b-snd') && !$('b-snd').hidden ? $('b-snd') : $('b-next'), was = b.innerHTML; b.disabled = true; warn(''); b.textContent = two('надсилаємо…', 'sending…');
-  ST.send('brief', d).then(() => true, () => false).then(y => { busy = false; b.disabled = false; if (y) last = JSON.stringify(d); if (B.step !== at) { gate(); return; } if (y) return ok(); b.innerHTML = was; warn(two('не надіслалося. спробуйте ще раз або напишіть нам: ', 'it was not sent. try again or write to us: ') + ST.links[0][3]); });
+  /* немає відповіді ≠ не надіслалося: заявка могла вже лягти в таблицю, тож так і кажемо */
+  const slow = () => { if (busy && B.step === at) b.textContent = two('ще надсилаємо…', 'still sending…'); };
+  ST.send('brief', d, slow).then(() => 0, e => e.refused ? 1 : 2).then(no => { busy = false; b.disabled = false; if (!no) last = JSON.stringify(d); if (B.step !== at) { gate(); return; } if (!no) return ok(); b.innerHTML = was; face9();
+    warn(navigator.onLine === false ? two('немає інтернету. увімкніть його й натисніть ще раз або напишіть нам: ', 'you are offline. connect and press again, or write to us: ') : no === 1 ? two('сервер не прийняв заявку. напишіть нам: ', 'the server did not take the request. write to us: ') : two('не бачимо відповіді сервера, але заявка могла вже дійти. натисніть ще раз, дубля не буде, або напишіть нам: ', 'we can’t see the server’s answer, but your request may have arrived. press again, there will be no duplicate, or write to us: '), ST.links[0]); });
 }
 
 /* ---------- кроки ---------- */
@@ -55,6 +58,7 @@ B("two('напишемо вам на', 'we will write to')", "two('заявку 
 B("two('це макет: форма поки нічого не надсилає.', 'this is a mockup: the form doesn’t send anything yet.')", "pv() || two('ми отримаємо ваш контакт і відповіді з брифу.', 'we will get your contact and your answers from the brief.')", 'крок 9')
 B("""<p class="note">${two('це макет: насправді нічого не надіслано.', 'this is a mockup: nothing was really sent.')}</p>`""", """${pv() && `<p class="note">${pv()}</p>`}`""", 'кроки 10 і 19, примітка', 2)
 B("B.sent = true; if (c === to) go(10); else { to = c; post.start(); } return; }", "mail = c; if (c === to && last === JSON.stringify(pack())) { go(10); return; } ship(() => { B.sent = true; const same = c === to; to = c; if (same) go(10); else post.start(); }); return; }", 'надіслати контакт')
+B("if (!tgb.classList.contains('busy')) face9(); });", "if (!busy && !tgb.classList.contains('busy')) face9(); });", 'кнопка telegram не стає на місце «надсилаємо…»')
 if re.search('макет[:,]|mockup', b): raise SystemExit('brief.js: лишилося «це макет». Знайдіть крок, який удає, і додайте його сюди.')
 
 # ---------- «внести правки» на живих прикладах ----------

@@ -14,25 +14,25 @@ const BT = {
 const bt = k => t2(BT[k]).replace(/\n+/g, '<br>');
 /* what = чия справа (номер із cat), own = своїми словами, job = картка, pages і shop = з чого складається ціна */
 const B = { step: 2, what: -1, own: '', job: -1, have: [], pages: 1, shop: false, pick: 0, sent: false };
-/* справи: own мають свій готовий сайт і стоять картками з його картинкою. pic = обкладинка справи, у якої свого сайту ще немає (img/job-*.webp). для решти крок із сайтом минаємо, а в телефоні стоїть обкладинка: чужого сайту людина не бачить (31.12.2026, його слово).
-   t = який шаблон (без own лише для показу адмінки), cat = чиї товари показувати, own = сайт саме про цю справу, ink = темні слова на обкладинці.
+/* справи: own мають свій готовий сайт. pic = картинка справи (img/niche-*.webp, одна серія: те саме світло, ракурс і підлога), wall = колір її стіни, на ньому стоїть назва. для справ без свого сайту крок із сайтом минаємо, а в телефоні стоїть обкладинка: чужого сайту людина не бачить (31.12.2026, його слово).
+   t = який шаблон (без own лише для показу адмінки), cat = чиї товари показувати, own = сайт саме про цю справу.
    з'явився новий шаблон: додати його в ex/build.mjs і поставити тут t та own */
-/* картки стоять у цьому порядку: три ширші, під ними чотири з короткими словами. номери в JOBS не міняти: на них спираються слова адмінки й збережені відповіді */
-const CARDS = [0, 1, 3, 2, 6, 12, 10, 11, 4, 5, 7, 8, 9]; /* спершу справи з готовим сайтом (знімок), далі решта (іконка) */
+/* картки стоять у цьому порядку. номери в JOBS не міняти: на них спираються слова адмінки й збережені відповіді */
+const CARDS = [0, 1, 2, 12, 3, 6, 10, 11, 4, 5, 7, 8, 9]; /* спершу справи з готовим сайтом, далі решта. wide = де картка широка, на дві клітинки: d комп’ютер (у кожному з 5 рядів по одній, в останньому ще поле «своїми словами»), t планшет (5 рядів), p телефон (8 рядів). ряди повні, тож змінюється кількість карток або порядок: перерахувати */
 const JOBS = [
-  { uk: 'барбершоп', en: 'barbershop', t: 0, cat: 5, own: true },
-  { uk: 'психолог', en: 'therapist', t: 2, cat: 5, own: true },
-  { uk: 'вироби з глини', en: 'pottery', t: 1, cat: 4, own: true },
-  { uk: 'ресторан', en: 'restaurant', t: 3, cat: 6, own: true },
-  { uk: 'салон краси', en: 'beauty salon', t: 0, cat: 5, own: false, pic: 'salon', wall: '#EE9FB0', ink: true },
-  { uk: 'послуги', en: 'services', t: 2, cat: 5, own: false, pic: 'serv', wall: '#0E6A72' },
-  { uk: 'одяг', en: 'clothes', t: 6, cat: 0, own: true },
-  { uk: 'косметика', en: 'skincare', t: 1, cat: 1, own: false, pic: 'care', wall: '#A9CDAF', ink: true },
-  { uk: 'прикраси', en: 'jewellery', t: 1, cat: 3, own: false, pic: 'gem', wall: '#6E1231' },
-  { uk: 'їжа', en: 'food', t: 1, cat: 2, own: false, pic: 'food', wall: '#EDBB55', ink: true },
-  { uk: 'ремонт', en: 'renovation', t: 4, cat: 7, own: true },
-  { uk: 'кав’ярня', en: 'coffee shop', t: 5, cat: 8, own: true },
-  { uk: 'взуття', en: 'shoes', t: 7, cat: 10, own: true }
+  { uk: 'барбершоп', en: 'barbershop', t: 0, cat: 5, own: true, pic: 'barber', wall: '#79C994' },
+  { uk: 'психолог', en: 'therapist', t: 2, cat: 5, own: true, pic: 'psy', wall: '#B89FEB' },
+  { uk: 'вироби з глини', en: 'pottery', t: 1, cat: 4, own: true, pic: 'home', wall: '#F3AA85', wide: 'd p' },
+  { uk: 'ресторан', en: 'restaurant', t: 3, cat: 6, own: true, pic: 'rest', wall: '#F99D59' },
+  { uk: 'салон краси', en: 'beauty salon', t: 0, cat: 5, own: false, pic: 'salon', wall: '#F48A9F' },
+  { uk: 'послуги', en: 'services', t: 2, cat: 5, own: false, pic: 'serv', wall: '#53BFBD' },
+  { uk: 'одяг', en: 'clothes', t: 6, cat: 0, own: true, pic: 'cloth', wall: '#76AEEE' },
+  { uk: 'косметика', en: 'skincare', t: 1, cat: 1, own: false, pic: 'care', wall: '#AFEAC3' },
+  { uk: 'прикраси', en: 'jewellery', t: 1, cat: 3, own: false, pic: 'gem', wall: '#E38BC9', wide: 'd' },
+  { uk: 'їжа', en: 'food', t: 1, cat: 2, own: false, pic: 'food', wall: '#F3C33F', wide: 'd t p' },
+  { uk: 'ремонт', en: 'renovation', t: 4, cat: 7, own: true, pic: 'fix', wall: '#B3C1D8' },
+  { uk: 'кав’ярня', en: 'coffee shop', t: 5, cat: 8, own: true, pic: 'kava', wall: '#F8D4A7', wide: 'd t p' },
+  { uk: 'взуття', en: 'shoes', t: 7, cat: 10, own: true, pic: 'shoe', wall: '#D1E25D', wide: 'd' }
 ];
 /* «послуги» самі нічого не кажуть, тож питаємо, які саме: слова йдуть у те саме поле (B.own), а далі людина йде шляхом своїх слів, з обкладинкою «послуг» */
 const SVC = 5, SV = [['клінінг', 'cleaning'], ['юрист', 'lawyer'], ['репетитор', 'tutor'], ['фотограф', 'photographer']], svc = () => B.job === SVC;
@@ -67,7 +67,7 @@ const got = {}; function fetch1(i) { const m = EX[i]; if (got[i] || window.EXU) 
 /* справа без свого сайту: її обкладинка з картки й назва, а для своїх слів самі слова на спокійному екрані */
 function cover() {
   const c = JOBS[B.job], s = c && !(svc() && word()) ? two(c.uk, c.en) : B.own.trim(), long = Math.max(...s.split(/\s+/).map(w => w.length)), fs = Math.min(7.4, 64 / long, s.length > 40 ? 4.4 : s.length > 24 ? 5.4 : 9);
-  return `<div class="pg"><div class="sc cvr${c ? c.ink ? '' : ' lt' : ' own'}"${c ? ` style="background:${c.wall}"` : ''}>${c ? `<i style="background-image:url(${IMG('job-' + c.pic)})"></i>` : ''}<div class="cvt"><b style="font-size:${fs.toFixed(2)}em">${esc(s)}</b></div></div></div>`;
+  return `<div class="pg"><div class="sc cvr${c ? '' : ' own'}"${c ? ` style="background:${c.wall}"` : ''}>${c ? `<i style="background-image:url(${IMG('niche-' + c.pic)})"></i>` : ''}<div class="cvt"><b style="font-size:${fs.toFixed(2)}em">${esc(s)}</b></div></div></div>`;
 }
 const face = i => !warm ? '<div class="pg"></div>' : i === B.pick && bare() && (B.job >= 0 || B.step > 2) ? cover() : shown(i);
 /* ---------- три телефони ---------- */
@@ -218,7 +218,7 @@ const tpl = () => [bt('th'), bt('tp'), true];
 /* знімки на картках вантажаться, коли людина вже гортає сторінку, а не разом із першим екраном */
 let shots = false; const lit = () => { if (shots) return; shots = true; q.querySelectorAll('[data-im]').forEach(e => { e.style.backgroundImage = `url(${IMG(e.dataset.im)})`; }); };
 const VIEW = {
-  2: () => H(bt('b2h'), bt('b2p')) + `<div class="cats">${CARDS.map(i => { const c = JOBS[i]; return `<label class="cat ${c.own || c.pic ? 'ph' : ''}"><input type="radio" name="job" value="${i}" ${B.job === i ? 'checked' : ''}><span>${c.own ? `<i class="im m${c.t}" data-im="ex-${EX[c.t].k}0" style="background-color:${EX[c.t].css.wall}${shots ? `;background-image:url(${IMG('ex-' + EX[c.t].k + 0)})` : ''}"></i>` : c.pic ? `<i class="im" data-im="job-${c.pic}" style="background-color:${c.wall}${shots ? `;background-image:url(${IMG('job-' + c.pic)})` : ''}"></i>` : ico(ICS.job[i])}<b>${two(c.uk, c.en)}</b><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4L18 8"/></svg></span></label>`; }).join('')}</div>` + `<div class="svc" id="b-svc" role="group" aria-labelledby="b-svq" ${svc() ? '' : 'hidden'}><p id="b-svq">${bt('b2s')}</p><div class="rows chips">${SV.map(t2).map(s => `<label class="row"><input type="radio" name="svc" value="${s}" ${B.own.trim() === s ? 'checked' : ''}><span>${s}</span></label>`).join('')}</div></div>` + line('b-own', B.own, two('або своїми словами', 'or in your own words'), 'maxlength="60" autocapitalize="off" enterkeyhint="next"'),
+  2: () => H(bt('b2h'), bt('b2p')) + `<div class="cats">${CARDS.map(i => { const c = JOBS[i]; return `<label class="cat ${(c.wide || '').replace(/\w/g, 'w$&')}"><input type="radio" name="job" value="${i}" ${B.job === i ? 'checked' : ''}><span style="background-color:${c.wall}"><i class="im" data-im="niche-${c.pic}"${shots ? ` style="background-image:url(${IMG('niche-' + c.pic)})"` : ''}></i><b>${two(c.uk, c.en)}</b><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4L18 8"/></svg></span></label>`; }).join('')}</div>` + `<div class="svc" id="b-svc" role="group" aria-labelledby="b-svq" ${svc() ? '' : 'hidden'}><p id="b-svq">${bt('b2s')}</p><div class="rows chips">${SV.map(t2).map(s => `<label class="row"><input type="radio" name="svc" value="${s}" ${B.own.trim() === s ? 'checked' : ''}><span>${s}</span></label>`).join('')}</div></div>` + line('b-own', B.own, two('або своїми словами', 'or in your own words'), 'maxlength="60" autocapitalize="off" enterkeyhint="next"'),
   5: () => H(bt('b5h'), bt('b5p')) + rows('have', HAVE.map(t2), B.have),
   6: () => H(bt('b6h')) + `<div class="calc"><p class="s9"><strong id="b-sum" role="status"></strong></p><div class="r9"><span><b id="b-pg"></b><small>${two(`наступні по ${usd(O.pn)}`, `each extra one ${usd(O.pn)}`)}</small></span>${X.count(B.pages)}</div><label class="r9"><input type="checkbox" role="switch" class="vh" name="shop" ${B.shop ? 'checked' : ''}><span><b>${bt('b6s')} +${usd(O.ps)}</b><small>${bt('b6d')}</small></span><i class="sw9"></i></label></div><p class="note" id="b-max">${bt('b6m')}</p>`,
   8: () => { const t = tpl(); return `<h2 tabindex="-1">${t[0]}</h2><p id="b-why" role="status">${t[1]}</p>`; },
@@ -292,7 +292,7 @@ const ownLook = () => $('b-own')?.closest('.line').classList.toggle('full', !!B.
 /* питання про послуги з'являється під картками. список довгий, тож підводимо до нього, якщо його не видно над кнопкою */
 function asks(go1) {
   const e = $('b-svc'); if (!e) return; const was = e.hidden; e.hidden = !svc(); q.querySelectorAll('input[name=svc]').forEach(x => { x.checked = x.value === B.own.trim(); }); if (was !== e.hidden) { X.sized(); place(); }
-  if (!go1 || e.hidden) return; const d = $('b-own').closest('.line').getBoundingClientRect().bottom - nav.getBoundingClientRect().top; if (d > -8) scrollBy({ top: d + 40, behavior: calm.matches ? 'auto' : 'smooth' });
+  if (!go1 || e.hidden) return; const d = Math.max($('b-own').closest('.line').getBoundingClientRect().bottom, e.getBoundingClientRect().bottom) - nav.getBoundingClientRect().top; if (d > -8) scrollBy({ top: d + 40, behavior: calm.matches ? 'auto' : 'smooth' });
 }
 /* другий дотик до вибраної відповіді знімає вибір */
 q.addEventListener('click', e => { const i = e.target; if (i.name === 'svc' && B.own.trim() === i.value) setTimeout(() => { B.own = $('b-own').value = ''; said5(); }, 0); });

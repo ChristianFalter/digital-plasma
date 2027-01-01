@@ -1,15 +1,70 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><title>Приклад сайту</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="core.css">
-<link rel="modulepreload" href="js/kava.js">
-<link rel="modulepreload" href="js/c-K2PYJ7MW.js">
-<link rel="modulepreload" href="js/c-AAERANEB.js">
-<link rel="preload" as="image" fetchpriority="high" href="img/kava/p.webp" media="(max-aspect-ratio:9999/10000)">
-<link rel="preload" as="image" fetchpriority="high" href="img/kava/pm.webp" media="(max-aspect-ratio:9999/10000)">
-<link rel="preload" as="image" fetchpriority="high" href="img/kava/pj.webp" media="(max-aspect-ratio:9999/10000)">
-<link rel="preload" as="image" fetchpriority="high" href="img/kava/l.webp" media="(min-aspect-ratio:1/1)">
-<link rel="preload" as="image" fetchpriority="high" href="img/kava/lm.webp" media="(min-aspect-ratio:1/1)">
-<link rel="preload" as="image" fetchpriority="high" href="img/kava/lj.webp" media="(min-aspect-ratio:1/1)">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="kava.css">
+<link rel="modulepreload" href="js/kava-page.js">
+<link rel="modulepreload" href="js/kava-form.js">
+<link rel="preload" as="image" fetchpriority="high" href="img/kava/p1.webp" media="(max-aspect-ratio:9999/10000)">
+<link rel="preload" as="image" fetchpriority="high" href="img/kava/d1.webp" media="(min-aspect-ratio:1/1)">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="shan-c.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="onest-c.woff2"></head>
-<body><div id="ph" aria-hidden="true" style="position:fixed;inset:0;overflow:hidden;background:#e9dfcf"><img alt="" style="position:absolute;max-width:none;filter:blur(8px)"></div><script>(function(c){var W=innerWidth,H=innerHeight,v=c[W>=H?'l':'p'],b=v.box||[0,0].concat(v.size),s=Math.max(W/b[2],H/b[3]),i=document.querySelector('#ph img'),f=function(F,o,l,S,a){return Math.min(0,Math.max(S-s*F,S*a-s*(o+l*a)))+'px'};i.style.width=v.size[0]*s+'px';i.style.height=v.size[1]*s+'px';i.style.left=f(v.size[0],b[0],b[2],W,v.at[0]);i.style.top=f(v.size[1],b[1],b[3],H,v.at[1]);i.src=c.u[v.u]})({"u":{"p":"data:image/webp;base64,UklGRp4CAABXRUJQVlA4IJICAACQEACdASo4AGoAPt1eqE0opSQiLbVcARAbiUAZoJYc67eZ8KaxVDDoAiHajdR++fl3NhH2ALgzCTwmLJMN3X9xmMqOMM62AiVPSRsxJOVH3OgbOsqVop8qs8So47pyL0nOjc3Xi2nxDJ1l5XtJm5JCMqPeHWgOc9FDFSqSDsFM1Eur1tdXjO5ndG9QTgAA/vH/rXYX6BZxTDpdvx0KjDNQc+9rw3oiVGXORA82Vs72Qx9zA8dnkWx5UzEWi1gh/aQjNiNbRuSFMpnAdj9494xrsMNJ2yoW0NMUxGHQrWsapNbYS51uViD+ttlpMctzbx3upPg6lgkdS+5KTaeb+UlD40vCpdFlXxV3V3Np/MxE1UzuXjJv50TV/94II+8q8PPAWBrhzm+a0G/rRa9FyDMy1abyz1wcAVTbY1nfjM4lX/FABxAJNQbAtt+V/HNw4dch4FHJN3uMDxtktDABVuLteltPnB8ybqVWnb5ijeD7tZYRfl4101LO4djMyeVe3kxffll3j8g5C7JXgwUA0Xru3/nSTNQ/0rrbQtiU0+g11KiXxgOOoKsVNEvXVI7Uoh7jRMdC+YpD6fVRb9RN7VTi2SCGGm00y6x3laV7geiyt+OedYmwfqFUJnSYoNpWP4trKi+vK9GFIZNKzVPmKwx1tViNj3D6etFvXawjUIrofylccQ/y9iB8Qc6j3eChM9TLoAwcGb66o7TeoRivkWo3euT/zvYfmO0eIpuo5UP4nYQYZwnx0q55No+vA4I+IskGbWOw3/L1+v2RWtnghKXRM29pW7PZIQKfb7NALGHTIch076AbyMcGvT6YKP3IjROEb2t4QgohwlF2LXTKbGYm+cJADqir5eZIcnkiF7p+yAAA","l":"data:image/webp;base64,UklGRmwCAABXRUJQVlA4IGACAAAQDwCdASpgADwAPt1gq1CopSOiqrIKgRAbiWMAy+W/Mcddl7/OzO3YCe0uXgSoUs9G3Bsel2mGPj6Wn92Ts96PGSruyyRWD5urV0khFMICnQeaSo6iO++pcK0i8LZsm6+38MhoFstLyyrrHds2bX9TDnFZdfiTqrz7VOT1ddtDjEAA/vaFqG8g+0wot+uUmgKKKbSBcZL/e28urxe9N9cdkFxJx4k1bSP348jvnX7KdemuFWIvnY8eebU3CYpBOkTczDr9mpU6HgMNN496nWJx1K9ZNeqQOMBsn62mDPJDfffNsZpPuywFKlFtcWSsp6mKJpg446BwgiA95c26IUTfoscKq8kKyNP49ItayFi6yqQ77HTHDLPFaFwYvM0BHTWYUfwKReUTR458L9yyXjcexnCTNyzTIbLv1JcIGio8Pry321jgA3koaeXDjKaKyv5M+btuRP7GEgTlUzkJhHfJPxZUa0XaMmebyVRIP08mgOo/dRq6q/5tSYbqEUw4tUQb5wH+yZlpsL7d7Ax0KIRBZvyI3kixDkx8nfup4b6BeZH+GaP8lDVINnnKIxbkyS273JZFjtTbUQBZKCAlzZpOj/WAQmWkqmYqo41EOb4IAapAo/cs1gLMP2URN28oqktp0X/buQwLGzhLaBYQJVYbOXzHunWFNWSnn0/AU9HCp/LUiI1yJupJpFdz7THjySJP+6+sh6Bjg5yV8iMidOsLNItBFmjxhJjlD6hQ0bhck0K6fqMPPW9YIE6EP5IgsxBM1C3YNvbQDKEkESGSgkJZc8Vsrb7vyn2IM6s64dUgAA=="},"p":{"u":"p","size":[980,1860],"at":[0.5,1]},"l":{"u":"l","size":[1800,1125],"at":[0.7,0.5]}})</script><div id="app"></div><script type="module" src="js/kava.js"></script></body></html>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="onest-c.woff2"></head><body>
+<div id="app" class="tp">
+<header class="hd"><a class="lg" href="#scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h15v7.5a7.5 7.5 0 0 1-15 0z" fill="currentColor"/><path d="M17 8h2a3 3 0 0 1 0 6.5h-2.5M1 22h17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Друга чашка</span></a></header>
+
+<main>
+<!-- 1. сцена -->
+<section id="scene" class="scene"><div class="pin">
+  <div class="bg"><canvas id="cv" role="img" aria-label="Стіл біля вікна кав'ярні: перша чашка порожніє, глечик ллє молоко в другу"></canvas></div>
+  <div class="say">
+    <div class="w on"><h1>перша</h1><p>кав’ярня, де друга чашка смачніша за першу</p></div>
+    <div class="w"><h2>ще одну?</h2><p>перша була, щоб прокинутись.</p></div>
+    <div class="w"><h2>друга</h2><p>молоко малює. нікуди не поспішаємо.</p></div>
+    <a class="bt" href="#order">замовити з собою</a>
+  </div>
+</div></section>
+
+<!-- 2. вибір -->
+<section id="choice" class="choice" aria-label="що наливаємо"><h2 class="ttl">що <br>наливаємо</h2>
+  <div class="cups" id="cups"></div>
+</section>
+
+<!-- 3. під себе -->
+<section id="fit" class="fit">
+  <figure class="top" id="top"></figure>
+  <div class="ctl">
+    <h2>яка сьогодні</h2>
+    <p class="now"><span id="now"></span> <b id="price"></b></p>
+    <div id="opts"></div>
+  </div>
+</section>
+<section class="menu">
+  <div class="mh"><h2>до другої чашки</h2><p id="date"></p></div>
+  <ul id="food"></ul>
+</section>
+
+<!-- 4. дія -->
+<section id="order" class="order">
+  <div class="shot"><picture><source media="(min-aspect-ratio:1/1) and (min-width:700px)" srcset="img/kava/a-d.webp"><img src="img/kava/a-p.webp" alt="Паперова чашка з собою на стійці біля відчинених дверей"></picture><p class="tag" aria-hidden="true"><span id="tag"></span></p></div>
+  <div class="do"><h2>вже<br>мелемо</h2>
+  <form id="form" class="fm" novalidate>
+    <p class="sum" id="sum"></p>
+    <div class="f"><label for="phone">телефон</label>
+    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380">
+    <p class="err" id="err" role="alert"></p></div>
+    <button class="bt">замовити за <span id="total"></span></button>
+    <p class="ok" id="ok" role="status"></p>
+  </form></div>
+</section>
+<section id="place" class="place">
+  <img src="img/kava/s.webp" alt="Кав'ярня з вулиці: зелені двері, червоний навіс, два столики">
+  <div class="card">
+    <h2>вулиця<br>ранкова, 2</h2>
+    <dl><div><dt>пн–пт</dt><dd>8:00–20:00</dd></div><div><dt>сб–нд</dt><dd>9:00–21:00</dd></div></dl>
+    <button class="bt" id="way" type="button">як дійти</button>
+    <p class="ok" id="wayok" role="status"></p>
+  </div>
+  <p class="note">приклад сайту. назва, адреса, години, меню й ціни вигадані, замовлення нікуди не йде.</p>
+</section>
+</main></div>
+<script type="module" src="js/kava-page.js"></script>
+</body></html>

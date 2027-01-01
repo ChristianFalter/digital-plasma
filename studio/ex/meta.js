@@ -207,7 +207,7 @@ window.EXM = [
   "kind": "кав’ярня",
   "name": "Друга чашка",
   "mark": "<path d=\"M2 6h15v7.5a7.5 7.5 0 0 1-15 0z\"/><path d=\"M17 8h2a3 3 0 0 1 0 6.5h-2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"/><path d=\"M1 22.3h17\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>",
-  "h": "ще одну?",
+  "h": "перша",
   "p": "кав’ярня, де друга чашка смачніша за першу",
   "css": {
    "sdb": "var(--ink)",
@@ -223,7 +223,7 @@ window.EXM = [
    "ink": "#7c1609",
    "paper": "#fdf3e2",
    "card": "#fdf3e2",
-   "hc": "#b92b18",
+   "hc": "#7c1609",
    "wall": "#e9dfcf",
    "ac": "#d8361f",
    "on": "#fdf3e2",
@@ -232,20 +232,17 @@ window.EXM = [
   },
   "pre": [
    "kava.html",
-   "core.css",
-   "js/kava.js",
-   "js/c-K2PYJ7MW.js",
-   "js/c-AAERANEB.js"
+   "kava.css",
+   "js/kava-page.js",
+   "js/kava-form.js"
   ],
   "p2": [
-   "img/kava/p.webp",
-   "img/kava/pm.webp",
-   "img/kava/pj.webp"
+   "img/kava/p1.webp",
+   "img/kava/p2.webp"
   ],
   "l": [
-   "img/kava/l.webp",
-   "img/kava/lm.webp",
-   "img/kava/lj.webp"
+   "img/kava/d1.webp",
+   "img/kava/d2.webp"
   ]
  },
  {

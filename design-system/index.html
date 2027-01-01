@@ -6,15 +6,15 @@
 <title>Design system</title>
 <!-- Файл збирає design-system-update.py з карти потоків. Руками не правити: наступне оновлення перезапише. -->
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#0e0805">
 <link rel="icon" href="/icon.svg?v=4" type="image/svg+xml">
 <link rel="alternate icon" href="/favicon.ico?v=4" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/tokens.css?v=a695fc4f">
+<link rel="stylesheet" href="/tokens.css?v=07dd96cd">
 <style>
-:root{--bg:var(--screen-background);--panel:#0b0e16;--line:rgba(255,255,255,.09);--ink:#E8E8EA;--mute:#8E8E93;--chip:#161a24;--inv:#F2F2F7;--invink:#1C1C1E}
+:root{--bg:var(--screen-background);--panel:#140e0b;--line:rgba(255,255,255,.09);--ink:#E8E8EA;--mute:#8E8E93;--chip:#1e1815;--inv:#F2F2F7;--invink:#1C1C1E}
 body.day{--bg:#F4F4F6;--panel:#FFFFFF;--line:#E3E3E6;--ink:#1C1C1E;--mute:#8A8A8E;--chip:#F4F4F6;--inv:#1C1C1E;--invink:#FFFFFF}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -232,7 +232,7 @@ const srcsOf=t=>[...new Set(t.res.map(dirOf).filter(o=>o&&o.ty!=='B'))];
 const upTo=(T,P)=>{const q=[...T];while(q.length)srcsOf(q.pop()).forEach(o=>{if(o.t==='p'){if(P)P.add(o)}else if(!T.has(o)){T.add(o);q.push(o)}})};
 const tokUsed=t=>tokUsers.has(t)||[...(aliasOfTok.get(t)||[])].some(x=>x!==t&&tokUsers.has(x));
 const modesOf=(t,p)=>{const m=t.res.filter(r=>dirOf(r)===p).map(r=>r.mode);return m.length===t.modes.length&&t.modes.length>1?'усі режими':(t.modes.length>1?m.join(', '):'значення')};
-const TH={night:{bg:getComputedStyle(document.documentElement).getPropertyValue('--screen-background').trim(),card:'#10131b',stroke:'rgba(255,255,255,.10)',ink:'#E8E8EA',mute:'#8E8E93',inv:'#F2F2F7',invInk:'#1C1C1E',warm:'#FFCD96',cool:'#82AAFA',smk:'#282d32',smkInk:'#e6ebf0',blend:'screen',base:.28,focusA:.5},
+const TH={night:{bg:getComputedStyle(document.documentElement).getPropertyValue('--screen-background').trim(),card:'#181210',stroke:'rgba(255,255,255,.10)',ink:'#E8E8EA',mute:'#8E8E93',inv:'#F2F2F7',invInk:'#1C1C1E',warm:'#FFCD96',cool:'#82AAFA',smk:'#282d32',smkInk:'#e6ebf0',blend:'screen',base:.28,focusA:.5},
 day:{bg:'#F4F4F6',card:'#FFFFFF',stroke:'#E3E3E6',ink:'#1C1C1E',mute:'#8A8A8E',inv:'#1C1C1E',invInk:'#FFFFFF',warm:'#B07A45',cool:'#4A6FB0',smk:'#e6ebf0',smkInk:'#14191e',blend:'multiply',base:.3,focusA:.5}};
 let theme='night';
 const X=[0,350,700,1050],WN=200;

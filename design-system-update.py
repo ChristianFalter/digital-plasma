@@ -63,6 +63,8 @@ sub("document.body.classList.toggle('day',theme==='day');","document.body.classL
 s=site_tokens.section(s,'design-system','карта')
 sub(':root{--bg:#05070d;',':root{--bg:var(--screen-background);')
 sub("night:{bg:'#05070d',","night:{bg:getComputedStyle(document.documentElement).getPropertyValue('--screen-background').trim(),")
+# панелі й картки нічної теми теплі, як тло (у карті на claude.ai вони холодні)
+sub('--panel:#0b0e16','--panel:#140e0b'); sub('--chip:#161a24','--chip:#1e1815'); sub("card:'#10131b'","card:'#181210'")
 i=s.index('<style>'); s=s[:i]+site_tokens.link()+'\n'+s[i:]
 # прев'ю лише для переглянутих картинок
 i=s.index('const SZ=')+9; j=s.index(';\nconst VARS=',i); SZ=json.loads(s[i:j])

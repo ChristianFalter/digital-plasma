@@ -61,8 +61,8 @@
 | `--content-on-light` | текст на світлій кнопці |
 | `--accent` | бурштин |
 
-- Змінити тло всюди: поправити `--screen-background` у `:root`, прибрати рядки винятків нижче, запустити `python3 -I site_tokens.py`. Скрипт переносить колір туди, де браузер змінних не читає (`theme-color`, `background` шейдера), і міняє мітку `?v=` на всіх сторінках. `--check` лише перевіряє.
-- Винятки: розділ каже про себе `<html lang="uk" data-section="…">`, а його значення стоїть рядком у тому ж `tokens.css`. Зараз тло своє в меню, digital plasma, sound shapes і design system.
+- Змінити тло всюди: поправити `--screen-background` у `:root` і запустити `python3 -I site_tokens.py`. Скрипт переносить колір туди, де браузер змінних не читає (`theme-color`, `background` шейдера), і міняє мітку `?v=` на всіх сторінках. `--check` лише перевіряє.
+- Винятки: розділ каже про себе `<html lang="uk" data-section="…">`, а його значення стоїть рядком у тому ж `tokens.css`. Тло з 1.01.2027 у всіх одне, `#0e0805`. Свої значення мають лише `/vohnyk/` (другорядний текст) і `/orders/` (світіння). Панелі `/design/` і `/design-system/` лежать у самих сторінках, теплі під це тло.
 - Прозорий відтінок: `color-mix(in srgb,var(--screen-background) 60%,transparent)`, не `rgba(…)` з числами.
 - Нова сторінка: `data-section` на `<html>`, `<link rel="stylesheet" href="/tokens.css">` перед рештою стилів, тоді `site_tokens.py`.
 - `/psychology/` і `/design-system/` отримують ці змінні від своїх скриптів оновлення, у вихідних картах кольори лишаються числами.

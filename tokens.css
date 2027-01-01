@@ -10,9 +10,5 @@
 --accent:#e8a91e;            /* бурштин */
 }
 /* Розділи, що зараз мають своє значення (<html data-section="…">). Прибрати рядок = розділ переходить на спільний колір */
-:root[data-section=menu]{--screen-background:#050100}          /* /, /products/, /tools/ */
-:root[data-section=plasma]{--screen-background:#0c0c10}        /* /design/ */
-:root[data-section=sound]{--screen-background:#050506}         /* /sound/, темна тема */
-:root[data-section=design-system]{--screen-background:#05070d} /* /design-system/, нічна тема */
 :root[data-section=vohnyk]{--content-secondary:#c3bbb1}        /* /vohnyk/ */
 :root[data-section=orders]{--screen-glow:#4a2a12}              /* /orders/ */

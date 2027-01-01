@@ -31,9 +31,9 @@ window.EXM = [
    "barber.html",
    "core.css",
    "js/barber.js",
-   "js/c-UWI74HZ7.js",
-   "js/c-WS3UAHBF.js",
-   "js/c-XOK4QE4E.js",
+   "js/c-6NIFKK5U.js",
+   "js/c-ALVCFLOG.js",
+   "js/c-PFFDFWKT.js",
    "js/c-VHNSBD2M.js",
    "img/barber/plate.webp",
    "img/barber/a00.webp",
@@ -65,12 +65,12 @@ window.EXM = [
    "home.html",
    "core.css",
    "js/home.js",
-   "js/c-WS3UAHBF.js",
-   "js/c-M6VAWR6Z.js",
-   "js/c-XOK4QE4E.js",
+   "js/c-B6TMPACK.js",
+   "js/c-PFFDFWKT.js",
+   "js/c-ALVCFLOG.js",
    "js/c-VHNSBD2M.js",
-   "js/c-ITFKOTQE.js",
-   "js/c-PYO6QAZ4.js"
+   "js/c-7I4PAE5U.js",
+   "js/c-J7IHZGUL.js"
   ]
  },
  {
@@ -101,11 +101,11 @@ window.EXM = [
    "psy.html",
    "core.css",
    "js/psy.js",
-   "js/c-WS3UAHBF.js",
-   "js/c-XOK4QE4E.js",
+   "js/c-ALVCFLOG.js",
+   "js/c-PFFDFWKT.js",
    "js/c-VHNSBD2M.js",
-   "js/c-75ZRC6KZ.js",
-   "js/c-PYO6QAZ4.js"
+   "js/c-4VSMCMJK.js",
+   "js/c-J7IHZGUL.js"
   ]
  },
  {
@@ -139,9 +139,9 @@ window.EXM = [
    "rest.html",
    "core.css",
    "js/rest.js",
-   "js/c-UWI74HZ7.js",
-   "js/c-WS3UAHBF.js",
-   "js/c-XOK4QE4E.js",
+   "js/c-6NIFKK5U.js",
+   "js/c-ALVCFLOG.js",
+   "js/c-PFFDFWKT.js",
    "js/c-VHNSBD2M.js"
   ],
   "p2": [
@@ -190,8 +190,8 @@ window.EXM = [
    "remont.html",
    "core.css",
    "js/remont.js",
-   "js/c-WS3UAHBF.js",
-   "js/c-XOK4QE4E.js",
+   "js/c-ALVCFLOG.js",
+   "js/c-PFFDFWKT.js",
    "js/c-VHNSBD2M.js"
   ],
   "p2": [
@@ -239,8 +239,8 @@ window.EXM = [
    "kava.html",
    "core.css",
    "js/kava.js",
-   "js/c-WS3UAHBF.js",
-   "js/c-XOK4QE4E.js",
+   "js/c-ALVCFLOG.js",
+   "js/c-PFFDFWKT.js",
    "js/c-VHNSBD2M.js"
   ],
   "p2": [
@@ -283,8 +283,8 @@ window.EXM = [
    "negoda.html",
    "core.css",
    "js/negoda.js",
-   "js/c-WS3UAHBF.js",
-   "js/c-XOK4QE4E.js",
+   "js/c-ALVCFLOG.js",
+   "js/c-PFFDFWKT.js",
    "js/c-VHNSBD2M.js"
   ],
   "l": [
@@ -296,6 +296,52 @@ window.EXM = [
    "img/negoda/a.webp",
    "img/negoda/b.webp",
    "img/negoda/s.webp"
+  ]
+ },
+ {
+  "k": "obydva",
+  "kind": "кросівки",
+  "name": "обидва",
+  "mark": "<ellipse cx=\"5.2\" cy=\"12\" rx=\"4.9\" ry=\"11.4\" transform=\"rotate(-9 5.2 12)\"/><ellipse cx=\"18.8\" cy=\"12\" rx=\"4.9\" ry=\"11.4\" transform=\"rotate(9 18.8 12)\"/>",
+  "h": "Спершу лівий",
+  "p": "Один колір від шнурка до підошви.",
+  "css": {
+   "fd": "'Wix Madefor Display'",
+   "fb": "'Wix Madefor Display'",
+   "fw": 600,
+   "ls": "-.045em",
+   "lh": 1,
+   "fsl": 1.1,
+   "h": "32px",
+   "hd": "clamp(64px,7.6vw,136px)",
+   "fs3": 0.86,
+   "ink": "#111",
+   "paper": "#fff",
+   "hc": "#111",
+   "wall": "#ffffff",
+   "ac": "#fff",
+   "on": "#111",
+   "deep": "#fff"
+  },
+  "pre": [
+   "obydva.html",
+   "core.css",
+   "js/obydva.js",
+   "js/c-ALVCFLOG.js",
+   "js/c-PFFDFWKT.js",
+   "js/c-VHNSBD2M.js"
+  ],
+  "p2": [
+   "img/obydva/p_a.webp",
+   "img/obydva/k/p.json",
+   "img/obydva/k/dec.js",
+   "img/obydva/k/p0.json"
+  ],
+  "l": [
+   "img/obydva/l_a.webp",
+   "img/obydva/k/l.json",
+   "img/obydva/k/dec.js",
+   "img/obydva/k/l0.json"
   ]
  }
 ];

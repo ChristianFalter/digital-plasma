@@ -18,7 +18,7 @@ const B = { step: 2, what: -1, own: '', job: -1, have: [], pages: 1, shop: false
    t = який шаблон (без own лише для показу адмінки), cat = чиї товари показувати, own = сайт саме про цю справу, ink = темні слова на обкладинці.
    з'явився новий шаблон: додати його в ex/build.mjs і поставити тут t та own */
 /* картки стоять у цьому порядку: три ширші, під ними чотири з короткими словами. номери в JOBS не міняти: на них спираються слова адмінки й збережені відповіді */
-const CARDS = [0, 1, 3, 2, 6, 10, 11, 4, 5, 7, 8, 9]; /* спершу справи з готовим сайтом (знімок), далі решта (іконка) */
+const CARDS = [0, 1, 3, 2, 6, 12, 10, 11, 4, 5, 7, 8, 9]; /* спершу справи з готовим сайтом (знімок), далі решта (іконка) */
 const JOBS = [
   { uk: 'барбершоп', en: 'barbershop', t: 0, cat: 5, own: true },
   { uk: 'психолог', en: 'therapist', t: 2, cat: 5, own: true },
@@ -31,32 +31,33 @@ const JOBS = [
   { uk: 'прикраси', en: 'jewellery', t: 1, cat: 3, own: false, pic: 'gem', wall: '#6E1231' },
   { uk: 'їжа', en: 'food', t: 1, cat: 2, own: false, pic: 'food', wall: '#EDBB55', ink: true },
   { uk: 'ремонт', en: 'renovation', t: 4, cat: 7, own: true },
-  { uk: 'кав’ярня', en: 'coffee shop', t: 5, cat: 8, own: true }
+  { uk: 'кав’ярня', en: 'coffee shop', t: 5, cat: 8, own: true },
+  { uk: 'взуття', en: 'shoes', t: 7, cat: 10, own: true }
 ];
 /* «послуги» самі нічого не кажуть, тож питаємо, які саме: слова йдуть у те саме поле (B.own), а далі людина йде шляхом своїх слів, з обкладинкою «послуг» */
 const SVC = 5, SV = [['клінінг', 'cleaning'], ['юрист', 'lawyer'], ['репетитор', 'tutor'], ['фотограф', 'photographer']], svc = () => B.job === SVC;
 /* слова людини про справу. саме слово «послуги» чи одна літера не відповідь */
 const word = () => { const s = B.own.trim(), l = s.replace(/[^\p{L}]+/gu, ' ').trim(); return l.replace(/ /g, '').length < 2 || /^((різні|інші|усі|всі|мої|наші|будь які|other|various|all|my|our) )?(послуг[аиу]|сервіси?|services?)$/i.test(l) ? '' : s; };
 const job = () => svc() && word() ? undefined : JOBS[B.job], what = () => B.job < 0 || svc() ? -1 : JOBS[B.job].cat;
-/* cat: 0 одяг, 1 косметика, 2 їжа, 3 прикраси, 4 вироби з глини, 5 послуги, 6 ресторан, 7 ремонт, 8 кав'ярня, 9 = своїми словами й ні на що з цього не схоже */
-const WEAR = { test: s => /одяг|футбол(к|ок)|худі|світшот|сукн|плать|куртк|пальт|плащ|дощовик|білизн|джинс|clothes|clothing|apparel|fashion|t-?shirt|hoodie|dress|jacket/i.test(s) && !/ремонт|хімчист|прокат|оренд|пошит|ательє|постільн|repair|rental|tailor|dry.?clean/i.test(s) }, CUP = /кав.?ярн|кофейн|еспресо|(^|\s)кав[аиуі](?=$|[\s,.])|обсмаж|coffee|espresso/i, EAT = /ресторан|кафе|піцер|суші|бістро|бургер|пекарн|їдальн|кейтерин|restaurant|caf[eé]|pizz|sushi|bistro|burger|bakery|catering/i, FIX = { test: s => /ремонт|оздоблен|будівниц|дизайн.{0,3}інтер|плиточн|маляр|renovat|refurbish|interior/i.test(s) && !/авто|машин|телефон|ноутбук|технік|взутт|годинник|одяг|велосип|car\b|phone|laptop|shoe|bike/i.test(s) }, cat = () => B.what >= 0 ? B.what : word() ? (WEAR.test(B.own) ? 0 : CUP.test(B.own) ? 8 : EAT.test(B.own) ? 6 : FIX.test(B.own) ? 7 : 9) : -1;
-/* готові сайти з templates/: ex/meta.js має їхні назви, слова й кольори, img/ex-* їхні екрани. порядок: 0 барбершоп, 1 глек, 2 психолог, 3 ресторан, 4 ремонт, 5 кав’ярня, 6 одяг */
-const EX = window.EXM, KIND = ['барбершоп', 'магазин кераміки', 'психолог', 'ресторан', 'ремонт квартир', 'кав’ярня', 'магазин одягу'];
-/* найближчий: одяг → одяг, кав’ярня → кав’ярня, інший заклад із їжею → ресторан, ремонт і оздоблення → ремонт, товари → магазин, розмова й порада → психолог, решта послуг → запис до майстра */
-const TALK = /псих|терап|консульт|коуч|юрист|адвокат|бухг|нотар|курс|навч|викла|репет|тренер|лікар|law|therap|coach|consult|tutor|course/i, near = () => { if (job()) return job().t; const c = cat(), w = B.own.toLowerCase(); return !c ? 6 : c > 0 && c < 5 ? 1 : c > 5 && c < 9 ? c - 3 : TALK.test(w) ? 2 : c === 9 && B.shop ? 1 : 0; };
+/* cat: 0 одяг, 1 косметика, 2 їжа, 3 прикраси, 4 вироби з глини, 5 послуги, 6 ресторан, 7 ремонт, 8 кав'ярня, 9 = своїми словами й ні на що з цього не схоже, 10 взуття */
+const SHOE = { test: s => /взутт|крос+[іо]во?к|обув|кеди|(^|\s)кедів|черевик|чоб[оі]т|туфе?л|босоніж|капц|тапоч|сандал|мокасин|shoes?\b|sneaker|trainers|(^|\s)boots?\b|footwear|sandals/i.test(s) && !/ремонт|чистк|хімчист|прокат|пошит|майстерн|repair|cleaning|cobbler/i.test(s) }, WEAR = { test: s => /одяг|футбол(к|ок)|худі|світшот|сукн|плать|куртк|пальт|плащ|дощовик|білизн|джинс|clothes|clothing|apparel|fashion|t-?shirt|hoodie|dress|jacket/i.test(s) && !/ремонт|хімчист|прокат|оренд|пошит|ательє|постільн|repair|rental|tailor|dry.?clean/i.test(s) }, CUP = /кав.?ярн|кофейн|еспресо|(^|\s)кав[аиуі](?=$|[\s,.])|обсмаж|coffee|espresso/i, EAT = /ресторан|кафе|піцер|суші|бістро|бургер|пекарн|їдальн|кейтерин|restaurant|caf[eé]|pizz|sushi|bistro|burger|bakery|catering/i, FIX = { test: s => /ремонт|оздоблен|будівниц|дизайн.{0,3}інтер|плиточн|маляр|renovat|refurbish|interior/i.test(s) && !/авто|машин|телефон|ноутбук|технік|взутт|годинник|одяг|велосип|car\b|phone|laptop|shoe|bike/i.test(s) }, cat = () => B.what >= 0 ? B.what : word() ? (WEAR.test(B.own) ? 0 : SHOE.test(B.own) ? 10 : CUP.test(B.own) ? 8 : EAT.test(B.own) ? 6 : FIX.test(B.own) ? 7 : 9) : -1;
+/* готові сайти з templates/: ex/meta.js має їхні назви, слова й кольори, img/ex-* їхні екрани. порядок: 0 барбершоп, 1 глек, 2 психолог, 3 ресторан, 4 ремонт, 5 кав’ярня, 6 одяг, 7 взуття */
+const EX = window.EXM, KIND = ['барбершоп', 'магазин кераміки', 'психолог', 'ресторан', 'ремонт квартир', 'кав’ярня', 'магазин одягу', 'магазин взуття'];
+/* найближчий: одяг → одяг, взуття → взуття, кав’ярня → кав’ярня, інший заклад із їжею → ресторан, ремонт і оздоблення → ремонт, товари → магазин, розмова й порада → психолог, решта послуг → запис до майстра */
+const TALK = /псих|терап|консульт|коуч|юрист|адвокат|бухг|нотар|курс|навч|викла|репет|тренер|лікар|law|therap|coach|consult|tutor|course/i, near = () => { if (job()) return job().t; const c = cat(), w = B.own.toLowerCase(); return !c ? 6 : c === 10 ? 7 : c > 0 && c < 5 ? 1 : c > 5 && c < 9 ? c - 3 : TALK.test(w) ? 2 : c === 9 && B.shop ? 1 : 0; };
 const exact = () => { const k = near(); return job() ? job().own : k === 1 ? false : k === 6 ? !cat() : k > 2 ? cat() === k + 3 : k ? /псих|терап|psych|therap/i.test(B.own) && !/фізіо|physio/i.test(B.own) : /барбер|стриж|перукар|barber|haircut/i.test(B.own); };
 /* справу вже назвали, а свого сайту для неї немає */
 const bare = () => cat() < 0 ? svc() : !exact();
 const N = 6, sec = $('brief'), form = $('bform'), q = $('bq'), nav = $('bnav'), zone = $('bzone'), stage = $('trio'), cnt = $('bcount'), t2 = a => two(a[0], a[1]);
 /* ---------- екран макета ---------- */
 /* екран готового сайту: знімок шаблону, а назва бренду й перша фраза живі. e = міра: 1em телефона = 10, сайт знято на ширині 400 */
-const px = v => (v * .105).toFixed(2) + 'em', H1 = [106, 52.6, 65, 89.6, 92, 75.6, 69.6];
+const px = v => (v * .105).toFixed(2) + 'em', H1 = [106, 52.6, 65, 89.6, 92, 75.6, 69.6, 32];
 function shown(i) {
   const m = EX[i], c = m.css, hc = c.hc || c.paper, own = B.own.trim(), pic = j => `background:${c.wall} url(${IMG('ex-' + m.k + j)}) 50%/100% 100%`;
   const hd = (col, sh) => `<b class="exn" style="color:${col};font-size:${px(20 * (c.fsl || 1))}"><svg viewBox="0 0 24 24" fill="currentColor">${m.mark}</svg><span>${esc(m.name)}</span></b>`;
   const hero = `<div class="exh" style="color:${hc}"><b style="font-size:${px(H1[i])}">${esc(m.h).replace(/\n/g, '<br>')}</b><p ${own ? 'class="own"' : ''}>${esc(own || m.p)}</p></div>`;
   const sc = (j, st, x) => `<div class="sc ex ex-${m.k}" style="top:${j * 91.2}em;${st};--fd:${c.fd.replace(/"/g, "'")};--fw:${c.fw};--ls:${c.ls};--lh:${c.lh};--bf:${c.fb || 'Onest'}">${x}</div>`;
-  const ask = hd(i === 6 ? hc : c.paper), mt = hd(i === 6 || i % 3 && i < 5 ? hc : '#fff');
+  const ask = hd(i > 5 ? hc : c.paper), mt = hd(i > 5 || i % 3 && i < 5 ? hc : '#fff');
   return `<div class="pg">${sc(0, pic(0), hd(hc) + hero)}${sc(1, pic(1), mt)}${sc(2, pic(2), ask)}</div>`;
 }
 /* екрани прикладів вантажимо не з відкриттям сторінки, а коли бриф уже близько або сторінка вже спокійна */

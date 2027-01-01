@@ -358,6 +358,8 @@ const K = {
 const PART1 = ['hero', 'how', 'frame', 'look', 'serv', 'world'], PART2 = ['works', 'lamp', 'born'], ORDER = [...PART1, ...PART2], ONAXIS = ['hero', 'how', 'frame', 'look', 'serv', 'world', 'works', 'lamp'];
 /* у скільки разів коротше гортається крок 1–5, ніж решта сцен. висоти кроків у style.css (#how … #world) пораховані з цим самим числом */
 const STEP = .5, SHORT = ['how', 'frame', 'look', 'serv'];
+/* те саме для робіт: його 7 свайпів між Vohnyk і Born to стали трьома. висоти #works, #lamp, #born пораховані з цим числом */
+const STEP2 = 3 / 7, LEN = id => SHORT.includes(id) ? STEP : id === 'works' || id === 'lamp' ? STEP2 : 1;
 let VW = innerWidth, VH = innerHeight, XD = 0, keys = [], keys2 = [], at = {}, U = 1, lampR = null;
 /* заголовок першого екрана постійний; назва бренду живе лише в телефоні */
 const HERO = $('w-hero');
@@ -379,7 +381,7 @@ const squeeze = { t: 0, need: 0, low: 0, z: null,
 function blocks() { for (const P of [P1, P2]) for (const c of P.SC) { const p = P === P1 ? PIN : PIN2, l = [c.fr?.querySelector('.ask,.step,.work,.say'), c.w?.classList.contains('big') ? c.w : null].filter(Boolean); c.q = c.fr && l.map(e => { let x = 0; for (let n = e; n && n !== p; n = n.offsetParent) x += n.offsetLeft; const y = topIn(e, p); return [x, y, x + e.offsetWidth, y + e.offsetHeight]; }).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]); } }
 function measure() {
   const w = WIDE.matches, W1 = k => K[k][w ? 'd' : 'm']; PILE.size();
-  at = {}; for (const id of [...ORDER, 'brief', 'plus', 'bye']) { const e = $(id), q = e.parentNode; at[id] = { a: e.offsetTop + (q.id === 'app' ? 0 : q.offsetTop), h: e.offsetHeight }; at[id].b = at[id].a + Math.max(0, at[id].h - VH * (SHORT.includes(id) ? STEP : 1)); }
+  at = {}; for (const id of [...ORDER, 'brief', 'plus', 'bye']) { const e = $(id), q = e.parentNode; at[id] = { a: e.offsetTop + (q.id === 'app' ? 0 : q.offsetTop), h: e.offsetHeight }; at[id].b = at[id].a + Math.max(0, at[id].h - VH * LEN(id)); }
   const im = w ? { W: 1600, H: 1000, r: RECT.d } : { W: 900, H: 1800, r: RECT.m }, [ix, iy, iw, ih] = im.r;
   const wt = topIn(document.querySelector('#f-lamp .work'), $('pin2')), HX = VH + XD, k = Math.max(VW / im.W, HX / im.H, w ? 0 : (HX - wt + 46) / (im.H - iy - ih)), midx = (VW - im.W * k) / 2, ox = w ? Math.min(0, Math.max(VW - im.W * k, VW * .64 - (ix + iw / 2) * k)) : midx, mid = (VH - im.H * k) / 2;
   const oy = w ? mid : Math.min(0, Math.max(HX - im.H * k, wt - 46 - (iy + ih) * k));
@@ -401,7 +403,7 @@ const RECT = /*RECT*/{ d: [891.802, 347.1087, 280.3959, 422.283], m: [345.8805, 
 function build() {
   keys = []; keys2 = []; const w = WIDE.matches;
   const put = (s, id, v) => { v = v === 'lamp' || v === 'lamp2' ? [lampR.x, lampR.y, lampR.sx, 0, 360, 0] : [...v]; if (!w && v[4] !== 360 && ONAXIS.includes(id)) v[0] = -middle(v[1] * VH, rot(v[3], v[4], v[5], v[2]), U, VH) / VW; (PART2.includes(id) ? keys2 : keys).push({ s, id, v }); };
-  for (const id of ORDER) { const k = K[id][w ? 'd' : 'm'], o = at[id]; if (id === 'lamp') { put(o.a, id, k[0]); put(o.a + VH * (calm.matches ? .7 : .55), id, k[1]); put(o.b - VH * (calm.matches ? .4 : .2), id, k[2]); put(o.b + VH * .08, id, k[3]); } else if (id === 'hero') { put(o.a, id, k[0]); put(o.a + VH * .85, id, k[1]); } else if (k.length > 1) { if (id === 'how') put(o.a - VH, id, [...k[0].slice(0, 4), k[0][4] - 34, 0]); put(o.a, id, k[0]); put(o.b, id, k[1]); } else put(o.a, id, k[0]); }
+  for (const id of ORDER) { const k = K[id][w ? 'd' : 'm'], o = at[id]; if (id === 'lamp') { put(o.a, id, k[0]); const V = VH * STEP2; put(o.a + V * (calm.matches ? .7 : .55), id, k[1]); put(o.b - V * (calm.matches ? .4 : .2), id, k[2]); put(o.b + V * .08, id, k[3]); } else if (id === 'hero') { put(o.a, id, k[0]); put(o.a + VH * .85, id, k[1]); } else if (k.length > 1) { if (id === 'how') put(o.a - VH, id, [...k[0].slice(0, 4), k[0][4] - 34, 0]); put(o.a, id, k[0]); put(o.b, id, k[1]); } else put(o.a, id, k[0]); }
   for (const l of [keys, keys2]) l.forEach((k, i) => { const p = l[i - 1], n = l[i + 1]; k.m = k.v.map((x, c) => { if (!p || !n) return 0; const h0 = Math.max(1, k.s - p.s), h1 = Math.max(1, n.s - k.s), d0 = (x - p.v[c]) / h0, d1 = (n.v[c] - x) / h1; return d0 * d1 <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1); }); });
 }
 function sample(s, keys) {
@@ -480,7 +482,7 @@ void main(){vec3 p;float k=C.w;if(k<.5)p=vec3(a.x*1.1,a.y*.72,a.x*a.x*.42);else 
 /* колір наступної сцени росте кругом з-за телефона; це одне коло, яке лише збільшується */
 let RB = 240;
 function fields(P, X, Y, io) {
-  const V = P === P1 ? VH * STEP : VH;
+  const V = VH * (P === P1 ? STEP : STEP2);
   const { SC } = P; let top = 0;
   SC.forEach((c, i) => { const q = c.id === 'how' ? +(S > at.plus.a + 8) : i ? cl((S - (at[c.id].a - V * .66)) / (V * .62)) : 1; /* між першим екраном і кроками лежать переваги й бриф: сцени міняються під ними */ c.r = q * q * (3 - 2 * q); if (c.r >= 1) top = i; });
   const nx = SC[top + 1], r = nx ? nx.r : 0; let g = col(SC[top].id), d = null, k = 0, tx = top;
@@ -598,19 +600,19 @@ function slide(P, k, near, q) { hide(P[k], !near); const c = P.pq ??= {}; if (c[
 const gleam = (e, ry) => opa(e, .3 + .7 * Math.abs(Math.sin((ry + 12) * RAD)));
 /* частина друга: роботи. телефон тут інший, із сайтами Vohnyk і Born to */
 function works(now) {
-  const { v, id } = sample(S, keys2), a = at.lamp, b = at.born, skin = id === 'born' ? 'born' : 'lamp';
-  const land = ss(a.a + VH * .34, a.a + VH * .56, S) * (1 - ss(a.b - VH * .22, a.b - VH * .06, S)), free = 1 - land, [sway, bob, nod] = float(now, free);
+  const V = VH * STEP2, { v, id } = sample(S, keys2), a = at.lamp, b = at.born, skin = id === 'born' ? 'born' : 'lamp';
+  const land = ss(a.a + V * .34, a.a + V * .56, S) * (1 - ss(a.b - V * .22, a.b - V * .06, S)), free = 1 - land, [sway, bob, nod] = float(now, free);
   const ry = v[4] + (drag + tx0 * 8) * free + sway, rx = v[3] - ty0 * 5 * free + nod, X = v[0] * VW, Y = v[1] * VH + bob;
   PH2.pose(X, Y, 0, rot(rx, ry, v[5], v[2])); fields(P2, X, Y, 1);
-  { const o = 1 - ss(a.a + VH * .32, a.a + VH * .5, S) * (1 - ss(a.b - VH * .18, a.b - VH * .04, S)); PH2.fade(o); opa($('bez2'), o); opa($('shine2'), o * (.3 + .7 * Math.abs(Math.sin((ry + 12) * RAD)))); }
-  opa($('s-lamp'), skin === 'lamp' ? 1 - ss(a.a + VH * .18, a.a + VH * .38, S) + ss(a.b - VH * .12, a.b + VH * .02, S) : 0); opa($('s-born'), skin === 'born' ? 1 : 0);
+  { const o = 1 - ss(a.a + V * .32, a.a + V * .5, S) * (1 - ss(a.b - V * .18, a.b - V * .04, S)); PH2.fade(o); opa($('bez2'), o); opa($('shine2'), o * (.3 + .7 * Math.abs(Math.sin((ry + 12) * RAD)))); }
+  opa($('s-lamp'), skin === 'lamp' ? 1 - ss(a.a + V * .18, a.a + V * .38, S) + ss(a.b - V * .12, a.b + V * .02, S) : 0); opa($('s-born'), skin === 'born' ? 1 : 0);
   /* світло виходить з екрана й стає лампою: рамка гасне, а висота меншає до справжньої панелі */
-  { const e = $('glow'), t = `scaleY(${mix(1, lampR.h / PH, land).toFixed(4)})`; if (e._t !== t) e.style.transform = e._t = t; opa(e, skin === 'lamp' ? ss(a.a + VH * .16, a.a + VH * .4, S) * (1 - ss(a.b - VH * .14, a.b, S)) : 0); }
-  if (PH2.front) slab2.style.opacity = skin === 'lamp' ? 1 - ss(a.a + VH * .55, a.a + VH * .68, S) * (1 - ss(a.b - VH * .3, a.b - VH * .2, S)) : 1;
+  { const e = $('glow'), t = `scaleY(${mix(1, lampR.h / PH, land).toFixed(4)})`; if (e._t !== t) e.style.transform = e._t = t; opa(e, skin === 'lamp' ? ss(a.a + V * .16, a.a + V * .4, S) * (1 - ss(a.b - V * .14, a.b, S)) : 0); }
+  if (PH2.front) slab2.style.opacity = skin === 'lamp' ? 1 - ss(a.a + V * .55, a.a + V * .68, S) * (1 - ss(a.b - V * .3, a.b - V * .2, S)) : 1;
   /* Born to: людина виходить поверх сайту й переодягається */
-  { const q = ss(b.a - VH * .34, b.a + VH * .12, S), vis = S > b.a - VH * .9; hide(man, !vis); if (vis) { opa(man, ss(0, .4, q)); man.style.transform = `translate3d(${(tx0 * 16 + (drag * .12)).toFixed(1)}px,${((1 - q) * 16).toFixed(2)}%,0) scale(${(1 + .03 * (1 - q)).toFixed(4)})`; if (!teeU) setTee(Math.min(2, Math.floor(cl((S - b.a) / (b.b - b.a), 0, .999) * 3))); } }
+  { const q = ss(b.a - V * .34, b.a + V * .12, S), vis = S > b.a - V * .9; hide(man, !vis); if (vis) { opa(man, ss(0, .4, q)); man.style.transform = `translate3d(${(tx0 * 16 + (drag * .12)).toFixed(1)}px,${((1 - q) * 16).toFixed(2)}%,0) scale(${(1 + .03 * (1 - q)).toFixed(4)})`; if (!teeU) setTee(Math.min(2, Math.floor(cl((S - b.a) / (b.b - b.a), 0, .999) * 3))); } }
   /* світло в кімнаті: спершу його вмикає гортання, далі повзунок */
-  if (S > a.a - VH && S < a.b + VH) { if (!user) $('lvl').value = Math.round(100 * ss(a.a + VH * .4, a.a + VH * .95, S) * .86 * (1 - ss(a.b - VH * .1, a.b + VH * .1, S))); lamp(+$('lvl').value / 100); }
+  if (S > a.a - VH && S < a.b + VH) { if (!user) $('lvl').value = Math.round(100 * ss(a.a + V * .4, a.a + V * .95, S) * .86 * (1 - ss(a.b - V * .1, a.b + V * .1, S))); lamp(+$('lvl').value / 100); }
 }
 const nearest = g => (g < (at.world.b + at.works.a) / 2 ? keys : keys2).reduce((a, k) => Math.abs(k.s - g) < Math.abs(a - g) ? k.s : a, 1e9);
 function lamp(v) { if (v === lastLvl) return; lastLvl = v; const st = [0, .3, .65, 1]; for (const im of [$('room').children, $('room2').children]) for (let i = 1; i < im.length; i++) opa(im[i], cl((v - st[i - 1]) / (st[i] - st[i - 1]))); $('lvl').style.setProperty('--v', v * 100 + '%'); $('lvl').style.setProperty('--gl', Math.round(v * 26) + 'px'); }

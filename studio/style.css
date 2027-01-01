@@ -29,7 +29,7 @@ a{color:inherit}fieldset{border:0}
 .pin{position:sticky;top:0;height:calc(var(--vh) + var(--xd));overflow:hidden;overflow:clip;-webkit-user-select:none;user-select:none}
 section{position:relative}
 .part>section{pointer-events:none}
-#hero{height:calc(var(--vh) + var(--xd) + 40px)}#how{height:calc(var(--vh)*1.05)}#frame,#look{height:calc(var(--vh)*.9)}#serv{height:calc(var(--vh)*1.1)}#world{height:calc(var(--vh)*1.6)}#works{height:calc(var(--vh)*1.7)}#lamp{height:calc(var(--vh)*2.9)}#born{height:calc(var(--vh)*2.5)}
+#hero{height:calc(var(--vh) + var(--xd) + 40px)}#how{height:calc(var(--vh)*1.05)}#frame,#look{height:calc(var(--vh)*.9)}#serv{height:calc(var(--vh)*1.1)}#world{height:calc(var(--vh)*1.6)}#works{height:calc(var(--vh)*.9)}#lamp{height:calc(var(--vh)*1.25)}#born{height:calc(var(--vh)*1.9)}
 #works-part>.stage{height:calc(100% + var(--xd))}
 .bk{position:absolute;inset:0 0 var(--xd);color:var(--sw);visibility:hidden}
 /* поле сцени: суцільний колір і одне коло наступного кольору, яке росте з-за телефона */

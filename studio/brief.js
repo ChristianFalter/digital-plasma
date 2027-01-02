@@ -66,10 +66,16 @@ function shown(i) {
 let warm = false; const heat = () => { if (!warm) { warm = true; if (ready) paint(true); } }; addEventListener('load', () => setTimeout(heat, 3500));
 /* сам живий приклад тягнемо в кеш наперед, щойно зрозуміло, який підходить. решту не чіпаємо */
 const got = {}; function fetch1(i) { const m = EX[i]; if (got[i] || window.EXU) return; got[i] = true; for (const u of [...m.pre, ...(m[innerWidth >= innerHeight ? 'l' : 'p2'] || [])]) fetch('ex/' + u, { priority: 'low' }).catch(() => {}); }
-/* справа без свого сайту: її обкладинка з картки й назва, а для своїх слів самі слова на спокійному екрані */
+/* у кожної послуги своя обкладинка (img/niche-sv-*.webp, та сама серія). test = слова людини, коли пише сама. не = ремонт чи продаж того самого, це вже інша справа */
+const SVP = [['sv-clean', '#0A5650', /клін[іи]нг|прибиран|прибиральн|(^|\s)мит(тя|и) (вікон|вікна)|хімчист|cleaning|cleaner/i], ['sv-law', '#192A4F', /юрист|юридич|адвокат|нотар|правнич|\blaw(yer|s?\b)|legal|attorney|notary/i], ['sv-tutor', '#1C4129', /репетит|викладач|вчител|уроки|навчанн|підготовк.{0,6}(нмт|зно)|(^|\s)курси|tutor|teacher|lessons/i], ['sv-photo', '#65110D', /фотограф|фотосес|фотозйом|фотостуд|photograph|photo ?(shoot|studio)/i]], NOTSV = /ремонт|продаж|магазин|оренд|прокат|repair|shop|store|rental/i;
+/* те саме для ніш без свого готового сайту, коли людина назвала їх своїми словами: салон, косметика, прикраси, їжа */
+const NP = [[4, /салон.{0,3}крас|манікюр|педикюр|космет[оі]лог|візаж|бров|beauty|nail|lash|brow/i], [7, /косметик|догляд.{0,6}(шкір|облич)|парфум|skincare|cosmetics|perfume/i], [8, /прикрас|ювелір|біжутер|каблучк|сережк|jewel/i], [9, /(^|\s)їж[аіу]|продукти|овоч|фрукт|(^|\s)сир(и|оварн)|(^|\s)мед(?=$|\s)|food|grocer|cheese/i]];
+const face1 = () => { const c = JOBS[B.job], w = word(); if (c && !(svc() && w)) return [c.pic, c.wall]; const k = w && !NOTSV.test(w) && SVP.find(x => x[2].test(w)); if (k) return k; const n = w && NP.find(x => x[1].test(w)); return n ? [JOBS[n[0]].pic, JOBS[n[0]].wall] : 0; };
+const warmSv = () => { if (!warmSv.ok) { warmSv.ok = true; SVP.forEach(x => { new Image().src = IMG('niche-' + x[0]); }); } };
+/* справа без свого сайту: її обкладинка й назва, а для своїх слів, що ні на що не схожі, самі слова на спокійному екрані */
 function cover() {
-  const c = JOBS[B.job], s = c && !(svc() && word()) ? two(c.uk, c.en) : brief1(), long = Math.max(...s.split(/\s+/).map(w => w.length)), fs = Math.min(7.4, 64 / long, s.length > 40 ? 4.4 : s.length > 24 ? 5.4 : 9);
-  return `<div class="pg"><div class="sc cvr${c ? '' : ' own'}"${c ? ` style="background:${c.wall}"` : ''}>${c ? `<i style="background-image:url(${IMG('niche-' + c.pic)})"></i>` : ''}<div class="cvt"><b style="font-size:${fs.toFixed(2)}em">${esc(s)}</b></div></div></div>`;
+  const c = JOBS[B.job], f = face1(), s = c && !(svc() && word()) ? two(c.uk, c.en) : brief1(), long = Math.max(...s.split(/\s+/).map(w => w.length)), fs = Math.min(7.4, 64 / long, s.length > 40 ? 4.4 : s.length > 24 ? 5.4 : 9);
+  return `<div class="pg"><div class="sc cvr${f ? '' : ' own'}"${f ? ` style="background:${f[1]}"` : ''}>${f ? `<i style="background-image:url(${IMG('niche-' + f[0])})"></i>` : ''}<div class="cvt"><b style="font-size:${fs.toFixed(2)}em">${esc(s)}</b></div></div></div>`;
 }
 const face = i => !warm ? '<div class="pg"></div>' : i === B.pick && bare() && (B.job >= 0 || B.step > 2) ? cover() : shown(i);
 /* ---------- три телефони ---------- */
@@ -317,7 +323,7 @@ q.addEventListener('input', e => { const i = e.target, v = +i.value; warn(''); w
   if (i.id === 'b-own') { B.own = i.value; was = ''; ownLook(); if (i.value.trim() && B.job >= 0 && !svc()) { B.job = B.what = -1; q.querySelectorAll('input[name=job]').forEach(x => { x.checked = false; }); } gate(); typing = true; clearTimeout(typeT); typeT = setTimeout(() => { typing = false; svc() ? said5() : paint(); }, 220); return; }
   if (i.name === 'shop') { B.shop = i.checked; tag(); }
   else if (i.name === 'have') { const none = HAVE.length - 1; B.have = i.checked ? (v === none ? [none] : [...B.have.filter(x => x !== none), v]) : B.have.filter(x => x !== v); q.querySelectorAll('input').forEach((x, j) => x.checked = B.have.includes(j)); }
-  else if (i.name === 'job') { B.job = v; B.what = what(); if (svc()) { B.own = B.own.trim() ? B.own : was; was = ''; } else { if (B.own.trim()) was = B.own; B.own = ''; } $('b-own').value = B.own; gate(); ownLook(); asks(true); B.pick = near(); if (!bare()) fetch1(B.pick); paint(); aim(); }
+  else if (i.name === 'job') { B.job = v; B.what = what(); if (svc()) { warmSv(); B.own = B.own.trim() ? B.own : was; was = ''; } else { if (B.own.trim()) was = B.own; B.own = ''; } $('b-own').value = B.own; gate(); ownLook(); asks(true); B.pick = near(); if (!bare()) fetch1(B.pick); paint(); aim(); }
   X.keep(B); });
 /* дотик до телефона гортає сам сайт, пальцем телефон можна повернути */
 stage.addEventListener('pointerdown', e => { if (B.step < 3 || B.step > 8 || e.target === live) return; clearTimeout(reelT); hold = { x: e.clientX, d: 0 }; X.wake(); });

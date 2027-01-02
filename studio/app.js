@@ -91,7 +91,7 @@ let L = 'uk'; const t = k => L === 'en' ? EN[k] : UK[k], two = (uk, en) => L ===
 const A = { name: '', type: 0 /* 1 = з магазином */, pal: 0 };
 let picked = {}; /* picked: що вибрано в адмінці, тоді показ першого екрана мовчить */
 const shown = () => A.name.trim() || t('ph');
-const IMG = n => (window.IMGS && IMGS[n]) || `img/${n}.webp${n.startsWith('niche-') ? '?s=3' : ''}`; /* s = серія картинок ніш: нові картинки під старими іменами, щоб телефон не показав збережені старі */
+const IMG = n => (window.IMGS && IMGS[n]) || `img/${n}.webp${n.startsWith('niche-') ? '?s=4' : ''}`; /* s = серія картинок ніш: нові картинки під старими іменами, щоб телефон не показав збережені старі */
 
 /* ---------- сайт ---------- */
 const app = $('app'), root = document.documentElement, slab = $('slab'), slab2 = $('slab2'), man = $('man');

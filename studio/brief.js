@@ -20,19 +20,19 @@ const B = { step: 2, what: -1, own: '', job: -1, have: [], pages: 1, shop: false
 /* картки стоять у цьому порядку. номери в JOBS не міняти: на них спираються слова адмінки й збережені відповіді */
 const CARDS = [0, 1, 2, 12, 3, 6, 10, 11, 4, 5, 7, 8, 9]; /* спершу справи з готовим сайтом, далі решта. wide = де картка широка, на дві клітинки: d комп’ютер (у кожному з 5 рядів по одній, в останньому ще поле «своїми словами»), t планшет (5 рядів), p телефон (8 рядів). ряди повні, тож змінюється кількість карток або порядок: перерахувати */
 const JOBS = [
-  { uk: 'барбершоп', en: 'barbershop', t: 0, cat: 5, own: true, pic: 'barber', wall: '#79C994' },
-  { uk: 'психолог', en: 'therapist', t: 2, cat: 5, own: true, pic: 'psy', wall: '#B89FEB' },
-  { uk: 'вироби з глини', en: 'pottery', t: 1, cat: 4, own: true, pic: 'home', wall: '#F3AA85', wide: 'd p' },
-  { uk: 'ресторан', en: 'restaurant', t: 3, cat: 6, own: true, pic: 'rest', wall: '#F99D59' },
-  { uk: 'салон краси', en: 'beauty salon', t: 0, cat: 5, own: false, pic: 'salon', wall: '#F48A9F' },
-  { uk: 'послуги', en: 'services', t: 2, cat: 5, own: false, pic: 'serv', wall: '#53BFBD' },
-  { uk: 'одяг', en: 'clothes', t: 6, cat: 0, own: true, pic: 'cloth', wall: '#76AEEE' },
-  { uk: 'косметика', en: 'skincare', t: 1, cat: 1, own: false, pic: 'care', wall: '#AFEAC3' },
-  { uk: 'прикраси', en: 'jewellery', t: 1, cat: 3, own: false, pic: 'gem', wall: '#E38BC9', wide: 'd' },
-  { uk: 'їжа', en: 'food', t: 1, cat: 2, own: false, pic: 'food', wall: '#F3C33F', wide: 'd t p' },
-  { uk: 'ремонт', en: 'renovation', t: 4, cat: 7, own: true, pic: 'fix', wall: '#B3C1D8' },
-  { uk: 'кав’ярня', en: 'coffee shop', t: 5, cat: 8, own: true, pic: 'kava', wall: '#F8D4A7', wide: 'd t p' },
-  { uk: 'взуття', en: 'shoes', t: 7, cat: 10, own: true, pic: 'shoe', wall: '#D1E25D', wide: 'd' }
+  { uk: 'барбершоп', en: 'barbershop', t: 0, cat: 5, own: true, pic: 'barber', wall: '#114931' },
+  { uk: 'психолог', en: 'therapist', t: 2, cat: 5, own: true, pic: 'psy', wall: '#2C2968' },
+  { uk: 'вироби з глини', en: 'pottery', t: 1, cat: 4, own: true, pic: 'home', wall: '#744300', wide: 'd p' },
+  { uk: 'ресторан', en: 'restaurant', t: 3, cat: 6, own: true, pic: 'rest', wall: '#5C140C' },
+  { uk: 'салон краси', en: 'beauty salon', t: 0, cat: 5, own: false, pic: 'salon', wall: '#631B48' },
+  { uk: 'послуги', en: 'services', t: 2, cat: 5, own: false, pic: 'serv', wall: '#06435F' },
+  { uk: 'одяг', en: 'clothes', t: 6, cat: 0, own: true, pic: 'cloth', wall: '#0B3B80' },
+  { uk: 'косметика', en: 'skincare', t: 1, cat: 1, own: false, pic: 'care', wall: '#105346' },
+  { uk: 'прикраси', en: 'jewellery', t: 1, cat: 3, own: false, pic: 'gem', wall: '#701235', wide: 'd' },
+  { uk: 'їжа', en: 'food', t: 1, cat: 2, own: false, pic: 'food', wall: '#732C00', wide: 'd t p' },
+  { uk: 'ремонт', en: 'renovation', t: 4, cat: 7, own: true, pic: 'fix', wall: '#2A353D' },
+  { uk: 'кав’ярня', en: 'coffee shop', t: 5, cat: 8, own: true, pic: 'kava', wall: '#3C2012', wide: 'd t p' },
+  { uk: 'взуття', en: 'shoes', t: 7, cat: 10, own: true, pic: 'shoe', wall: '#35390C', wide: 'd' }
 ];
 /* «послуги» самі нічого не кажуть, тож питаємо, які саме: слова йдуть у те саме поле (B.own), а далі людина йде шляхом своїх слів, з обкладинкою «послуг» */
 const SVC = 5, SV = [['клінінг', 'cleaning'], ['юрист', 'lawyer'], ['репетитор', 'tutor'], ['фотограф', 'photographer']], svc = () => B.job === SVC;
